@@ -797,8 +797,8 @@ def main():
     print(f"\nWrote {outdir}/ — video_id={vid16}, platform={args.platform}. "
           "View contact_sheets/S*.jpg next.")
     if not ocr_available:
-        print("NOTE: OCR did not run. OCR columns are NULL. Do NOT score "
-              "GRW-02 / ACC-01 — they are unmeasured, not zero.")
+        print("NOTE: OCR did not run. OCR columns are NULL. Score "
+              "GRW-02 / ACC-01 from onscreen_text.csv, never as zero.")
 
 
 if __name__ == "__main__":

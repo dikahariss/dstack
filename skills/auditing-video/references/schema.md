@@ -206,21 +206,21 @@ never means the video has no on-screen text. If this table is also absent, the
 items are unmeasured — then, and only then, `applicable=false`.
 
 
-`semantic.csv` — 1 row: `video_id, taxonomy_version, analyst_model,
+`semantic.csv` — 1 row: `video_id, run_id, coder_id, taxonomy_version, analyst_model,
 scored_at_utc, format_class, platform_targets (pipe-separated), objective,
 funnel_stage,
-subject_domain, intent, production_mode, is_branded, subgenre, hook_device,
+subject_domain, intent, production_mode, commercial_relationship, subgenre, hook_device,
 hook_interrupts, hook_promises, hook_opens_loop, pull_mechanisms
 (pipe-separated), core_message, spoken_language, onscreen_language,
 creator_visible, product_visible, cta_present, attribution_present,
 third_party_watermark, series_id, audience_note, notes`
 
-`segments.csv` — `video_id, seg_idx, start_s, end_s, segment_type,
+`segments.csv` — `video_id, run_id, coder_id, seg_idx, start_s, end_s, segment_type,
 visual_description, retention_function, drop_risk`. Segments must **tile the
 video exhaustively and without overlap**: `start_s` of segment n+1 equals `end_s`
 of segment n, first starts at 0, last ends at `duration_s`.
 
-`scores.csv` — `video_id, item_id, persona, pillar, item, weight, applicable,
+`scores.csv` — `video_id, run_id, coder_id, item_id, persona, pillar, item, weight, applicable,
 score, evidence, evidence_source, action` (+ `analyst_model, scored_at_utc, benchmark_version`).
 
 > `applicable` is the column v2 lacked. Without it, an item omitted as
@@ -232,7 +232,7 @@ score, evidence, evidence_source, action` (+ `analyst_model, scored_at_utc, benc
 > are stored as English codes and translated only at render time — a translated
 > grouping key fragments every per-persona aggregate in the corpus.
 
-`recommendations.csv` — `video_id, rec_idx, item_ids (pipe-separated),
+`recommendations.csv` — `video_id, run_id, coder_id, rec_idx, item_ids (pipe-separated),
 recommendation, effort (timeline|asset|reshoot), expected_metric,
 expected_direction, personas_lifted (pipe-separated)`
 

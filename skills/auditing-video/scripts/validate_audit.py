@@ -189,7 +189,7 @@ def check_scores(ad, vocab, r):
     bad = sc[~app.isin(("true", "false"))]
     if len(bad):
         r.error("APPLICABLE", f"applicable must be exactly true/false; got "
-                              f"{sorted(set(bad.applicable.fillna("").astype(str)))} on "
+                              f"{sorted(set(bad.applicable.fillna('').astype(str)))} on "
                               f"{sorted(bad.item_id)}. Anything else parses as "
                               "false and silently drops the item from BOTH sums.")
     live = sc[app == "true"]
