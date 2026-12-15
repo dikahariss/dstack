@@ -10,7 +10,7 @@ description: >
 allowed-tools: Bash Read Write Edit Grep Glob
 metadata:
   dstack:
-    version: 0.2.6
+    version: 0.2.7
     type: hybrid
     side_effects: local
     agency: deliberative

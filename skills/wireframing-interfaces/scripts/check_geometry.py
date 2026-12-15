@@ -70,13 +70,24 @@ class Cell:
 def parse(path):
     """Return (vertices, edges). Raises on anything unreadable."""
     root = ET.parse(path).getroot()
-    verts, edges = [], []
+    verts, edges, parent = [], [], {}
     for el in root.iter("mxCell"):
         geo = el.find("mxGeometry")
         if geo is None:
             continue
         c = Cell(el, geo)
+        parent[c.id] = el.get("parent")
         (edges if c.is_edge else verts).append(c)
+    if not verts:
+        raise ValueError("no shapes found; save the file uncompressed")
+    origin = {c.id: (c.x, c.y) for c in verts}
+    for c in verts:  # child geometry is relative to its container
+        up, seen = parent[c.id], {c.id}
+        while up in origin and up not in seen:
+            seen.add(up)
+            c.x += origin[up][0]
+            c.y += origin[up][1]
+            up = parent[up]
     return verts, edges
 
 

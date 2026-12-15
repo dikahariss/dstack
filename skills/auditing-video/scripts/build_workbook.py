@@ -209,7 +209,8 @@ def main():
     ws.append(["video_id", "item_id", "Persona", "Pillar", "Item", "Weight (1-3)",
                "Applicable", "Score (0-5)", "Evidence", "Evidence source", "Action",
                "Weighted", "Max", "Status"])
-    for i, r in enumerate(scores.itertuples(index=False), start=2):
+    sheet_rows = scores.drop(columns=["run_id", "coder_id"], errors="ignore")
+    for i, r in enumerate(sheet_rows.itertuples(index=False), start=2):
         ws.append(list(r))
         # G = Applicable, F = Weight, H = Score
         ws.cell(i, 12, f'=IF(G{i}=TRUE,F{i}*H{i},"")')

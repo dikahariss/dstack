@@ -103,6 +103,9 @@ return results.filter(Boolean)
 `args`); the sandbox cannot read `vision-prompts.md` at runtime.
 
 ## Phase 3 — assemble / splice → `../scripts/splice.py`
+`assemble` exits 1 and lists the missing pages when the result has fewer pages
+than `total_pages`.
+
 **Frontmatter** (`splice.py --frontmatter` requires it). The scanned path authors
 `fm.txt` by hand (the digital draft already carries it):
 ```bash
@@ -162,6 +165,10 @@ adds, content-loss removes):
 python3 ../scripts/anti_drift_gate.py --in-dir work/<slug> --frontmatter fm.txt --out final.md
 # thresholds (proven defaults): revert if added letters >40, or removed >6% of source
 ```
+A `REVIEW` line is a chunk that was kept but whose letters or digits changed.
+Read every one against the source: a dropped `tidak` or an added zero is far
+below the revert threshold.
+
 If a chunk reverts because an agent tried to **reconstruct scrambled flowchart
 text**, that page belongs in vision (phase 2, flowchart profile) — not the fix
 pass. Detect such pages on the output and re-do them with vision.

@@ -1,5 +1,7 @@
 # wireframing-interfaces — changelog
 
+- **0.3.7** — 2026-12-16: `check_geometry.py` exits 2 when it finds no shape (it called a compressed file clean) and reads child coordinates relative to their container.
+
 - **0.3.6** — 2026-09-04: branch review 2026-09-04: the checker's justification states the one measured run; the description says again that undrawn states are recorded.
 
 - **0.3.5** — 2026-09-04: description says what the skill produces and when to open it, never the workflow (ADR-0031, plan Task 10): 73 words; quoted trigger phrases kept.

@@ -1,5 +1,7 @@
 # generating-images — changelog
 
+- **0.5.3** — 2026-12-16: `generate_image.py` refuses an existing `--out` instead of overwriting or deleting it.
+
 - **0.5.2** — 2026-09-04: branch review 2026-09-04: the body states the script's engine default and that the codex rows need it passed explicitly.
 
 - **0.5.1** — 2026-09-04: description says what the skill produces and when to open it, never the workflow (ADR-0031, plan Task 10): 94 words (120-word tier: the trigger list is the discovery path); quoted trigger phrases kept.

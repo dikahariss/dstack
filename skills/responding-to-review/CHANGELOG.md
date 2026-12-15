@@ -1,5 +1,7 @@
 # responding-to-review — changelog
 
+- **0.6.3** — 2026-12-16: `list_comments.sh` pages, includes submitted review bodies and emits `id`; `get_diff.sh` compares the whole branch, not only what is unpushed.
+
 - **0.6.2** — 2026-09-04: branch review 2026-09-04: the per-item test rule is stated once, in the implementation order.
 
 - **0.6.1** — 2026-09-04: description says what the skill produces and when to open it, never the workflow (ADR-0031, plan Task 10): 40 words; quoted trigger phrases kept.

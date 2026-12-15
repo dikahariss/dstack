@@ -112,9 +112,8 @@ def main():
         try:
             time.sleep(a.rate)
             r = get(url, ua)
-            ct = (r.headers.get("Content-Type") or "").lower()
             body = r.read()
-            if "pdf" not in ct and not body[:5].startswith(b"%PDF"):
+            if b"%PDF" not in body[:1024]:  # the header lies; a login page can claim application/pdf
                 n_badpdf += 1
                 w.writerow([doi, is_oa, lic, host, url, "", len(body), "not_a_pdf"]); continue
             with open(path, "wb") as pf:

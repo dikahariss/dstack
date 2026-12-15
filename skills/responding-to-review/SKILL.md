@@ -9,7 +9,7 @@ allowed-tools: Read Bash Grep Glob Edit
 metadata:
   dstack:
     type: hybrid
-    version: 0.6.2
+    version: 0.6.3
     context_budget_tokens: 3500
     side_effects: local
     agency: deliberative
@@ -34,8 +34,8 @@ you can focus on judgement.
 
 | When | Script | Output |
 |---|---|---|
-| Always | `scripts/get_diff.sh` | The diff under review (GitHub PR if `GH_PR_NUMBER` set, else upstream tracking, else `origin/main`). |
-| When the review lives on a PR | `scripts/list_comments.sh <pr-number>` | JSONL: one `{author, file, line, body}` per review comment, top-level + inline. |
+| Always | `bash "<skill_dir>/scripts/get_diff.sh"` | The diff under review: the GitHub PR if `GH_PR_NUMBER` is set, else the whole branch against the default branch. |
+| When the review lives on a PR | `bash "<skill_dir>/scripts/list_comments.sh" <pr-number>` | JSONL: one `{id, kind, author, file, line, body}` per comment; `kind` is `conversation`, `review` or `inline`. |
 
 Do not paraphrase what the scripts do — invoke them, read the
 output, then continue.
@@ -232,7 +232,8 @@ gh api repos/{owner}/{repo}/pulls/{pr}/comments/{id}/replies \
   -f body="<your reply>"
 ```
 
-`scripts/list_comments.sh <pr-number>` gives you each comment's `id`.
+`list_comments.sh` gives you each comment's `id`; only an `inline` one takes a
+thread reply.
 Thread replies keep the response attached to the line under review.
 
 ## Common mistakes and their fixes

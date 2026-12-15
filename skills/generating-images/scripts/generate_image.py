@@ -150,6 +150,8 @@ def main() -> int:
     if not (args.prompt or args.prompt_file):
         parser.error("one of --prompt or --prompt-file is required")
     prompt = args.prompt or args.prompt_file.read_text(encoding="utf-8")
+    if args.out.exists():
+        parser.error(f"{args.out} exists; name a new file")
 
     if shutil.which(args.engine) is None:
         print(json.dumps({"error": f"{args.engine} is not on PATH"}))

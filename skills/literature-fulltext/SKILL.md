@@ -12,7 +12,7 @@ allowed-tools: Read Bash Write Edit
 metadata:
   dstack:
     type: hybrid
-    version: 0.4.4
+    version: 0.4.5
     context_budget_tokens: 2750
     side_effects: external
     agency: deliberative
@@ -121,7 +121,7 @@ legal/ethical gate above is **closed by design** — policy, never judgment.
 | Fetching a closed-access DOI anyway | Skip it; record as closed — never bypass the paywall |
 | Calling Unpaywall without `email` | It is mandatory; requests without it are rejected/blocked |
 | Hammering hosts | Rate-limit ≥1s, back off on 429/503 |
-| Saving the DOI landing page as "the PDF" | Verify `Content-Type: application/pdf` before saving |
+| Saving the DOI landing page as "the PDF" | Verify `%PDF` in the first 1,024 bytes before saving; a login page can claim `application/pdf` |
 | Not recording the license | Log `license` per file; do not redistribute unknown-license PDFs |
 | Bulk-fetching without asking | External side effect — state scope, get approval first |
 | Treating a ProQuest "Preview"/"Order a copy" as OA | Not OA — skip; only "published as open access" + a real "Download PDF" button qualifies |

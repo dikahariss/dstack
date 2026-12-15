@@ -50,6 +50,16 @@ describe('integration: build and install', () => {
     rmSync(outputRoot, { recursive: true, force: true });
   });
 
+  test('Python caches beside a script are not bundled', async () => {
+    writeFixtureSkill(skillsRoot, 'alpha', 'alpha prompt body');
+    const cache = join(skillsRoot, 'alpha/scripts/__pycache__');
+    mkdirSync(cache, { recursive: true });
+    writeFileSync(join(cache, 'x.pyc'), '');
+    writeFileSync(join(skillsRoot, 'alpha/scripts/x.py'), '');
+    const [skill] = await new FileSkillRepository(skillsRoot).loadAll();
+    expect(skill!.bundled.map((f) => f.relativePath)).toEqual(['scripts/x.py']);
+  });
+
   test('renders and installs two skills end-to-end', async () => {
     writeFixtureSkill(skillsRoot, 'alpha', 'alpha prompt body');
     writeFixtureSkill(skillsRoot, 'beta', 'beta prompt body');

@@ -1,5 +1,7 @@
 # modelling-system-behaviour — changelog
 
+- **0.2.6** — 2026-12-16: `check_uml.py` accepts `ref over`, which the references recommend.
+
 - **0.2.5** — 2026-09-04: description says what the skill produces and when to open it, never the workflow (ADR-0031, plan Task 10): 79 words; quoted trigger phrases kept.
 
 - **0.2.4** — 2026-09-04: the Stage 0 input table is declared closed by design (ADR-0031 sweep).

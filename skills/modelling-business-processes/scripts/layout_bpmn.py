@@ -152,7 +152,9 @@ def lane_membership(process: ET.Element) -> dict[str, str]:
     return member
 
 
-def rank_columns(nodes: list[str], flows: list[tuple[str, str, str]]) -> dict[str, int]:
+def rank_columns(
+    nodes: list[str], flows: list[tuple[str, str, str]], host: dict[str, str]
+) -> dict[str, int]:
     """Longest-path rank over the flow graph with back edges removed.
 
     Back edges are found by a DFS in document order, so the same model always
@@ -187,6 +189,8 @@ def rank_columns(nodes: list[str], flows: list[tuple[str, str, str]]) -> dict[st
             visit(n)
 
     forward = [(s, t) for _f, s, t in flows if s in nodes and t in nodes and (s, t) not in back]
+    # A boundary event ranks with its host, so its target lands after the host.
+    forward += [(s, b) for b, h in host.items() for s, t in forward if t == h]
     indeg = {n: 0 for n in nodes}
     fsucc: dict[str, list[str]] = defaultdict(list)
     for s, t in forward:
@@ -274,7 +278,8 @@ def build(path_in: str, path_out: str) -> None:
         member = {n: "__single__" for n in nodes}
 
     row_index = {lid: i for i, (lid, _n, _p) in enumerate(rows)}
-    rank = rank_columns(nodes, flows)
+    hosts = {n: el.get("attachedToRef") for n, el in node_el.items() if el.get("attachedToRef")}
+    rank = rank_columns(nodes, flows, hosts)
     n_cols = max(rank.values()) + 1
 
     # Cell occupancy decides lane height before any coordinate is fixed.
@@ -403,7 +408,12 @@ def build(path_in: str, path_out: str) -> None:
             f"{{{NS['bpmndi']}}}BPMNEdge",
             {"id": f"{fid}_di", "bpmnElement": fid},
         )
-        if rank[tgt] > rank[src]:
+        crossed = any(
+            row_index[member[n]] in (row_index[member[src]], row_index[member[tgt]])
+            and rank[src] < rank[n] < rank[tgt]
+            for n in nodes
+        )
+        if rank[tgt] > rank[src] and not crossed:
             if abs(s.midy - t.midy) < 1:
                 points = [(s.right, s.midy), (t.x, t.midy)]
             else:

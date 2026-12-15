@@ -1,5 +1,7 @@
 # learning-from-sessions — changelog
 
+- **0.2.7** — 2026-12-16: `mine_sessions.py` skips compaction summaries, stops counting "salah satu" as a correction, and reads messages stored as lists.
+
 - **0.2.6** — 2026-09-04: branch review 2026-09-04: the three miner invocations use `"<skill_dir>/scripts/…"`, since an installed skill is read from its own folder, not the cwd.
 
 - **0.2.5** — 2026-09-04: description says what the skill produces and when to open it, never the workflow (ADR-0031, plan Task 10): 66 words; quoted trigger phrases kept.

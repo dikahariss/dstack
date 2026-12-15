@@ -39,7 +39,7 @@ import argparse, json, os, re, sys, time, collections, pathlib
 # deliberately broad in Indonesian and English; precision comes from the agent
 # reading the pairs, not from this regex.
 CORRECTION = re.compile(
-    r"\b(padahal|ternyata|kok\s+masih|masih\s+belum|masih\s+ada|bukan\s+itu|salah|keliru"
+    r"\b(padahal|ternyata|kok\s+masih|masih\s+belum|masih\s+ada|bukan\s+itu|salah(?!\s+satu)|keliru"
     r"|harusnya|seharusnya|tapi\s+masih|belum\s+beres|tidak\s+sesuai|gak\s+sesuai"
     r"|jangan\s+sampai|kenapa\s+\w+\s*(gagal|error|belum)"
     r"|that'?s\s+wrong|not\s+what\s+i|you\s+didn'?t|still\s+(broken|failing|wrong)"
@@ -47,8 +47,8 @@ CORRECTION = re.compile(
 
 # Distinct from a correction: an explicit demand to verify before claiming.
 VERIFY_DEMAND = re.compile(
-    r"\b(pastikan|verifikasi|cek\s+(kembali|lagi|dulu)|periksa\s+kembali|yakin\?"
-    r"|jangan\s+halusinasi|jangan\s+ngarang|buktikan|verify|make\s+sure|double.?check)\b", re.I)
+    r"\b(pastikan|verifikasi|cek\s+(kembali|lagi|dulu)|periksa\s+kembali"
+    r"|jangan\s+halusinasi|jangan\s+ngarang|buktikan|verify|make\s+sure|double.?check)\b|\byakin\?", re.I)
 
 WRITE_TOOLS = {"Write", "Edit", "NotebookEdit"}
 
@@ -100,6 +100,8 @@ def scan(path):
             m = d.get("message")
             if not isinstance(m, dict):
                 continue
+            if d.get("isMeta") or d.get("isCompactSummary"):
+                continue
             t = d.get("type")
             c = m.get("content")
 
@@ -135,7 +137,6 @@ def scan(path):
                             ) else "errors"
                             out[bucket].append({"tool": tool, "target": brief,
                                                 "signature": norm_error(body)})
-                    continue
 
                 text = human_text(m)
                 if not text:

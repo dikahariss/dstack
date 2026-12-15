@@ -30,15 +30,18 @@ def stream(t):
 
 
 def drift(src, fixed):
-    """Return (added, removed) letters going from src to fixed."""
+    """Return (added, removed, changes) going from src to fixed."""
     a, b = stream(src), stream(fixed)
     add = rem = 0
+    changes = []
     for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
         if tag in ("insert", "replace"):
             add += j2 - j1
         if tag in ("delete", "replace"):
             rem += i2 - i1
-    return add, rem
+        if tag != "equal":
+            changes.append("...%s[%s -> %s]%s..." % (a[max(0, i1 - 12):i1], a[i1:i2], b[j1:j2], a[i2:i2 + 12]))
+    return add, rem, changes
 
 
 def main():
@@ -56,7 +59,7 @@ def main():
         print("no in_*.md under %s" % d, file=sys.stderr)
         return 1
 
-    parts, reverted = [], []
+    parts, reverted, review = [], [], []
     for ipath in ins:
         idx = ipath.stem.split("_", 1)[1]
         opath = d / ("out_%s.md" % idx)
@@ -66,12 +69,13 @@ def main():
             reverted.append((idx, "missing out_%s.md" % idx))
             continue
         fixed = opath.read_text(encoding="utf-8")
-        add, rem = drift(src, fixed)
+        add, rem, changes = drift(src, fixed)
         if add > a.add_threshold or rem > a.rem_ratio * max(1, len(stream(src))):
             parts.append(src)
             reverted.append((idx, "add=%d rem=%d" % (add, rem)))
         else:
             parts.append(fixed)
+            review += [(idx, c) for c in changes]
 
     body = "\n\n".join(p.strip() for p in parts) + "\n"
     fm = ""
@@ -82,6 +86,8 @@ def main():
     print("wrote %s: %d chunks, %d reverted" % (a.out, len(ins), len(reverted)))
     for idx, why in reverted:
         print("  revert chunk %s: %s" % (idx, why))
+    for idx, change in review:
+        print("  REVIEW chunk %s: %s" % (idx, change))
     return 0
 
 

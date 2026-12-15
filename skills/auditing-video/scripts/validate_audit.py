@@ -81,7 +81,8 @@ def check_enums(ad, vocab, r):
         return None
     row = df.iloc[0]
     single = ["subject_domain", "intent", "production_mode", "objective",
-              "funnel_stage", "hook_device", "commercial_relationship"]
+              "funnel_stage", "hook_device", "commercial_relationship",
+              "format_class"]
     for col in single:
         if col not in row.index or pd.isna(row[col]):
             continue
@@ -99,6 +100,20 @@ def check_enums(ad, vocab, r):
             if tok and legal and tok not in legal:
                 r.error("ENUM", f"semantic.{col} contains '{tok}', not in the enum")
     return row
+
+
+def check_table_enums(ad, vocab, r):
+    for name, cols in (("segments.csv", ("segment_type", "drop_risk")),
+                       ("onscreen_text.csv", ("text_role", "position_band"))):
+        p = os.path.join(ad, name)
+        if not os.path.exists(p):
+            continue
+        df = pd.read_csv(p, dtype=str)
+        for col in cols:
+            if col not in df.columns or col not in vocab:
+                continue
+            for val in sorted(set(df[col].dropna().str.strip()) - vocab[col] - {""}):
+                r.error("ENUM", f"{name} {col} = '{val}' is not in the enum")
 
 
 def check_gate(ad, sem, r):
@@ -298,6 +313,7 @@ def main():
     check_master(ad, r)
     sem = check_enums(ad, vocab, r)
     check_gate(ad, sem, r)
+    check_table_enums(ad, vocab, r)
     check_format_gate(ad, sem, r)
     check_scores(ad, vocab, r)
     check_segments(ad, r)
