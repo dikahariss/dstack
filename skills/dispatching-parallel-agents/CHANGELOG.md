@@ -1,5 +1,7 @@
 # dispatching-parallel-agents — changelog
 
+- **0.3.3** — 2026-12-16: the sample constraint names files instead of "fix tests only"; a countable scope gets one line per item.
+
 - **0.3.2** — 2026-09-04: branch review 2026-09-04: the core principle and the "use when" floor agree with the 0.3.0 ceiling and description.
 
 - **0.3.1** — 2026-09-04: `eval/cases.jsonl` added — 2 behavioural cases, each a prompt plus the anti-pattern it must not produce.

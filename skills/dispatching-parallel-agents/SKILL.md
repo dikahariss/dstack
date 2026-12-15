@@ -9,7 +9,7 @@ description: |
 allowed-tools: Agent Bash Read
 metadata:
   dstack:
-    version: 0.3.2
+    version: 0.3.3
     type: semantic
     side_effects: local
     agency: deliberative
@@ -99,7 +99,7 @@ Agent("Fix tool-approval-race-conditions.test.ts failures")
 Good agent prompts are:
 1. **Focused** - One clear problem domain
 2. **Self-contained** - All context needed to understand the problem
-3. **Specific about output** - What should the agent return?
+3. **Specific about output** - What should the agent return? When the scope is countable, ask for one line per item: done, or why not.
 
 ```markdown
 Fix the 3 failing tests in src/agents/agent-tool-abort.test.ts:
@@ -131,7 +131,7 @@ guessing at scope belongs here.
 |---|---|
 | Too broad: "Fix all the tests" — agent gets lost | Specific: "Fix agent-tool-abort.test.ts" — focused scope |
 | No context: "Fix the race condition" — agent doesn't know where | Paste the error messages and test names |
-| No constraints: agent might refactor everything | "Do NOT change production code" / "Fix tests only" |
+| No constraints: agent might refactor everything | "Stay inside these files: …" |
 | Vague output: "Fix it" — you don't know what changed | "Return a summary of root cause and changes" |
 
 ## Real example
@@ -158,8 +158,6 @@ Agent 3 → Fix tool-approval-race-conditions.test.ts
 - Agent 3: Added wait for async tool execution to complete
 
 **Integration:** All fixes independent, no conflicts, full suite green
-
-**Time saved:** 3 problems solved in parallel vs sequentially
 
 ## Verification
 
