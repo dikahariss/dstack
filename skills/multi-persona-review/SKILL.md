@@ -15,7 +15,7 @@ description: >
 allowed-tools: Agent Read Grep Glob Skill
 metadata:
   dstack:
-    version: 0.6.2
+    version: 0.6.3
     type: semantic
     side_effects: readonly
     agency: deliberative
@@ -65,7 +65,7 @@ Not exhaustive — route by what the request must produce.
 
 Never fabricate a review to cover a missing artifact. Each seat is a fresh
 agent that re-reads the artifact and reports back; a full review is roughly
-ten to thirteen dispatches over the two iterations most reviews take. Below about one screen of
+eight to twelve dispatches over the two iterations most reviews take. Below about one screen of
 artifact, or when one expert concern covers it, review it yourself in the main
 loop and say so — a panel on a 50-line config buys nothing. The roster below,
 plus the rare fact-check in step 5, is the only delegation this skill
@@ -87,8 +87,8 @@ as six users and have that counted as evidence. No seat count creates one.
 What holds up is **coverage, through differentiation only** — agents sharing one
 role description scored 53.8%, exactly a single agent's score, against 60.0% for
 differentiated ones, peaking at 62.5% on three to four roles and declining at
-five. Beyond that needs model heterogeneity this skill cannot supply: one base
-model, a nine-judge panel measuring ≈2.18 effective votes. So:
+five. Mixing models is no cure either: nine judges from seven families gave ≈2.18
+effective votes. So:
 
 - Claim coverage, never accuracy. Accuracy comes from step 5.
 - Never present unanimity as confirmation — one model, correlated errors.
@@ -206,8 +206,8 @@ Who wears what is in the table above. Exact field wording:
    iteration is allowed to be noisy.
 3. **Require grounded findings.** Every finding carries a location (file:line, or
    a quoted section) + severity + the evidence, tagged `[CLAIM]` when it rests on
-   a fact someone must check and `[INFERRED]` when it goes beyond the supplied
-   evidence. **`[INFERRED]` may never be rewritten as `[OBSERVED]`.** Drop
+   a fact someone must check and `[INFERRED]` when it goes beyond both the
+   artifact and the supplied evidence. **`[INFERRED]` may never be rewritten as `[OBSERVED]`.** Drop
    ungrounded findings — the cheapest defence against confabulation.
 4. **Reconcile by union.** Merge all findings; dedupe by (location, root cause).
    **Never drop a finding for lack of a second endorsement.**
@@ -217,8 +217,8 @@ Who wears what is in the table above. Exact field wording:
    assumptions) and claims asserted *by a reviewer*, against the source, never
    against a second opinion.
 
-   **Verified** is usable as-is. **Refuted** escalates to blocking and withdraws
-   every finding built on it. **Unverifiable** may not carry blocking severity
+   **Verified** is usable as-is. A refuted **artifact** claim escalates to
+   blocking; a refuted **reviewer** claim is withdrawn with its findings. **Unverifiable** may not carry blocking severity
    and may not be the sole basis for the decision — it becomes a named
    assumption with an owner. This is the only step that touches whether a claim
    is true: the panel bought coverage, this buys accuracy.
@@ -237,7 +237,7 @@ iteration-1 report into its prompt and drop the "you reviewed this earlier"
 line.
 
 7. **Dreamer and Realist patch the register** — one dispatch, both blind, wearing
-   Green then Yellow: a mitigation per item and the value that survives it. The
+   White, Green, then Yellow: what the facts changed, a mitigation per item and the value that survives it. The
    Dreamer looks for a way through, the Realist for whether it can be built.
 8. **Produce a proposed v2 — do not edit the source.** This skill is read-only.
    The v2 goes **inside the review record** as **concrete replacement text**: the
