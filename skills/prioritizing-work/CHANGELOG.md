@@ -1,5 +1,7 @@
 # prioritizing-work — changelog
 
+- **0.3.3** — 2026-12-16: a line that ordered item E differently from the worked round is gone.
+
 - **0.3.2** — 2026-12-16: `M > capacity` is FAIL whatever `Must%` says; `R` is printed only at E2 or better; both worked examples now obey R1, F1 and the Should/Could numbers.
 
 - **0.3.1** — 2026-09-04: branch review 2026-09-04: the length rule no longer contradicts R7 — band rows are still quoted per number.

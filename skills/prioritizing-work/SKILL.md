@@ -13,7 +13,7 @@ description: |
 allowed-tools: Read Grep Glob Write AskUserQuestion
 metadata:
   dstack:
-    version: 0.3.2
+    version: 0.3.3
     type: semantic
     calibration: deterministic-dominant
     side_effects: local
