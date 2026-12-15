@@ -1,5 +1,7 @@
 # executing-plans — changelog
 
+- **0.6.3** — 2026-12-16: the last task's SHA goes in a closing commit; Agent is allowed, since a reviewer is dispatched.
+
 - **0.6.2** — 2026-12-16: a missing branch is created and a held one is worked in place; the spec rows behind a task are read; one fresh reviewer sees the whole branch; the SHA goes in the next commit; work leaves main without a question; a duplicate paragraph is gone.
 
 - **0.6.1** — 2026-09-28: branch review: the drift rule defers to `/writing-specs`' amend rule — an `AGREED` spec waits for owner sign-off with the task `blocked`, a `DRAFT` spec takes the change-log row in the same commit; the drift list is marked open; the small-plan rule names the fresh-session exception from `/writing-plans`.

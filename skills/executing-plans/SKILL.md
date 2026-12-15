@@ -6,10 +6,10 @@ description: |
   half-done plan from its Status block. Triggers: "execute plan", "run
   the plan", "implement this plan", "resume the plan", "continue where
   we left off".
-allowed-tools: Read Edit Write Bash
+allowed-tools: Read Edit Write Bash Agent
 metadata:
   dstack:
-    version: 0.6.2
+    version: 0.6.3
     type: semantic
     side_effects: local
     agency: deliberative
@@ -88,7 +88,9 @@ For each task, starting at `Next:`:
 3. Run verifications as specified
 4. **Write the status back in the same commit as the code**: set the row to
    `done`, put the evidence in its Evidence cell now and the commit SHA in the
-   next commit, since a commit cannot contain its own SHA, bump `Updated:`, and move `Next:` to the following task.
+   next commit, since a commit cannot contain its own SHA (the last task's goes in
+   a closing commit after the review), bump `Updated:`, and move `Next:` to the
+   following task.
 
 The write-back is not bookkeeping — it is the only thing that survives this
 session. A task finished but not written back is a task the next session
