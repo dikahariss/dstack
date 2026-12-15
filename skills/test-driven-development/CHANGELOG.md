@@ -1,5 +1,7 @@
 # test-driven-development — changelog
 
+- **0.9.3** — 2026-12-16: the closing check says "after the last change", as `/verifying-before-done` does.
+
 - **0.9.2** — 2026-12-16: at green the whole test command runs and every failure is named; only code you wrote this session is deleted without asking; full UAT is for work with acceptance criteria, matching `/verifying-before-done`.
 
 - **0.9.1** — 2026-09-04: branch review 2026-09-04: **Done means** declares itself closed.

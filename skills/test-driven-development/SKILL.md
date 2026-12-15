@@ -13,7 +13,7 @@ description: |
 allowed-tools: Read Write Edit Bash
 metadata:
   dstack:
-    version: 0.9.2
+    version: 0.9.3
     type: semantic
     side_effects: local
     agency: deliberative
@@ -226,7 +226,7 @@ Closed by design — this is the completion contract other skills point at:
   before its production code existed.
 
 The completion claim itself carries the command, exit code and output from
-this turn; `/verifying-before-done` is the method.
+after the last change; `/verifying-before-done` is the method.
 
 ## Cross-references
 
