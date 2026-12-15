@@ -1,5 +1,7 @@
 # wireframing-interfaces — changelog
 
+- **0.3.8** — 2026-12-16: the checker is called through `<skill_dir>`; the trigger for a format this skill does not produce is gone; the claims about machines with no renderer agree.
+
 - **0.3.7** — 2026-12-16: `check_geometry.py` exits 2 when it finds no shape (it called a compressed file clean) and reads child coordinates relative to their container.
 
 - **0.3.6** — 2026-09-04: branch review 2026-09-04: the checker's justification states the one measured run; the description says again that undrawn states are recorded.
