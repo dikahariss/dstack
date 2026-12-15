@@ -71,10 +71,6 @@ part that happens to be a number.
 
 Do not use `will`, and do not mix `must not` with `shall not` in one document.
 
-The modal verb and the MoSCoW column govern **different things**: the verb
-states the obligation once shipped, the column states inclusion in the first
-cut. A `COULD` requirement is still written with `shall`.
-
 ## Non-functional categories — the checklist
 
 Walk all of these once. Most sets are missing three of them.

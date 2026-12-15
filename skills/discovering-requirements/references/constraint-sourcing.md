@@ -99,6 +99,6 @@ what stops the document from acquiring an assurance nobody granted it.
 
 Every `ASSUMPTION` and `AGENT-SOURCED` row carries a `Needed by` date in §8.
 On that date the row is re-checked or the work stops depending on it. §5 Status
-is the **one field** that may be amended in place on an `AGREED` document —
+may be amended in place on an `AGREED` document, like any other amendment —
 dated and attributed in the change log — precisely so that correcting a wrong
 legal assumption does not require authoring a whole new discovery document.

@@ -42,6 +42,12 @@ fix. **Verdict: PROCEED.**
 Observation is what produced the manifest detail below. Reasoning about CSV
 never would have.
 
+## Stage 4 — constraints
+
+The manifest names natural persons, so the personal-data module fires. `C-1`
+(statute and article cited, status `AGENT-SOURCED`) goes to the data-protection
+officer by name; nothing that stores the manifest is designed until they answer.
+
 ## Stage 5 — the requirements
 
 `BR-1` The registration backlog clears within the working day. (← Goal)
