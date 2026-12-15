@@ -8,7 +8,7 @@ with no meaning here is written `n/a — <why>`, never left blank.
 
 | Depth | Runs | Writes |
 |---|---|---|
-| **Light** | Stages 1, 3, 4, 6, 7 | §0, §1, §2, §4, §5, §7 |
+| **Light** | Stages 1, 3, 4, 6, 7 | §0, §1, §2, §4 (with §4b), §5, §7 |
 | **Full** | all seven | all sections |
 
 Stage 4 runs at every depth. A row with no oracle is the case that cannot fail.
@@ -106,7 +106,8 @@ with `—` cells visible so every collapse is auditable.
 | TC-1 | AC-1 / R-1 | happy / edge / invalid / chaos | | the component this case tries to break | unit / integration / e2e / human | what is invoked | | literal / factory / fixture path | `HTTP 422, body.code = ROW_LIMIT` |
 
 **Human rows** additionally carry Given / When / Then, in the form
-`/running-uat` consumes — no conjunctions in Given or Then — plus the rubric a
+`/running-uat` consumes — one verdict per row, which may need several
+postconditions — plus the rubric a
 second judge would apply the same way.
 
 ### 4b. Planning
