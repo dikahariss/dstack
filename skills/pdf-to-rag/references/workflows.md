@@ -109,8 +109,8 @@ return results.filter(Boolean)
 `assemble` exits 1 and lists the missing pages when the result has fewer pages
 than `total_pages`.
 
-**Frontmatter** (`splice.py --frontmatter` requires it). The scanned path authors
-`fm.txt` by hand (the digital draft already carries it):
+**Frontmatter** (`splice.py --frontmatter` requires it). Both paths write
+`fm.txt` first; set `conversion_method` to match (digital: `pdftotext + dewrap`):
 ```bash
 cat > fm.txt <<EOF
 ---
