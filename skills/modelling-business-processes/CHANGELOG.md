@@ -1,5 +1,7 @@
 # modelling-business-processes — changelog
 
+- **0.2.9** — 2026-12-16: a later step that loops back to a boundary event's host no longer pushes the event's path past the end.
+
 - **0.2.8** — 2026-12-16: a rework path from a boundary event no longer collapses the columns, and a boundary flow that skips ahead leaves beside its host instead of through it.
 
 - **0.2.7** — 2026-12-16: the layouter is called through `<skill_dir>`; an existing `.bpmnlintrc` is kept.

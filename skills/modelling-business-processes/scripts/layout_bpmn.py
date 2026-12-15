@@ -160,36 +160,40 @@ def rank_columns(
     Back edges are found by a DFS in document order, so the same model always
     ranks the same way — regeneration must not move a node.
     """
+    def back_edges(edges: list[tuple[str, str, str]]) -> set[tuple[str, str]]:
+        succ: dict[str, list[str]] = defaultdict(list)
+        for _fid, src, tgt in edges:
+            if src in nodes and tgt in nodes:
+                succ[src].append(tgt)
+        colour = {n: 0 for n in nodes}  # 0 white, 1 grey, 2 black
+        found: set[tuple[str, str]] = set()
+        for start in nodes:
+            if colour[start]:
+                continue
+            stack: list[tuple[str, int]] = [(start, 0)]
+            colour[start] = 1
+            while stack:
+                node, i = stack.pop()
+                if i < len(succ[node]):
+                    stack.append((node, i + 1))
+                    nxt = succ[node][i]
+                    if colour[nxt] == 1:
+                        found.add((node, nxt))
+                    elif colour[nxt] == 0:
+                        colour[nxt] = 1
+                        stack.append((nxt, 0))
+                else:
+                    colour[node] = 2
+        return found
+
     # A boundary event ranks with its host, so its target lands after the host.
-    # Linked before the DFS: a rework path from the event is then a back edge.
-    flows = flows + [("", s, b) for b, h in host.items() for _f, s, t in flows if t == h]
-    succ: dict[str, list[str]] = defaultdict(list)
-    for _fid, src, tgt in flows:
-        if src in nodes and tgt in nodes:
-            succ[src].append(tgt)
-
-    colour = {n: 0 for n in nodes}  # 0 white, 1 grey, 2 black
-    back: set[tuple[str, str]] = set()
-
-    def visit(start: str) -> None:
-        stack: list[tuple[str, int]] = [(start, 0)]
-        colour[start] = 1
-        while stack:
-            node, i = stack.pop()
-            if i < len(succ[node]):
-                stack.append((node, i + 1))
-                nxt = succ[node][i]
-                if colour[nxt] == 1:
-                    back.add((node, nxt))
-                elif colour[nxt] == 0:
-                    colour[nxt] = 1
-                    stack.append((nxt, 0))
-            else:
-                colour[node] = 2
-
-    for n in nodes:
-        if colour[n] == 0:
-            visit(n)
+    # Only the host's forward in-flows count, and a rework path from the event
+    # is then found as a back edge of its own.
+    loops = back_edges(flows)
+    flows = flows + [
+        ("", s, b) for b, h in host.items() for _f, s, t in flows if t == h and (s, t) not in loops
+    ]
+    back = back_edges(flows)
 
     forward = [(s, t) for _f, s, t in flows if s in nodes and t in nodes and (s, t) not in back]
     indeg = {n: 0 for n in nodes}

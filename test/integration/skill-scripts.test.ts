@@ -113,6 +113,8 @@ describe('literature dedup', () => {
       ['TI  - Delta', 'PY  - 2024', 'DO  - 10.1000/d'],
       ['TI  - Delta (link)', 'PY  - 2024', 'UR  - https://example.org/d', 'UR  - https://doi.org/10.1000/D'],
       ['TI  - Delta (note)', 'PY  - 2024', 'N1  - doi: 10.1000/d'],
+      ['TI  - Delta (later in a note)', 'PY  - 2024', 'N1  - Cited By :3; DOI: 10.1000/d'],
+      ['TI  - Delta (type)', 'PY  - 2024', 'M3  - doi: 10.1000/d'],
       ['TI  - Epsilon', 'PY  - 2024', 'N1  - reply to 10.1000/d'],
     ));
     const search = py('literature-search/scripts/ris_merge_dedup.py', 'a.ris', '-o', 'm.ris');
@@ -148,7 +150,7 @@ describe.each(['diagramming-architecture', 'wireframing-interfaces'])('%s geomet
     put('l.drawio', drawio(shape('A', '1', 0, 0, 200, 100) + shape('B', '1', 0, 200, 200, 100) + shape('a1', 'A', 20, 30, 80, 40) + shape('b1', 'B', 40, 40, 80, 40)));
     expect(py(script, 'l.drawio').code).toBe(0);
     const lane = (id: string, y: number) =>
-      `<object id="${id}" label=""><mxCell vertex="1" parent="1"><mxGeometry x="0" y="${y}" width="200" height="100" as="geometry"/></mxCell></object>`;
+      `<object id="${id}" label="&lt;b&gt;%c4Name%&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;${'x'.repeat(60)}&lt;/font&gt;"><mxCell vertex="1" parent="1"><mxGeometry x="0" y="${y}" width="200" height="100" as="geometry"/></mxCell></object>`;
     put('w.drawio', drawio(lane('A', 0) + lane('B', 200) + shape('a1', 'A', 20, 30, 80, 40) + shape('b1', 'B', 40, 40, 80, 40)));
     expect(py(script, 'w.drawio').code).toBe(0);
     put('o.drawio', drawio(shape('A', '1', 0, 0, 200, 100) + shape('a1', 'A', 20, 30, 80, 40) + shape('a2', 'A', 60, 40, 80, 40)));
@@ -195,6 +197,11 @@ describe('layout_bpmn', () => {
     const d = layout(`startEvent:s task:a task:h task:c endEvent:e boundaryEvent:b@h${loop.includes('f') ? ' task:f' : ''}`, `s>a a>h h>c c>e ${loop}`);
     const xs = ['s', 'a', 'h', 'c', 'e'].map((id) => d.box(id).x);
     expect(xs).toEqual([...new Set(xs)].sort((p, q) => p - q));
+  });
+
+  test('a loop back to the host does not push the boundary path to the end', () => {
+    const d = layout('startEvent:s task:h task:c task:d endEvent:e boundaryEvent:b@h task:x', 's>h h>c c>h c>d d>e b>x x>c');
+    expect(d.box('x').x).toBeLessThan(d.box('c').x);
   });
 
   test('a boundary skip does not run up through its host', () => {
