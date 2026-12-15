@@ -9,7 +9,7 @@ description: |
 allowed-tools: Bash Read AskUserQuestion
 metadata:
   dstack:
-    version: 0.5.1
+    version: 0.5.2
     type: semantic
     context_budget_tokens: 1500
     side_effects: readonly
@@ -37,15 +37,19 @@ advisory text is the whole guard.
 |---|---|---|
 | `rm -rf` / `rm -r` | `rm -rf /var/data` | Recursive delete, no undo |
 | `DROP TABLE` / `DROP DATABASE` | `DROP TABLE users;` | Data loss, no undo |
-| `TRUNCATE` | `TRUNCATE orders;` | Data loss, no undo |
+| `TRUNCATE`, or `DELETE` without `WHERE` | `TRUNCATE orders;` | Data loss, no undo |
 | `git push --force` / `-f` | `git push -f origin main` | Rewrites remote history |
 | `git reset --hard` | `git reset --hard HEAD~3` | Uncommitted work lost |
-| `git checkout .` / `git restore .` | `git checkout .` | Uncommitted work lost |
+| `git checkout .` / `git restore .` / `git clean -f` | `git clean -fd` | Uncommitted work lost |
+| `git branch -D` / `git stash drop` | `git branch -D feat/x` | Unmerged work lost |
 | `kubectl delete` | `kubectl delete pod` | Production impact |
 | `docker rm -f` / `docker system prune` | `docker system prune -a` | Container/image loss |
 | Visible to others — `git push` to a shared branch or a new remote, a PR or issue comment, a message, a change to shared infrastructure | `gh pr comment 42 --body …` | Others act on it; retraction is public |
 
 ## Safe exceptions (no confirmation needed)
+
+In a local checkout only, when git does not track the path. On a running server
+nothing rebuilds them: confirm there.
 
 - `rm -rf node_modules` / `.next` / `dist` / `__pycache__` / `.cache` /
   `build` / `.turbo` / `coverage`
@@ -67,6 +71,10 @@ everything else follows the protocol.
 
 ## The pause protocol
 
+If the user already named this exact action and target, that is the confirmation:
+state the effect and proceed. Ask when the target, scope or environment was not
+named.
+
 When you see a pattern from the table, before sending the command:
 
 1. **Restate the action.** "I'm about to run `git push -f origin main`. This
@@ -74,7 +82,8 @@ When you see a pattern from the table, before sending the command:
    pulled `main` will need to reset."
 2. **Name the failure.** What can't be undone? Who else is affected?
 3. **Ask.** `AskUserQuestion` with the action quoted verbatim. Do not
-   paraphrase. Do not run before the answer.
+   paraphrase. Do not run before the answer. If you cannot ask, do not run it;
+   report the command and why it is waiting.
 
 This is slower than running the command. That is the point.
 
