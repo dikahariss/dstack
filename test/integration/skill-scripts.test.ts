@@ -185,3 +185,15 @@ test('generate_image refuses to replace an existing file', () => {
   expect(r.code).toBe(2);
   expect(r.err).toContain('exists');
 });
+
+describe('managing-version', () => {
+  const script = join(SKILLS, 'managing-version/scripts/version.sh');
+  test('bumps a zero-padded patch', () => {
+    put('VERSION', '1.08.09\n');
+    expect(run(['bash', script, 'bump', 'patch']).code).toBe(0);
+    expect(readFileSync(join(dir, 'VERSION'), 'utf8').trim()).toBe('1.8.10');
+  });
+  test('set refuses to create a second VERSION', () => {
+    expect(run(['bash', script, 'set', '2.0.0']).code).not.toBe(0);
+  });
+});

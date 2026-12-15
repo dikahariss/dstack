@@ -5,7 +5,7 @@ allowed-tools: Bash Read
 metadata:
   dstack:
     type: deterministic
-    version: 0.2.2
+    version: 0.2.3
     context_budget_tokens: 1000
     side_effects: local
     agency: reactive
@@ -23,16 +23,20 @@ through the user's intent.
 
 ## Decide which script invocation fits
 
-Use `scripts/version.sh` with one of these subcommands. Do not invent
-a different procedure.
+Run `bash "<skill_dir>/scripts/version.sh" <subcommand>` from the project root.
+Do not invent a different procedure.
 
-| User intent                         | Command                          |
-|-------------------------------------|----------------------------------|
-| Show the current version            | `scripts/version.sh show`        |
-| Bump the patch (e.g. 1.2.3 -> 1.2.4)| `scripts/version.sh bump patch`  |
-| Bump the minor                      | `scripts/version.sh bump minor`  |
-| Bump the major                      | `scripts/version.sh bump major`  |
-| Set an explicit version             | `scripts/version.sh set X.Y.Z`   |
+| User intent                         | Subcommand   |
+|-------------------------------------|--------------|
+| Show the current version            | `show`       |
+| Bump the patch (e.g. 1.2.3 -> 1.2.4)| `bump patch` |
+| Bump the minor                      | `bump minor` |
+| Bump the major                      | `bump major` |
+| Set an explicit version             | `set X.Y.Z`  |
+
+Exit 2 means there is no `VERSION` file: say so, report the version in the
+project's manifest (`package.json`, `pyproject.toml`, a `.csproj`), and do not
+create a `VERSION` unasked. This sets the number only; it does not tag or publish.
 
 Run the chosen command via the `Bash` tool, then print the resulting
 version to the user. Do not edit `VERSION` directly with `Edit` — the

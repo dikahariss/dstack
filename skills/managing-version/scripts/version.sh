@@ -32,9 +32,9 @@ bump() {
     echo "VERSION file does not contain a semver triple: $current" >&2
     exit 1
   fi
-  local major="${BASH_REMATCH[1]}"
-  local minor="${BASH_REMATCH[2]}"
-  local patch="${BASH_REMATCH[3]}"
+  local major=$((10#${BASH_REMATCH[1]}))
+  local minor=$((10#${BASH_REMATCH[2]}))
+  local patch=$((10#${BASH_REMATCH[3]}))
   case "$part" in
     major) major=$((major + 1)); minor=0; patch=0 ;;
     minor) minor=$((minor + 1)); patch=0 ;;
@@ -51,6 +51,10 @@ set_explicit() {
   if [[ ! "$target" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     echo "target version must be a semver triple X.Y.Z (got $target)" >&2
     exit 1
+  fi
+  if [[ ! -f "$VERSION_FILE" ]]; then
+    echo "VERSION file not found at $VERSION_FILE" >&2
+    exit 2
   fi
   printf '%s\n' "$target" > "$VERSION_FILE"
   echo "$target"
