@@ -11,9 +11,10 @@ Agent tool (general-purpose):
   Use the review template from /requesting-code-review
 
   DESCRIPTION: [task summary, from implementer's report]
-  PLAN_OR_REQUIREMENTS: Task N from [plan-file]
+  PLAN_OR_REQUIREMENTS: [FULL TEXT of the task, pasted]
   BASE_SHA: [commit before task]
   HEAD_SHA: [current commit]
+  Do this work yourself; do not dispatch subagents.
 ```
 
 **In addition to standard code quality concerns, the reviewer should check:**

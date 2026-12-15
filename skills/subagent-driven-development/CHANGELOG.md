@@ -1,5 +1,7 @@
 # subagent-driven-development — changelog
 
+- **0.8.2** — 2026-12-16: a small plan is executed directly; reviewers get the SHA recorded before the task; a re-review covers open findings and the fix; Status rows replace todos; subagents do not dispatch subagents; work leaves main without a question.
+
 - **0.8.1** — 2026-09-28: branch review: set-up extracts the spec rows each task covers or touches and passes them to the implementer (new "Spec this task implements" section) and the spec reviewer; the controller, not the implementer, applies `/writing-specs`' amend rule — `AGREED` waits for sign-off, `DRAFT` lands in the Status write-back commit; the drift list is marked open.
 
 - **0.8.0** — 2026-09-28: spec drift rule for deviations; the spec reviewer receives the full text of the task's covered `AC-n` rows (SDD review 2026-09-28).

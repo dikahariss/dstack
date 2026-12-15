@@ -10,7 +10,7 @@ description: >
 allowed-tools: Agent Read Bash
 metadata:
   dstack:
-    version: 0.8.1
+    version: 0.8.2
     type: semantic
     side_effects: local
     agency: deliberative
@@ -42,8 +42,9 @@ Walk this decision table:
 | Have a written plan? | Tasks mostly independent? | Stay in this session? | Use |
 |---|---|---|---|
 | No | — | — | `/writing-plans` first (or `/brainstorm` if the shape is unclear) |
+| Yes, and it fits in one context | — | Yes | Execute it directly, with the steps of `/executing-plans` |
 | Yes | No (tightly coupled) | — | Manual execution — coupled tasks fight over the same files |
-| Yes | Yes | Yes | `/subagent-driven-development` (this skill) |
+| Yes, and the plan is too large for one context | Yes | Yes | `/subagent-driven-development` (this skill) |
 | Yes | Yes | No (separate session) | `/executing-plans` |
 
 **Right time:** one plan, whose tasks build **one** feature in order, and you
@@ -62,12 +63,14 @@ the parallelism here is context isolation, not concurrency.
 ## The process
 
 1. **Set up.** Read the plan once. Extract all tasks with full text and
-   context. Create one todo per task. When the plan names an `Implements:`
+   context. The plan's Status rows track the tasks. When the plan names an `Implements:`
    spec, also extract per task the text of every ID in its `Covers:` line and of
    any decision, contract, or schema row it touches; the implementer and the
    spec reviewer both receive it.
 2. **Per task, in order:**
-   1. Dispatch the implementer subagent (`references/implementer-prompt.md`).
+   1. Record `BASE_SHA=$(git rev-parse HEAD)` before dispatching; the reviewers
+      get that range, never `HEAD~1`. Dispatch the implementer subagent
+      (`references/implementer-prompt.md`).
    2. If it asks questions, answer them and provide context, then let it
       proceed (re-dispatch if needed).
    3. The implementer implements, tests, commits, and self-reviews.
@@ -76,10 +79,12 @@ the parallelism here is context isolation, not concurrency.
       loop until spec-compliant.
    5. Only once spec is ✅, dispatch the code-quality reviewer
       (`references/code-quality-reviewer-prompt.md`). If it does not
-      approve, the implementer fixes the issues and you re-review. Two review
+      approve, the implementer fixes the issues and you re-review. A re-review
+      covers the open findings and the fix diff only; tell the reviewer which
+      findings were rejected and why. Two review
       rounds on one task without approval — spec or quality — means stop and
       hand the user both reports; do not loop a third time.
-   6. Mark the task's todo complete.
+   6. Write the task's Status row (see **Writing status back to the plan**).
 3. **Next task.** Repeat step 2 until no tasks remain.
 4. **Final pass.** Dispatch one code reviewer for the entire
    implementation.
@@ -113,7 +118,7 @@ Implementer subagents report one of four statuses — closed by design: the Repo
 ## Writing status back to the plan
 
 The plan's `## Status` block (`/writing-plans`) is the record that outlives this
-session; your todo list is not. **You** own it — subagents must not write to the
+session. **You** own it — subagents must not write to the
 plan file, or concurrent tasks will clobber each other.
 
 After each task passes both reviews, update its row: state `done`, the commit
@@ -152,10 +157,12 @@ The recurring ones, **not exhaustive** — anything that lets unreviewed work
 reach the plan belongs here.
 
 **Never:**
-- Start implementation on main/master branch without explicit user consent
 - Dispatch multiple implementation subagents in parallel (conflicts)
 - Make subagent read plan file (provide full text instead)
 - Skip scene-setting context (subagent needs to understand where task fits)
+
+On `main` or `master`, create a branch before the first edit. This needs no
+question.
 
 **If subagent asks questions:**
 - Answer clearly and completely
@@ -164,7 +171,8 @@ reach the plan belongs here.
 
 **If reviewer finds issues:**
 - Implementer (same subagent) fixes them
-- Reviewer reviews again, within the two-round cap
+- Reviewer reviews again, the open findings and the fix diff only, within the
+  two-round cap
 - Don't skip the re-review
 
 **If a subagent fails its task:** a fix you can make in a couple of edits,
