@@ -11,7 +11,7 @@ description: >
 allowed-tools: Read Grep Glob Write Edit Bash Skill
 metadata:
   dstack:
-    version: 0.2.6
+    version: 0.2.7
     type: hybrid
     calibration: deterministic-dominant
     side_effects: local
@@ -136,7 +136,7 @@ actor set.
 ### 4. Check the source — before any render
 
 ```bash
-python3 scripts/check_uml.py docs/models/<slug>/
+python3 "<skill_dir>/scripts/check_uml.py" docs/models/<slug>/
 ```
 
 It reports: undeclared lifelines, unbalanced fragments and activations, `alt`
