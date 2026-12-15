@@ -1,5 +1,7 @@
 # using-git-worktrees — changelog
 
+- **0.3.7** — 2026-12-16: a branch the plan was committed on is checked out in the worktree instead of failing; an empty START_HEAD is named as a cause.
+
 - **0.3.6** — 2026-12-16: the fallback no longer names a variable `path`, which is PATH in zsh; the ignore check covers only the chosen directory and works before it exists; a native worktree is fast-forwarded to the commit you started from; one directory order instead of two; the false submodule sentence is gone.
 
 - **0.3.5** — 2026-09-04: description says what the skill produces and when to open it, never the workflow (ADR-0031, plan Task 10): 38 words; quoted trigger phrases kept.

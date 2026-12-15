@@ -8,7 +8,7 @@ description: >
 allowed-tools: Read Bash
 metadata:
   dstack:
-    version: 0.3.6
+    version: 0.3.7
     type: semantic
     side_effects: local
     agency: deliberative
@@ -91,7 +91,10 @@ inside the new worktree run:
 git merge --ff-only "$START_HEAD"
 ```
 
-If it refuses, the branches diverged: stop and ask which base is right.
+Write the recorded value in: the variable may not survive between calls, and an
+empty one fails the same way. If it still refuses, the branches diverged: stop and
+ask which base is right. When the tool named its own branch, put that name in the
+plan's Status block.
 
 Only proceed to Step 1b if you have no native worktree tool available.
 
@@ -143,9 +146,12 @@ A directory outside the repository needs no verification — git cannot track it
 ```bash
 project=$(basename "$(git rev-parse --show-toplevel)")
 worktree_path="$LOCATION/$BRANCH_NAME"     # external directory: "$LOCATION/$project/$BRANCH_NAME"
-git worktree add "$worktree_path" -b "$BRANCH_NAME"
-cd "$worktree_path"
+git worktree add "$worktree_path" -b "$BRANCH_NAME" && cd "$worktree_path"
 ```
+
+The branch already exists, because the plan was committed on it? Switch the main
+checkout off it (`git switch <base-branch>`), then
+`git worktree add "$worktree_path" "$BRANCH_NAME" && cd "$worktree_path"`.
 
 Never name that variable `path`: in zsh it is `PATH`, and every later command is
 lost.
