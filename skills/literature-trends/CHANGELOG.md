@@ -1,5 +1,7 @@
 # literature-trends — changelog
 
+- **0.3.5** — 2026-12-16: a `DOI:` label inside an `N1` or `M3` line merges duplicates again.
+
 - **0.3.4** — 2026-12-16: a DOI in a second `UR` line or a `doi:` note merges duplicates again; abstracts stay excluded.
 
 - **0.3.3** — 2026-12-16: topics with no first-year publications are drawn as new, not +0%; same dedup fix as `/literature-search`.

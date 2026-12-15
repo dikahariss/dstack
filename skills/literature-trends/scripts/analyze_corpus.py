@@ -42,7 +42,7 @@ def all_fld(b, tag):
 def doi(b):
     m = re.search(r"(10\.\d{4,9}/[^\s\"']+)", fld(b, "DO", "L3", "DI"))
     if not m:  # only the record's own links; an abstract may cite other DOIs
-        m = re.search(r"^(?:UR  -.*?|N1  - ?doi:?\s*(?:https?://(?:dx\.)?doi\.org/)?)(10\.\d{4,9}/[^\s\"']+)", b, re.M | re.I)
+        m = re.search(r"^(?:UR  -.*?|(?:N1|M3)  -.*?\bdoi:?\s*(?:https?://(?:dx\.)?doi\.org/)?)(10\.\d{4,9}/[^\s\"']+)", b, re.M | re.I)
     d = m.group(1) if m else ""
     return re.sub(r"^https?://(dx\.)?doi\.org/", "", d, flags=re.I).strip().lower().rstrip(".,;:)]}>") or None
 
