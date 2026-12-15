@@ -8,7 +8,7 @@ description: >
 allowed-tools: Bash Read Grep Glob Agent
 metadata:
   dstack:
-    version: 0.4.3
+    version: 0.4.4
     type: semantic
     side_effects: readonly
     agency: deliberative
@@ -33,7 +33,8 @@ vague review. The procedure fixes *how* to dispatch; deciding *what* the
 reviewer needs to see is your call.
 
 This is the *requesting* side. Handling the feedback you get back is
-`/responding-to-review`.
+`/responding-to-review`. For a bug scan of a diff, use `/code-review`; use this
+skill when the review must check a plan or requirements.
 
 ## When to request
 
@@ -47,7 +48,8 @@ being launched, send them in the same message.
 
 Mandatory:
 
-- After each task in a multi-task plan
+- At each checkpoint the plan names (`/subagent-driven-development` reviews its
+  own tasks)
 - After a major feature
 - Before merge to main
 
@@ -58,9 +60,12 @@ Not exhaustive — a plan or the user can mandate more.
 1. **Get the SHAs:**
 
 ```bash
-BASE_SHA=$(git rev-parse HEAD~1)   # or origin/main
+BASE_SHA=$(git merge-base origin/HEAD HEAD)   # or the SHA recorded before the work started
 HEAD_SHA=$(git rev-parse HEAD)
 ```
+
+   No remote, or `origin/HEAD` unset: name the base branch instead. The range holds
+   committed work only: commit first, or give the reviewer `git diff HEAD`.
 
 2. **Dispatch the reviewer** via the Agent tool, filling the template in
    `code-reviewer.md`. Placeholders:
@@ -69,7 +74,7 @@ HEAD_SHA=$(git rev-parse HEAD)
    - `{BASE_SHA}` / `{HEAD_SHA}` — the commit range
 
 3. **Act on the feedback:**
-   - Fix Critical immediately
+   - Check each finding against the code, then fix Critical first
    - Fix Important before proceeding
    - Note Minor for later
    - Push back, with reasoning, if the reviewer is wrong
@@ -77,9 +82,9 @@ HEAD_SHA=$(git rev-parse HEAD)
 ## Example
 
 ```
-[Finished Task 2: add verification function]
+[Finished Task 2, a checkpoint the plan names: add verification function]
 
-BASE_SHA=$(git rev-parse HEAD~1)
+BASE_SHA=$(git merge-base origin/HEAD HEAD)
 HEAD_SHA=$(git rev-parse HEAD)
 
 [Dispatch reviewer via Agent]

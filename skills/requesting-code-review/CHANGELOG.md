@@ -1,5 +1,7 @@
 # requesting-code-review — changelog
 
+- **0.4.4** — 2026-12-16: the range starts at the merge base; uncommitted work is named; the reviewer is read-only, grades what the requirements leave out, and checks values around each limit; findings are checked before they are fixed; `/code-review` is named for plain bug scans.
+
 - **0.4.3** — 2026-09-04: branch review 2026-09-04: the **When to request** paragraph names the mandatory checkpoints as the independent read, so the two blocks no longer read as opposites while Task 12 row 4 is pending.
 
 - **0.4.2** — 2026-09-04: description says what the skill produces and when to open it, never the workflow (ADR-0031, plan Task 10): 41 words; quoted trigger phrases kept.
