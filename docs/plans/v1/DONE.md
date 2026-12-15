@@ -182,6 +182,8 @@ if it ever becomes necessary, will arrive as an on-demand subcommand
 | `test/fixtures/skills/missing-include/uses-missing/` | Skill whose include path does not exist. Verifies `IncludeNotFoundError` — M3 |
 | `test/fixtures/skills/warnings-history-in-body/history-in-body/` | Body still carries `## Changes`. Verifies the `history-in-body` warning fires — ADR-0031 |
 | `test/fixtures/skills/warnings-history-in-fence/history-in-fence/` | `## Changes` appears only inside a fenced example. Verifies the warning stays quiet — ADR-0031 |
+| `test/fixtures/skills/warnings-long-desc/desc-at-ceiling/` | Description of exactly 120 words. Verifies the `long-description` warning stays quiet at the ceiling |
+| `test/fixtures/skills/warnings-long-desc/desc-over-ceiling/` | Description of 121 words. Verifies the `long-description` warning fires one word past the ceiling |
 | `test/fixtures/skills/duplicate-includes/uses-dupe/` + `_shared/preamble.md` | Skill whose `includes:` lists the same file twice. Verifies the second reference triggers an `include-cycle-broken` warning and is not re-included — M3 |
 
 ## Tooling files

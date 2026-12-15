@@ -39,10 +39,22 @@ describe('warning fixtures', () => {
     expect(kinds).toContain('type-structure-mismatch');
   });
 
-  test('long-description: emitted when description exceeds 200 words', async () => {
+  test('long-description: emitted when description exceeds 120 words', async () => {
     const skill = await bucket('warnings-long-desc').loadById(SkillId.parse('long-desc'));
     const kinds = skill!.includeWarnings.map((w) => w.kind);
     expect(kinds).toContain('long-description');
+  });
+
+  test('long-description: emitted at 121 words, one past the ceiling', async () => {
+    const skill = await bucket('warnings-long-desc').loadById(SkillId.parse('desc-over-ceiling'));
+    const kinds = skill!.includeWarnings.map((w) => w.kind);
+    expect(kinds).toContain('long-description');
+  });
+
+  test('long-description: quiet at exactly 120 words', async () => {
+    const skill = await bucket('warnings-long-desc').loadById(SkillId.parse('desc-at-ceiling'));
+    const kinds = skill!.includeWarnings.map((w) => w.kind);
+    expect(kinds).not.toContain('long-description');
   });
 
   test('missing-spine: emitted when a workflow body has no list/table/checklist', async () => {

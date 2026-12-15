@@ -256,7 +256,7 @@ the end of the run, grouped by skill, via
 | `token-near-budget` | Token count is above 90% of the declared body budget. |
 | `overlapping-trigger` | Two skills declare the same trigger phrase. |
 | `include-cycle-broken` | A path appears more than once in one skill's `includes:` list. |
-| `long-description` | Skill description is over 200 words. |
+| `long-description` | Skill description is over 120 words, the ceiling `/writing-skills` sets. |
 | `type-structure-mismatch` | Declared `type` does not match the actual structure (e.g. `type: semantic` with a `scripts/` folder). |
 | `comprehensive-skill` | Skill ships four or more module folders. SkillsBench reports a ~2.9pp pass-rate hit at this size; consider splitting. |
 | `missing-spine` | A `workflow` or `deterministic-dominant` skill whose body has no ordered list, table, or checklist (ADR-0025). |

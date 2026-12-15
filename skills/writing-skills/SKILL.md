@@ -9,7 +9,7 @@ description: |
 allowed-tools: Read Write Edit Bash Grep Glob Agent
 metadata:
   dstack:
-    version: 0.8.2
+    version: 0.8.3
     type: semantic
     side_effects: local
     agency: deliberative
@@ -69,7 +69,7 @@ Frontmatter — see `docs/specs/skill-spec.md` for the full schema:
 ```yaml
 ---
 name: <kebab-id>                  # equals the directory name
-description: <when to use, not what it does>
+description: <what it does in one clause, then when to use it>
 allowed-tools: Read Bash Edit     # only tools the skill actually uses
 metadata:
   dstack:
@@ -145,8 +145,8 @@ These seven are closed by design (ADR-0030, ADR-0031); an eighth needs an ADR.
 Claude reads the `description` to decide whether to load the skill. Make
 it answer "should I open this right now?"
 
-**Describe WHEN to use, never WHAT the skill does.** A description that
-summarizes the workflow becomes a shortcut Claude follows *instead of*
+**Describe when to use it; never summarize the workflow.** A description
+that summarizes the workflow becomes a shortcut Claude follows *instead of*
 reading the body — so a two-step process documented in the body gets run
 as the one step named in the description.
 
@@ -154,7 +154,7 @@ as the one step named in the description.
 # BAD — summarizes workflow; Claude follows this and skips the body
 description: dispatches a subagent per task with review between tasks
 
-# GOOD — triggering conditions only
+# GOOD — when to use it; the steps stay in the body
 description: Use when executing an implementation plan with independent tasks
 ```
 
@@ -162,9 +162,12 @@ Write in third person, start with "Use when…", say what the skill does in
 one clause and when to use it, with the specific terms the user will type —
 a few distinctive error strings, symptoms ("flaky", "race condition"), tool
 and library names — grouped as intents, never as workflow steps. Under 80
-words; under 120 only when a trigger list is the sole discovery path (old
-ids, database names), and say which. Indonesian trigger phrases stay where
-the owner's own request wording is Indonesian.
+words; up to 120 only when a trigger list is the sole discovery path (old
+ids, database names), and say which. The build warns past 120. The reason
+is the host's listing budget: when it overflows, whole descriptions are
+dropped, least-invoked skills first, so a long description is paid for by
+the skills used least. Indonesian trigger phrases stay where the owner's
+own request wording is Indonesian.
 
 ## Stay within budget
 

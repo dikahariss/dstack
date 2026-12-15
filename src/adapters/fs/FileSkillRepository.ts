@@ -382,10 +382,10 @@ export class FileSkillRepository implements SkillRepository {
         hasOutputSchema: outputSchema !== undefined,
       }),
     ];
-    if (descriptionWordCount > 200) {
+    if (descriptionWordCount > 120) {
       warnings.push({
         kind: 'long-description',
-        message: `${id.value}: description is ${descriptionWordCount} words (>200). Consider trimming for skill-listing readability.`,
+        message: `${id.value}: description is ${descriptionWordCount} words (>120). Trim it: the host drops whole descriptions when the skill listing overflows its budget.`,
       });
     }
 
