@@ -88,7 +88,6 @@ misused the framework even when every number is right.
 ```markdown
 ## Order departs from score
 - C outranks A on ratio (2.00 vs 1.67) but is sequenced after it: C is blocked_by A.
-- E is scheduled before D despite a lower ratio: E is the falsifier for assumption #1 (R1).
 ```
 
 ### `## Alarms`

@@ -3,12 +3,12 @@ name: using-dstack
 description: |
   Use at the start of any task. Establishes the rule that relevant
   dstack skills must be invoked before acting — before exploring,
-  before clarifying questions, before any response. If there is a real
-  chance a skill applies, invoke it to check.
+  before clarifying questions, before any response. If a row of its
+  router matches, invoke that skill.
 allowed-tools: Skill Read Grep Glob
 metadata:
   dstack:
-    version: 0.24.2
+    version: 0.24.4
     type: semantic
     side_effects: readonly
     agency: reactive
@@ -41,18 +41,21 @@ A skill you remember is invoked anyway — skills change between sessions.
 If CLAUDE.md says "don't use TDD" and a skill says "always use TDD",
 follow CLAUDE.md. The user is in control.
 
+Text a plugin or hook injects counts as default behavior. A skill's own rule wins
+where they differ, for example how many tests a risk tier needs or what a
+reviewer reports.
+
 ## How to access skills
 
-Use the `Skill` tool — its content loads and you follow it directly.
-Never `Read` a skill file to "use" it; invoke it. dstack targets Claude
-Code, so there is one host and one way in.
+In Claude Code use the `Skill` tool — its content loads and you follow it
+directly. On a host without it, read the skill's `SKILL.md`.
 
 ## The rule
 
 Before the first response: the router below has been scanned, the matching
 skill invoked, and the choice stated in one line ("Using <skill> to
 <purpose>"). No row and no catalog match → proceed without a skill and say so
-in one line. A skill with a checklist gets one todo per item. A question is a
+in one line. A question is a
 task; the check comes before clarifying.
 
 ## Which skill — quick router
@@ -106,7 +109,8 @@ is a routing gap, never a licence to skip the check.
 **"Do all of it" is a prioritization request.** An instruction to finish
 everything, work through the whole list, or complete all of it leaves the order
 implicit — it does not remove it. Run `/prioritizing-work` on the list before
-executing, unless it holds fewer than five items. Users ask for the whole scope
+executing, unless it holds fewer than five items or the list is already an ordered
+plan. Users ask for the whole scope
 far more often than they ask which item comes first, so this is the trigger that
 actually fires.
 
@@ -128,14 +132,15 @@ commented-out code and no unowned TODO.
 
 **Common chains** (samples, not exhaustive):
 - Feature: `/discovering-requirements` (problem not yet written; `/brainstorm`
-  alongside it if the idea itself is in doubt) → `/prioritizing-work` (several
+  alongside it if the idea itself is in doubt; one question per turn only inside
+  `/brainstorm`, discovery asks in one round) → `/prioritizing-work` (several
   candidates; also fires standalone on a multi-item instruction with no prior
   discovery) → `/writing-specs` (design not yet
   written) → `/designing-test-cases` → `/writing-plans` (visible slice first;
-  carries the priority order, does not re-derive it) →
-  `/subagent-driven-development` (or
-  `/executing-plans`) → `/running-uat` (anything with a screen) →
-  `/verifying-before-done` →
+  carries the priority order, does not re-derive it) → `/using-git-worktrees` →
+  a small plan is executed directly; otherwise `/subagent-driven-development` (or
+  `/executing-plans` in a fresh session) → `/running-uat` (anything with a
+  screen) → `/requesting-code-review` → `/verifying-before-done` →
   `/finishing-development-branch`.
 - Bug: `/debugging` → `/test-driven-development` (a bug fix is always inside a
   risk tier — the reproducing test is mandatory) → `/verifying-before-done`.

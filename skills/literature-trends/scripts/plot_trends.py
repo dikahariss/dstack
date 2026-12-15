@@ -84,13 +84,17 @@ def main():
         t["total"] = sum(t["y"])
         last_full = -2 if a.partial_year else -1
         a0, a1 = t["y"][0], t["y"][last_full]
-        t["growth"] = (a1 - a0) / a0 if a0 else 0.0
+        t["growth"] = (a1 - a0) / a0 if a0 else (None if a1 else 0.0)  # None: new, no base to grow from
         t["last_full"] = t["y"][last_full]
     ylab = years[:-1] + [years[-1] + "*"] if a.partial_year else years
     # `x or y if c else z` parses as `(x or y) if c else z` — that dropped the
     # "* = partial year" note whenever --source was also given, leaving the
     # starred year label unexplained. Compose both parts instead.
     cap = " ".join(p for p in (a.source, "* = partial year." if a.partial_year else "") if p)
+    G = [t for t in T if t["growth"] is not None]
+    if len(G) < len(T):
+        cap = (cap + " New since the first year, so left out of growth: "
+               + ", ".join(t["label"] for t in T if t["growth"] is None) + ".").strip()
     P = lambda n: os.path.join(a.outdir, n)
 
     # fig1 ranking
@@ -103,8 +107,9 @@ def main():
     mx = max(t["total"] for t in ts)
     for i, t in enumerate(ts):
         ax.text(t["total"] + mx * .01, i, f"{t['total']:,}", va="center", fontsize=10, fontweight="bold", color=INK)
-        up = t["growth"] >= 0
-        ax.text(t["total"] + mx * .10, i, f"{'▲' if up else '▼'}{t['growth']*100:+.0f}%",
+        new = t["growth"] is None
+        up = new or t["growth"] >= 0
+        ax.text(t["total"] + mx * .10, i, "▲ new" if new else f"{'▲' if up else '▼'}{t['growth']*100:+.0f}%",
                 va="center", fontsize=9.5, color=GOOD if up else CRIT, fontweight="bold")
     ax.set_xlim(0, mx * 1.25); ax.set_xlabel("Total publications")
     titles(ax, "Topic volume & trend direction", "bar = total volume · badge = growth first→last full year")
@@ -112,35 +117,36 @@ def main():
     fig.savefig(P("fig1_ranking.png"), dpi=200, bbox_inches="tight"); plt.close(fig)
 
     # fig2 positioning
-    fig, ax = plt.subplots(figsize=(11.6, 7)); clean(ax)
-    med = float(np.median([t["total"] for t in T]))
-    nrm = TwoSlopeNorm(vmin=-40, vcenter=0, vmax=max(60, max(t["growth"] * 100 for t in T)))
-    col = {i: DIV_CMAP(nrm(t["growth"] * 100)) for i, t in enumerate(T)}
-    lo = min(t["total"] for t in T); hi = max(t["total"] for t in T)
-    ax.set_xscale("log"); ax.set_xlim(lo * .8, hi * 1.25)
-    ymax = max(t["growth"] * 100 for t in T) * 1.15 + 10; ymin = min(t["growth"] * 100 for t in T) * 1.1 - 5
-    ax.set_ylim(ymin, ymax)
-    ax.add_patch(Rectangle((lo * .8, 0), med - lo * .8, ymax, color=to_rgba("#1baf7a", .08), zorder=0))
-    ax.axvline(med, color=BASE, lw=1, ls="--"); ax.axhline(0, color=BASE, lw=1.3)
-    for i, t in enumerate(T):
-        ax.scatter(t["total"], t["growth"] * 100, s=70 + t["last_full"] * 3.2, color=col[i],
-                   edgecolor="white", lw=1.4, zorder=4, alpha=.95)
-        ax.annotate(str(i + 1), (t["total"], t["growth"] * 100), ha="center", va="center",
-                    fontsize=8, color="white", fontweight="bold", zorder=5)
-    ax.set_xlabel("Total volume (log)"); ax.set_ylabel("Growth first→last full year (%)")
-    ax.xaxis.grid(True, color=GRID, lw=.7); ax.yaxis.grid(True, color=GRID, lw=.7)
-    ax.annotate("EMERGING\n(small + fast-growing)", (lo * .85, ymax * .92), fontsize=9.4,
-                color="#0f7a54", fontweight="bold", va="top")
-    titles(ax, "Positioning: volume × growth", "top-left (green) = emerging niche · dot size = last full-year count")
-    h = [Line2D([0], [0], marker="o", ls="", mfc=col[i], mec="white", ms=10, label=f"{i+1}.  {t['label']}")
-         for i, t in enumerate(T)]
-    ax.legend(handles=h, loc="center left", bbox_to_anchor=(1.02, .5), frameon=False,
-              fontsize=8.6, labelspacing=.6, title="Topics", title_fontsize=9.3)
-    if cap: fig.text(.01, -.01, cap, fontsize=7.6, color=MUTED)
-    fig.savefig(P("fig2_positioning.png"), dpi=200, bbox_inches="tight"); plt.close(fig)
+    if G:
+        fig, ax = plt.subplots(figsize=(11.6, 7)); clean(ax)
+        med = float(np.median([t["total"] for t in G]))
+        nrm = TwoSlopeNorm(vmin=-40, vcenter=0, vmax=max(60, max(t["growth"] * 100 for t in G)))
+        col = {i: DIV_CMAP(nrm(t["growth"] * 100)) for i, t in enumerate(G)}
+        lo = min(t["total"] for t in G); hi = max(t["total"] for t in G)
+        ax.set_xscale("log"); ax.set_xlim(lo * .8, hi * 1.25)
+        ymax = max(t["growth"] * 100 for t in G) * 1.15 + 10; ymin = min(t["growth"] * 100 for t in G) * 1.1 - 5
+        ax.set_ylim(ymin, ymax)
+        ax.add_patch(Rectangle((lo * .8, 0), med - lo * .8, ymax, color=to_rgba("#1baf7a", .08), zorder=0))
+        ax.axvline(med, color=BASE, lw=1, ls="--"); ax.axhline(0, color=BASE, lw=1.3)
+        for i, t in enumerate(G):
+            ax.scatter(t["total"], t["growth"] * 100, s=70 + t["last_full"] * 3.2, color=col[i],
+                       edgecolor="white", lw=1.4, zorder=4, alpha=.95)
+            ax.annotate(str(i + 1), (t["total"], t["growth"] * 100), ha="center", va="center",
+                        fontsize=8, color="white", fontweight="bold", zorder=5)
+        ax.set_xlabel("Total volume (log)"); ax.set_ylabel("Growth first→last full year (%)")
+        ax.xaxis.grid(True, color=GRID, lw=.7); ax.yaxis.grid(True, color=GRID, lw=.7)
+        ax.annotate("EMERGING\n(small + fast-growing)", (lo * .85, ymax * .92), fontsize=9.4,
+                    color="#0f7a54", fontweight="bold", va="top")
+        titles(ax, "Positioning: volume × growth", "top-left (green) = emerging niche · dot size = last full-year count")
+        h = [Line2D([0], [0], marker="o", ls="", mfc=col[i], mec="white", ms=10, label=f"{i+1}.  {t['label']}")
+             for i, t in enumerate(G)]
+        ax.legend(handles=h, loc="center left", bbox_to_anchor=(1.02, .5), frameon=False,
+                  fontsize=8.6, labelspacing=.6, title="Topics", title_fontsize=9.3)
+        if cap: fig.text(.01, -.01, cap, fontsize=7.6, color=MUTED)
+        fig.savefig(P("fig2_positioning.png"), dpi=200, bbox_inches="tight"); plt.close(fig)
 
     # fig3 heatmap (row-normalized, ordered by growth)
-    ts = sorted(T, key=lambda x: -x["growth"])
+    ts = [t for t in T if t["growth"] is None] + sorted(G, key=lambda x: -x["growth"])
     M = np.array([t["y"] for t in ts], dtype=float); Mn = M / M.max(axis=1, keepdims=True)
     fig, ax = plt.subplots(figsize=(1.2 * len(years) + 4, .5 * len(ts) + 1.5))
     im = ax.imshow(Mn, aspect="auto", cmap=SEQ_CMAP, vmin=0, vmax=1)
@@ -152,12 +158,12 @@ def main():
             ax.text(j, i, f"{int(M[i,j])}", ha="center", va="center", fontsize=8.4,
                     color="white" if Mn[i, j] > .55 else INK)
     titles(ax, "Trend shape per topic (row-normalized to peak)",
-           "number = actual count · color = share of that topic's peak year · ordered by growth")
+           "number = actual count · color = share of that topic's peak year · new topics first, then by growth")
     if cap: fig.text(.01, -.02, cap, fontsize=7.6, color=MUTED)
     fig.savefig(P("fig3_heatmap.png"), dpi=200, bbox_inches="tight"); plt.close(fig)
 
     # fig4 trajectories (indexed base=100); pick <=8 (top growers + decliners)
-    sel = T if len(T) <= 8 else sorted(T, key=lambda x: -x["growth"])[:5] + sorted(T, key=lambda x: x["growth"])[:2]
+    sel = G if len(G) <= 8 else sorted(G, key=lambda x: -x["growth"])[:5] + sorted(G, key=lambda x: x["growth"])[:2]
     n_full = len(years) - 1 if a.partial_year else len(years)
     xs = [int(y.rstrip("*")) if y.rstrip("*").isdigit() else i for i, y in enumerate(years[:n_full])]
     fig, ax = plt.subplots(figsize=(10, 6.4)); clean(ax); ax.axhline(100, color=BASE, lw=1, ls="--")
@@ -173,7 +179,7 @@ def main():
     if cap: fig.text(.01, -.01, cap, fontsize=7.6, color=MUTED)
     fig.savefig(P("fig4_trajectories.png"), dpi=200, bbox_inches="tight"); plt.close(fig)
 
-    figs = ["fig1_ranking", "fig2_positioning", "fig3_heatmap", "fig4_trajectories"]
+    figs = ["fig1_ranking"] + (["fig2_positioning"] if G else []) + ["fig3_heatmap", "fig4_trajectories"]
     # fig5 keywords
     if a.keywords and os.path.exists(a.keywords):
         kr = [r for r in csv.reader(open(a.keywords, encoding="utf-8"))][1:]

@@ -24,7 +24,7 @@ stated with more precision than their sources support; those rows say so.
 | id | claim | source | authority | status | allowed wording |
 |---|---|---|---|---|---|
 | P-01 | Role personas do not improve factual accuracy | [arXiv:2311.10054](https://arxiv.org/abs/2311.10054) | research | verified | "A study of 162 personas across 2,410 factual questions and 4 LLM families found that adding personas to system prompts does not improve performance against a no-persona control." Exact figures usable. |
-| P-02 | Independent replication finds the same | [arXiv:2512.05858](https://arxiv.org/abs/2512.05858) (Wharton GAIL, Prompting Science Report 4) | research | qualified | Six models on GPQA Diamond and MMLU-Pro; **five of six showed no statistically significant improvement from any expert persona, and nine statistically significant negative differences were observed.** Do **not** write "low-knowledge personas actively hurt" — the reached source attributes the negative differences to expert personas generally, not to a low-knowledge subset. Gemini 2.0 Flash was the exception. |
+| P-02 | Independent replication finds the same | [arXiv:2512.05858](https://arxiv.org/abs/2512.05858) (Wharton GAIL, Prompting Science Report 4) | research | qualified | Six models on GPQA Diamond and MMLU-Pro; **five of six showed no statistically significant improvement from any expert persona, and nine statistically significant negative differences were observed.** The abstract adds that low-knowledge personas "were generally harmful to benchmark accuracy". Gemini 2.0 Flash was the exception. |
 | P-03 | Differentiation, not multiplicity, is what buys coverage | [arXiv:2308.07201](https://arxiv.org/abs/2308.07201) ChatEval, Table 3 | research | qualified | Table 3, FairEval benchmark, ChatGPT: Single-Agent 53.8%, Multi-Agent **same** role prompt 53.8%, Multi-Agent **diverse** role prompt 60.0%. **The ablation used 2 agents over 2 discussion turns, not three.** Any wording that says "three reviewers with the same role description" misreports the configuration. Say "multiple agents". |
 | P-04 | Accuracy peaks at 3-4 differentiated roles and declines at 5 | [arXiv:2308.07201](https://arxiv.org/abs/2308.07201) §4.3 | research | verified | "This pattern reaches an apex with an Acc. of 62.5% at role numbers 3 and 4 before declining at role number 5." This is the direct support for the mandatory trio plus at most two specialists — the cap is not an arbitrary budget. |
 | P-05 | More discussion turns do not help | [arXiv:2308.07201](https://arxiv.org/abs/2308.07201) §4.3 | research | verified | "no significant upward trend is detected with respect to the increase in discussion turns"; continual discussion "often leads to stagnation or even degradation of performance". Supports the three-iteration cap. |
@@ -92,8 +92,8 @@ one could not be traced at all:
   were right; the configuration was not.
 - **P-09** — the 32.3-point oracle gap is one model on one dataset, the worst
   case measured, not a general property of debate.
-- **P-02** — "low-knowledge personas actively hurt" is not what the reached
-  source says.
+- **P-02** — an earlier version of this page forbade saying that low-knowledge
+  personas hurt accuracy; the abstract says exactly that.
 - **P-07** — "+0.22 effective votes" could not be found in the source and is
   withdrawn.
 

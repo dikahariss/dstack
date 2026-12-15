@@ -8,7 +8,7 @@ You: I'm using Subagent-Driven Development to execute this plan.
 
 [Read plan file once: docs/plans/feature-plan.md]
 [Extract all 5 tasks with full text and context]
-[Create a todo per task]
+[The plan's Status rows track the tasks]
 
 Task 1: Hook installation script
 

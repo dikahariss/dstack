@@ -132,8 +132,8 @@ def run_agy(prompt: str, schema_file: Path, ref_dir: Path | None,
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--engine", choices=("codex", "agy"), default="agy",
-                        help="default agy: it is the verified route for holding "
-                             "a subject across calls")
+                        help="default agy: faster; use codex with --ref, where agy "
+                             "often returned the reference itself")
     parser.add_argument("--prompt")
     parser.add_argument("--prompt-file", type=Path)
     parser.add_argument("--out", type=Path, required=True)
@@ -150,6 +150,8 @@ def main() -> int:
     if not (args.prompt or args.prompt_file):
         parser.error("one of --prompt or --prompt-file is required")
     prompt = args.prompt or args.prompt_file.read_text(encoding="utf-8")
+    if args.out.exists():
+        parser.error(f"{args.out} exists; name a new file")
 
     if shutil.which(args.engine) is None:
         print(json.dumps({"error": f"{args.engine} is not on PATH"}))

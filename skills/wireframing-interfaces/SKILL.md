@@ -6,12 +6,11 @@ description: >
   flow rather than read a state table. Draws one rough panel per state the spec names and records every state it
   did not draw; never decides colour, typeface, or spacing. Triggers:
   "wireframe", "mockup", "screen sketch", "screen layout", "low fidelity",
-  "what does the screen look like", "screen design", "draw.io mockup",
-  "excalidraw wireframe".
+  "what does the screen look like", "screen design", "draw.io mockup".
 allowed-tools: Read Grep Glob Write Edit Bash Skill
 metadata:
   dstack:
-    version: 0.3.6
+    version: 0.3.10
     type: hybrid
     calibration: deterministic-dominant
     side_effects: local
@@ -137,7 +136,7 @@ On the first real run the checker flagged marker/chrome collisions in 3 of 3
 panels and two overflowing labels the author's eye had passed over — which is
 why the check is mechanical.
 
-**Gate:** `python3 scripts/check_geometry.py <file>.drawio` ran and its findings
+**Gate:** `python3 "<skill_dir>/scripts/check_geometry.py" <file>.drawio` ran and its findings
 are listed. Exit **2**, or not running it, is **BLOCKED** — the check reads the
 source, which exists in every probe verdict, so there is no case where it
 cannot run.

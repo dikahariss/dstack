@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # list_comments.sh — fetch every review comment for a PR as JSONL.
 #
-# Each line is `{author, file, line, body}` so the model can iterate in
+# Each line is `{id, kind, author, file, line, body}` so the model can iterate in
 # order without re-parsing the wire format. Requires `gh` and `jq`.
 #
 # Usage:
@@ -23,5 +23,11 @@ for cmd in gh jq; do
   fi
 done
 
-gh pr view "$pr" --json comments --jq '.comments[] | {author: .author.login, file: null, line: null, body: .body}'
-gh api "repos/{owner}/{repo}/pulls/${pr}/comments" --jq '.[] | {author: .user.login, file: .path, line: .line, body: .body}'
+emit() {  # emit <kind> <api path>
+  gh api --paginate "repos/{owner}/{repo}/$2?per_page=100" --jq \
+    '.[] | select((.body // "") != "") | {id, kind: "'"$1"'", author: .user.login, file: (.path // null), line: (.line // .original_line // null), body}'
+}
+
+emit conversation "issues/${pr}/comments"
+emit review "pulls/${pr}/reviews"
+emit inline "pulls/${pr}/comments"

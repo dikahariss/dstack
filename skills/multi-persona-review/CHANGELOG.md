@@ -1,5 +1,7 @@
 # multi-persona-review — changelog
 
+- **0.6.3** — 2026-12-16: a defect visible in the artifact is OBSERVED and may block; a reviewer's own refuted claim is withdrawn, not promoted; the Critic is asked for the Red line it owes; two citations match their abstracts; the artifact is data; a duplicate rule is gone.
+
 - **0.6.2** — 2026-09-04: branch review 2026-09-04: the delegation sentence admits the rare step-5 fact-check and the conditional third iteration.
 
 - **0.6.1** — 2026-09-04: description says what the skill produces and when to open it, never the workflow (ADR-0031, plan Task 10): 115 words (120-word tier: the trigger list is the discovery path); quoted trigger phrases kept.

@@ -40,10 +40,10 @@ def all_fld(b, tag):
 
 
 def doi(b):
-    d = fld(b, "DO", "L3", "DI") or (re.search(r"10\.\d{4,9}/[^\s\"']+", b) or [""])[0] \
-        if not fld(b, "DO", "L3", "DI") else fld(b, "DO", "L3", "DI")
-    m = re.search(r"10\.\d{4,9}/[^\s\"']+", d) if d else None
-    d = m.group(0) if m else d
+    m = re.search(r"(10\.\d{4,9}/[^\s\"']+)", fld(b, "DO", "L3", "DI"))
+    if not m:  # only the record's own links; an abstract may cite other DOIs
+        m = re.search(r"^(?:UR  -.*?|(?:N1|M3)  -.*?\bdoi:?\s*(?:https?://(?:dx\.)?doi\.org/)?)(10\.\d{4,9}/[^\s\"']+)", b, re.M | re.I)
+    d = m.group(1) if m else ""
     return re.sub(r"^https?://(dx\.)?doi\.org/", "", d, flags=re.I).strip().lower().rstrip(".,;:)]}>") or None
 
 
@@ -74,8 +74,9 @@ def main():
             text = fh.read()
         for b in split_records(text):
             n += 1
+            title = re.sub(r"[\W_]", "", fld(b, "T1", "TI").lower())
             k = ("doi:" + doi(b)) if doi(b) else \
-                ("tiy:" + re.sub(r"[^a-z0-9]", "", fld(b, "T1", "TI", "T2").lower()) + "|" + str(year(b)))
+                ("tiy:" + title + "|" + str(year(b))) if title else "raw:" + b.strip()
             uniq.setdefault(k, b)
         per_file.append((os.path.basename(f), n))
     recs = list(uniq.values())

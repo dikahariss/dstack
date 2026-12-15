@@ -206,21 +206,21 @@ never means the video has no on-screen text. If this table is also absent, the
 items are unmeasured — then, and only then, `applicable=false`.
 
 
-`semantic.csv` — 1 row: `video_id, taxonomy_version, analyst_model,
+`semantic.csv` — 1 row: `video_id, run_id, coder_id, taxonomy_version, analyst_model,
 scored_at_utc, format_class, platform_targets (pipe-separated), objective,
 funnel_stage,
-subject_domain, intent, production_mode, is_branded, subgenre, hook_device,
+subject_domain, intent, production_mode, commercial_relationship, subgenre, hook_device,
 hook_interrupts, hook_promises, hook_opens_loop, pull_mechanisms
 (pipe-separated), core_message, spoken_language, onscreen_language,
 creator_visible, product_visible, cta_present, attribution_present,
 third_party_watermark, series_id, audience_note, notes`
 
-`segments.csv` — `video_id, seg_idx, start_s, end_s, segment_type,
+`segments.csv` — `video_id, run_id, coder_id, seg_idx, start_s, end_s, segment_type,
 visual_description, retention_function, drop_risk`. Segments must **tile the
 video exhaustively and without overlap**: `start_s` of segment n+1 equals `end_s`
 of segment n, first starts at 0, last ends at `duration_s`.
 
-`scores.csv` — `video_id, item_id, persona, pillar, item, weight, applicable,
+`scores.csv` — `video_id, run_id, coder_id, item_id, persona, pillar, item, weight, applicable,
 score, evidence, evidence_source, action` (+ `analyst_model, scored_at_utc, benchmark_version`).
 
 > `applicable` is the column v2 lacked. Without it, an item omitted as
@@ -232,7 +232,7 @@ score, evidence, evidence_source, action` (+ `analyst_model, scored_at_utc, benc
 > are stored as English codes and translated only at render time — a translated
 > grouping key fragments every per-persona aggregate in the corpus.
 
-`recommendations.csv` — `video_id, rec_idx, item_ids (pipe-separated),
+`recommendations.csv` — `video_id, run_id, coder_id, rec_idx, item_ids (pipe-separated),
 recommendation, effort (timeline|asset|reshoot), expected_metric,
 expected_direction, personas_lifted (pipe-separated)`
 
@@ -254,7 +254,7 @@ never the system of record.
 
 ## Validation
 
-`python scripts/validate_audit.py <audit_dir> [--strict]` exits non-zero on:
+`python3 "<skill_dir>/scripts/validate_audit.py" <audit_dir> [--strict]` exits non-zero on:
 illegal enum values (parsed from the authoritative ```enums block in
 taxonomy.md), a Monetization gate opened by an objective that does not open it,
 blank scores on applicable items, below-benchmark items with no action,
@@ -266,7 +266,7 @@ silently failing to gate Monetization — and rendered to .xlsx as a result.
 
 ## Deletion
 
-`python scripts/merge_corpus.py <corpus> --forget <video_id>` removes every row
+`python3 "<skill_dir>/scripts/merge_corpus.py" <corpus> --forget <video_id>` removes every row
 for that video from every corpus table. **Order matters and is not recoverable
 if you get it wrong:** the key is `sha256(file)[:16]`, so delete the source file
 first and you can no longer compute the key that identifies its rows. Forget

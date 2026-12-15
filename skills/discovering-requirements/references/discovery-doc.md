@@ -10,8 +10,9 @@ an empty "Out of scope" and a missing one mean different things to the next
 reader.
 
 **Light depth** runs Stages 1, 2, 6, 7 — which is sections **§0, §1, §2, §3, §7,
-§8, §9, §10**. It omits §2b, §3b, §4, §5, and §6: no viability stage, no actor
-mapping, no constraint sourcing, and no `BR`/`SR` levels. If any of those turn
+§8, §9, §10**. Its `FR`/`NFR` rows go in §7, in the §6 columns. It omits §2b,
+§3b, §4, §5, and the `BR`/`SR` levels of §6: no viability stage, no actor mapping,
+no constraint sourcing. If any of those turn
 out to be needed, the depth call was wrong — switch to Full and say so.
 
 **Stage numbers and section numbers do not match**, because two stages write
@@ -152,7 +153,8 @@ plausibly reach the target.
 | ID | Item | Why out | Revisit when |
 |---|---|---|---|
 
-Dropped requirements keep their ID and move here. `WON'T` is expressed as a row
+Dropped requirements keep their ID and move here; an item that never was a
+requirement gets `OUT-n`. `WON'T` is expressed as a row
 in this table, not as a priority value.
 
 ## 8. Assumptions and open questions
@@ -165,8 +167,8 @@ quoted in §1.
 
 ## 9. Evidence log
 
-| What | Where | When | What it showed |
-|---|---|---|---|
+| ID (`E-n`) | What | Where | When | What it showed |
+|---|---|---|---|---|
 
 `Where` accepts a `path:line`, a URL, a command — **and** a person plus method
 ("three clerks at one counter, one morning"). Human evidence has the same

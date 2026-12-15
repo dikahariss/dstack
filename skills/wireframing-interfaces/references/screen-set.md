@@ -116,6 +116,6 @@ the spec wrong, and the next regeneration erases the patch.
 - That the flow is **complete**. It covers the steps the spec wrote down.
 - That it is **accessible**. Focus order and labels are visible here;
   conformance is `/designing-test-cases` and `/running-uat`.
-- That it is **legible on a machine with no renderer**. Nothing was checked
-  there, and the manifest says so.
+- That it **renders well on a machine with no renderer**. Only the source
+  geometry was checked there.
 - That anything about **appearance** has been decided. Nothing here has.

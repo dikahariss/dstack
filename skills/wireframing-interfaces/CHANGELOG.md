@@ -1,5 +1,13 @@
 # wireframing-interfaces — changelog
 
+- **0.3.10** — 2026-12-16: the HTML label on a draw.io wrapper is not measured as text.
+
+- **0.3.9** — 2026-12-16: shapes draw.io wraps in `<object>` keep their id, so children of a wrapped container are measured in the right place.
+
+- **0.3.8** — 2026-12-16: the checker is called through `<skill_dir>`; the trigger for a format this skill does not produce is gone; the claims about machines with no renderer agree.
+
+- **0.3.7** — 2026-12-16: `check_geometry.py` exits 2 when it finds no shape (it called a compressed file clean) and reads child coordinates relative to their container.
+
 - **0.3.6** — 2026-09-04: branch review 2026-09-04: the checker's justification states the one measured run; the description says again that undrawn states are recorded.
 
 - **0.3.5** — 2026-09-04: description says what the skill produces and when to open it, never the workflow (ADR-0031, plan Task 10): 73 words; quoted trigger phrases kept.

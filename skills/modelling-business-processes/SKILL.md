@@ -11,7 +11,7 @@ description: >
 allowed-tools: Read Grep Glob Write Edit Bash Skill
 metadata:
   dstack:
-    version: 0.2.5
+    version: 0.2.9
     type: hybrid
     calibration: deterministic-dominant
     side_effects: local
@@ -119,7 +119,7 @@ more outgoing flows is named and every branch labelled.
 ### 3. Lay out — never by hand, never with auto-layout
 
 ```bash
-python3 scripts/layout_bpmn.py model.bpmn <slug>.bpmn
+python3 "<skill_dir>/scripts/layout_bpmn.py" model.bpmn <slug>.bpmn
 ```
 
 **Do not use `bpmn-auto-layout` on a model with lanes.** Measured: the
@@ -135,7 +135,7 @@ counts. A refusal names what it refused and why.
 ### 4. Lint — the gate that decides shipping
 
 ```bash
-printf '{"extends":"bpmnlint:recommended"}\n' > .bpmnlintrc
+[ -f .bpmnlintrc ] || printf '{"extends":"bpmnlint:recommended"}\n' > .bpmnlintrc
 npx --yes bpmnlint@latest <slug>.bpmn
 ```
 

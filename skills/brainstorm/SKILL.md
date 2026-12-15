@@ -10,7 +10,7 @@ description: |
 allowed-tools: AskUserQuestion Read Grep Glob
 metadata:
   dstack:
-    version: 0.5.5
+    version: 0.5.6
     type: semantic
     side_effects: readonly
     agency: deliberative
@@ -211,8 +211,8 @@ this once to confirm and then uses it as the brief for the implementation.
 
 ## Cross-references
 
-- After alignment lands, the build itself usually wants `/test-driven-development` for
-  the implementation cycle.
+- After alignment lands, the next step is `/writing-specs` when the design is open,
+  or `/writing-plans` when it is settled.
 - "Is this idea worth building at all" splits in two, and neither is this
   skill: worth building **relative to what else** is `/prioritizing-work`;
   a per-item go/no-go is `/discovering-requirements` §2.5. This skill owns

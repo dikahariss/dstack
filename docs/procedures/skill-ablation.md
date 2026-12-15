@@ -18,17 +18,15 @@ State the model and effort in the record. **An ablation run on one model does
 not license a change to a skill used on another**, and that holds in both
 directions.
 
-The daily driver is **Opus 5**; run at the effort actually used day to day,
-not at `max` — a rail that only earns its place at `max` is not earning it in
-practice. A skill on the Sonnet 5 spot-check list
-(`docs/ablations/2026-09-invocation-census.md`) re-runs one of its three tasks
-on **Sonnet 5**. Anthropic's guidance for the two models diverges on exactly
-the point this procedure measures: Opus 5 verifies and self-corrects without
-being told and over-verifies when instructed, while Sonnet 5 follows
-instructions literally and does not generalize past them. A rail that is dead
-weight on one can be load-bearing on the other — record both columns per
-model. At each Claude Code major release, re-read the harness system prompt
-and refresh the snapshot in ADR-0031.
+The daily driver is **Opus 5.5** (ADR-0032); run at the effort actually used day
+to day, starting from `medium`, not at `max` — a rail that only earns its place
+at `max` is not earning it in practice. A skill on the light-model spot-check
+list (`docs/ablations/2026-09-invocation-census.md`) re-runs one of its three
+tasks on **Sonnet 5.5**. The two diverge on exactly the point this procedure
+measures: the stronger model checks without being told and pays for being told
+again, while the lighter one at low effort can skip the check. A rail that is
+dead weight on one can be load-bearing on the other — record both columns per
+model. When the daily model changes, write the ADR that names the new one.
 
 ## The procedure
 

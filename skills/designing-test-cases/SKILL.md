@@ -12,7 +12,7 @@ description: >
 allowed-tools: Read Grep Glob Write Edit Skill
 metadata:
   dstack:
-    version: 0.5.4
+    version: 0.5.5
     type: semantic
     calibration: deterministic-dominant
     side_effects: local
@@ -84,8 +84,9 @@ criteria. Any other reason to skip the spec is not a reason; stop and route to
 ## Pick the depth
 
 **Light** — one behaviour, one or two variables, no state machine, no rule
-combination: run Stages 1, 3, 4, 6, 7 (skip Partition and Rank) and keep the set
-inline. **Full** — everything else. Say which; the header carries a `Depth:`
+combination: run Stages 1, 3, 4, 6, 7. Name the shape inline, mark each case's
+release effect, and skip the rest of Stages 2 and 5. Keep the set inline, or in
+the plan file when a plan will cite it. **Full** — everything else. Say which; the header carries a `Depth:`
 line. Stage 4 runs at every depth: a row with no oracle is exactly the case that
 cannot fail.
 
@@ -219,8 +220,8 @@ To implementation: **one row at a time** — the top-ranked automated-level case
 **whose prerequisites are satisfied**. Risk order is not build order; a case
 needing a component that does not exist cannot be the first failing test.
 
-To acceptance: the `human` rows, in Given/When/Then, are what `/running-uat`
-needs at its entry gate.
+To acceptance: every user-visible `AC-n` of the spec, plus the `human` rows in
+Given/When/Then, is the list `/running-uat` runs.
 
 `DRAFT` → `AGREED` needs a named human; the agent never grants it. When a
 criterion is amended, every case citing it reopens — amend through the change

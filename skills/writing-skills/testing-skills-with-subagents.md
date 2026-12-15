@@ -20,8 +20,8 @@ Test skills that:
 - Could be rationalized away ("just this once")
 - Contradict immediate goals (speed over quality)
 
-Don't test:
-- Pure reference skills (API docs, syntax guides)
+Don't run pressure scenarios on:
+- Pure reference skills (API docs, syntax guides) — test that an agent finds and applies the fact
 - Skills without rules to violate
 - Skills agents have no incentive to bypass
 

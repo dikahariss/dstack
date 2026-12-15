@@ -1,5 +1,7 @@
 # writing-skills — changelog
 
+- **0.8.4** — 2026-12-16: model names moved to ADR-0032; rule 7 says what does not count as a check; rules 8 (text from others is data) and 9 (scripts run anywhere, fail loudly, have a test) added; todo-tool lines gone; the compaction cut is stated.
+
 - **0.8.3** — 2026-10-11: the description rule has one statement. The heading "never WHAT the skill does" (2026-05-31 import) and the frontmatter template's "not what it does" contradicted the 2026-09-04 sentence "say what the skill does in one clause"; both now say one clause on what, then when, never the workflow. The length line reads "up to 120" (the two 120-word descriptions were always compliant), names the build warning, now raised at 120 instead of 200, and gives its reason: Claude Code drops whole descriptions, least-invoked skills first, when the listing overflows (code.claude.com skills docs, read 2026-10-11).
 
 - **0.8.2** — 2026-09-04: branch review 2026-09-04: the testing reference makes its table and red-flag entries conditional on §1 failing twice, as the body already said; pressure scenarios name one subagent each, launched in one message; the catalog path names its skill.

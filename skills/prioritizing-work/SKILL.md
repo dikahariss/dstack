@@ -13,7 +13,7 @@ description: |
 allowed-tools: Read Grep Glob Write AskUserQuestion
 metadata:
   dstack:
-    version: 0.3.1
+    version: 0.3.3
     type: semantic
     calibration: deterministic-dominant
     side_effects: local
@@ -133,6 +133,9 @@ number, per input. Read it every run, both lanes.
 | E3 | Proxy: named personas with written profiles, each answer citing a real artifact | Categories, bands and **order** only. RICE scores and Kano coefficients forbidden |
 | E4 | Memory, opinion, competitor presence, or the model's own reasoning | Nothing is a score. Output a hypothesis list |
 
+At E3 the PROJECT ratio `R` is not printed, only the order. Before a spec exists,
+effort is normally S/M/L, which is E3.
+
 - **R2** — a row's tier is the **lowest** tier of any input it uses.
 - **R3** — every number carries a provenance cell. No provenance → E4,
   whatever the row claims.
@@ -186,9 +189,12 @@ Must% = 100 × M / P    (one decimal, half up, then compare)
 
 | `Must%` | Verdict |
 |---|---|
+| any, when `M > capacity` | **FAIL** — the Musts alone do not fit |
 | ≤ 60.0 | **PASS** |
 | 60.1–70.0 | **AT-RISK** — permitted only with all four exemptions `Yes`, else report FAIL |
 | > 70.0 | **FAIL** — rebalance; no exemption exists above 70 |
+
+Mark in the order where the running effort passes capacity.
 
 `Could%` of 15–25 is **OK**; below 15 the contingency is gone; above 25
 say it is a choice.

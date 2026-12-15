@@ -1,5 +1,9 @@
 # using-dstack — changelog
 
+- **0.24.4** — 2026-12-16: the catalog names `/writing-specs` after `/brainstorm`.
+
+- **0.24.3** — 2026-12-16: one feature chain, with worktrees, review and direct execution of a small plan; an ordered plan is not re-prioritised; injected plugin text ranks as default behavior; hosts without the Skill tool read the file; the description matches the body.
+
 - **0.24.2** — 2026-09-04: branch review 2026-09-04: the catalog's writing-plans row follows 0.11.0 (**A finished plan**); the rule that a remembered skill is still invoked, dropped with the 0.24.0 excuse table, is back as one sentence.
 
 - **0.24.1** — 2026-09-04: catalog entries for subagent-driven-development, dispatching-parallel-agents, requesting-code-review and running-uat follow their rewritten descriptions (plan Task 10); eval case 2's anti-pattern names `/discovering-requirements`, the route the 0.24.0 router body already gives "Let's build X" — the smoke re-run of the ten cases flagged the stale line.

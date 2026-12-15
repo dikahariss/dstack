@@ -40,9 +40,9 @@ def field(block, *tags):
 
 def norm_doi(block):
     doi = field(block, "DO", "L3", "DI")
-    if not doi:
-        m = re.search(r"10\.\d{4,9}/[^\s\"']+", block)  # bare DOI anywhere
-        doi = m.group(0) if m else ""
+    if not doi:  # only the record's own links; an abstract may cite other DOIs
+        m = re.search(r"^(?:UR  -.*?|(?:N1|M3)  -.*?\bdoi:?\s*(?:https?://(?:dx\.)?doi\.org/)?)(10\.\d{4,9}/[^\s\"']+)", block, re.M | re.I)
+        doi = m.group(1) if m else ""
     doi = re.sub(r"^https?://(dx\.)?doi\.org/", "", doi, flags=re.I)
     return doi.strip().lower().rstrip(".,;:)]}>") or None
 
@@ -56,7 +56,9 @@ def key(block):
     doi = norm_doi(block)
     if doi:
         return "doi:" + doi
-    title = re.sub(r"[^a-z0-9]", "", field(block, "T1", "TI", "T2").lower())
+    title = re.sub(r"[\W_]", "", field(block, "T1", "TI").lower())
+    if not title:
+        return "raw:" + block.strip()  # nothing to match on: keep the record
     return "tiy:" + title + "|" + year(block)
 
 

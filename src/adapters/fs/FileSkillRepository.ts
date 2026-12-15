@@ -190,7 +190,7 @@ export class FileSkillRepository implements SkillRepository {
       seen.add(real);
 
       for (const entry of readdirSync(dir)) {
-        if (entry.startsWith('.')) continue;
+        if (entry.startsWith('.') || entry === '__pycache__') continue;
         const fullPath = join(dir, entry);
         const lst = lstatSync(fullPath);
 

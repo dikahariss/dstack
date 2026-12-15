@@ -10,7 +10,7 @@ pillow>=10.0
 openpyxl>=3.1
 
 # Optional. Without BOTH the wheel and the `tesseract` binary on PATH, OCR
-# columns are NULL and GRW-02 / ACC-01 are scored applicable=false.
+# columns are NULL and GRW-02 / ACC-01 are scored from onscreen_text.csv.
 # pytesseract>=0.3.10
 
 # Optional, only for merge_corpus.py --parquet

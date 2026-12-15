@@ -8,7 +8,7 @@ description: >
 allowed-tools: Read Bash
 metadata:
   dstack:
-    version: 0.5.1
+    version: 0.5.3
     type: semantic
     side_effects: external
     agency: deliberative
@@ -53,9 +53,10 @@ Cannot proceed with merge/PR until tests pass.
 
 Stop. Don't proceed to Step 2.
 
-**If tests pass:** for user-visible work, also require the `/running-uat`
-PASS evidence (run log or artifact paths) before offering options — a green
-suite alone does not qualify the branch. Then continue to Step 2.
+**If tests pass:** for user-visible work with acceptance criteria, also require
+the `/running-uat` PASS evidence (the run log in `docs/tests/`, or artifact paths)
+before offering options; without criteria, the changed flow opened on screen. A
+green suite alone does not qualify the branch. Then continue to Step 2.
 
 **Before offering any option, read the branch diff:**
 
@@ -82,6 +83,7 @@ off or fix the code first.
 ```bash
 GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
 GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
+WORKTREE_PATH=$(git rev-parse --show-toplevel)   # now: after the cd in Step 5 this is the main root
 ```
 
 This determines which menu to show and how cleanup works:
@@ -94,12 +96,11 @@ This determines which menu to show and how cleanup works:
 
 ### Step 3: Determine the base branch
 
-```bash
-# Try common base branches
-git merge-base HEAD main 2>/dev/null || git merge-base HEAD master 2>/dev/null
-```
-
-Or ask: "This branch split from main - is that correct?"
+Take it from the pull request; else
+`git symbolic-ref --short refs/remotes/origin/HEAD | sed 's|^origin/||'`; else ask: "This branch split
+from main - is that correct?" `git merge-base` prints a commit; it does not
+choose a branch. The base is a local branch name: checking out `origin/main` detaches
+HEAD, and the merge would land on no branch.
 
 Confirming the base branch when `merge-base` is ambiguous, reading the diff
 against an `AGREED` spec in Step 1, and the Step 7 answers are the judgment
@@ -146,7 +147,7 @@ cd "$MAIN_ROOT"
 # Merge first — verify success before removing anything
 git checkout <base-branch>
 git pull
-git merge <feature-branch>
+git symbolic-ref -q HEAD && git merge <feature-branch>   # merges only when on a branch
 
 # Verify tests on merged result
 <test command>
@@ -164,7 +165,7 @@ git branch -d <feature-branch>
 
 ```bash
 # Push branch
-git push -u origin <feature-branch>
+git push -u origin <feature-branch>        # detached HEAD: git push -u origin HEAD:refs/heads/<new-branch>
 
 # Create PR
 gh pr create --title "<title>" --body "$(cat <<'EOF'
@@ -193,6 +194,7 @@ This will permanently delete:
 - Branch <name>
 - All commits: <commit-list>
 - Worktree at <path>
+- Files never committed: <the lists from Step 6>
 
 Type 'discard' to confirm.
 ```
@@ -214,21 +216,29 @@ git branch -D <feature-branch>
 
 **Only runs for Options 1 and 4.** Options 2 and 3 always preserve the worktree.
 
-```bash
-GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
-GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
-WORKTREE_PATH=$(git rev-parse --show-toplevel)
-```
+Use the `WORKTREE_PATH`, `GIT_DIR` and `GIT_COMMON` recorded in Step 2; do not
+compute them again here. Shell variables may not survive between calls: write the
+recorded values in if they are empty.
 
 **If `GIT_DIR == GIT_COMMON`:** Normal repo, no worktree to clean up. Done.
 
-**If worktree path is under `.worktrees/` or `worktrees/`, or a directory the worktree skill selected this session:** A managed worktree — we own cleanup.
+**If the worktree is under `.worktrees/` or `worktrees/`, a directory the user declared for worktrees, or a sibling `*worktrees*` one `/using-git-worktrees` used (unsure who made it: ask):** A managed worktree — we own cleanup. List what git never stored:
 
 ```bash
-MAIN_ROOT=$(git -C "$(git rev-parse --git-common-dir)/.." rev-parse --show-toplevel)
-cd "$MAIN_ROOT"
-git worktree remove "$WORKTREE_PATH"
-git worktree prune  # Self-healing: clean up any stale registrations
+git -C "$WORKTREE_PATH" status --porcelain -uall
+git -C "$WORKTREE_PATH" status --porcelain --ignored -unormal | grep '^!!'
+git -C "$WORKTREE_PATH" ls-files -v | grep '^[a-zS]'      # edits git was told not to report
+```
+
+The last two matter: `git worktree remove` deletes those files, such as `.env`,
+without a warning. Output a build recreates (`node_modules/`, `dist/`)
+needs no question. Anything else has no other copy: show the list and ask. Until
+the user answers, no `rm`, `clean`, `stash`, `checkout` or `--force`; no answer
+means the worktree stays. A typed `discard` (Option 4) that named these files is
+that answer, and licenses `--force`. Then, from the main root:
+
+```bash
+git worktree remove "$WORKTREE_PATH" && git worktree prune
 ```
 
 **Otherwise:** The host environment (harness) owns this workspace. Do NOT remove it. If your platform provides a workspace-exit tool, use it. Otherwise, leave the workspace in place.
@@ -287,7 +297,7 @@ the user is being asked to make.
 
 **Cleaning up harness-owned worktrees**
 - **Problem:** Removing a worktree the harness created causes phantom state
-- **Fix:** Only clean up worktrees under `.worktrees/`, `worktrees/`, or a directory the worktree skill selected this session
+- **Fix:** Only clean up worktrees under `.worktrees/`, `worktrees/`, or another directory Step 6 names
 
 **No confirmation for discard**
 - **Problem:** Accidentally delete work
@@ -304,6 +314,7 @@ irreversibly loses work or breaks a workspace still qualifies.
 - Delete work without confirmation
 - Force-push without explicit request
 - Remove a worktree before confirming merge success
+- Delete, stash or force away a file that was never committed, unless the user said so
 - Clean up worktrees you didn't create (provenance check)
 - Run `git worktree remove` from inside the worktree
 

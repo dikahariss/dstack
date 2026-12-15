@@ -11,7 +11,7 @@ description: >
 allowed-tools: Read Grep Glob Write Edit Bash Skill
 metadata:
   dstack:
-    version: 0.4.7
+    version: 0.4.11
     type: hybrid
     calibration: deterministic-dominant
     side_effects: local
@@ -129,7 +129,7 @@ On the first real diagram the mechanical run found 7 findings where a visual
 pass had found 2 — which is why the check is mechanical, never a visual
 once-over.
 
-**Gate:** `python3 scripts/check_geometry.py <file>.drawio` ran and its findings
+**Gate:** `python3 "<skill_dir>/scripts/check_geometry.py" <file>.drawio` ran and its findings
 are listed. Exit **2**, or not running it, is **BLOCKED** — the check reads the
 source, which exists in every probe verdict, so there is no case where it
 cannot run.

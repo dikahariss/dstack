@@ -30,6 +30,9 @@ Agent tool (general-purpose):
     git diff {BASE_SHA}..{HEAD_SHA}
     ```
 
+    Read only: do not change the tree, the index or HEAD, and do not dispatch
+    subagents.
+
     ## What to Check
 
     **Plan alignment:**
@@ -40,6 +43,13 @@ Agent tool (general-purpose):
     **Always:**
     - Comments introduced by this diff record a why, not narration?
     - Tests verify real behavior, not mocks?
+
+    **What the requirements leave out:** grade it by what a reasonable user
+    would expect. Silence is not permission; a crash on ordinary input is at
+    least Important.
+
+    **Limits:** for each limit this diff adds or moves, are the values just
+    below, at and just above it tested?
 
     Starting points, not the review:
     - Separation of concerns, error handling, type safety, DRY without

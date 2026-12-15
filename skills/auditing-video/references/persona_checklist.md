@@ -1,8 +1,8 @@
 # Multi-persona audit checklist — 36 scored items, 7 personas
 
-Save results as `scores.csv` with columns exactly: `video_id, item_id, persona,
-pillar, item, weight, applicable, score, evidence, action` (+ `analyst_model,
-scored_at_utc, benchmark_version`).
+Save results as `scores.csv` with columns exactly: `video_id, run_id,
+coder_id, item_id, persona, pillar, item, weight, applicable, score, evidence,
+evidence_source, action` (+ `analyst_model, scored_at_utc, benchmark_version`).
 
 `item_id` is the stable cross-language aggregation key — never translate,
 renumber, or reuse it. `persona` and `pillar` are stored as the **English**

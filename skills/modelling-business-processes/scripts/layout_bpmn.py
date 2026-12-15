@@ -152,39 +152,48 @@ def lane_membership(process: ET.Element) -> dict[str, str]:
     return member
 
 
-def rank_columns(nodes: list[str], flows: list[tuple[str, str, str]]) -> dict[str, int]:
+def rank_columns(
+    nodes: list[str], flows: list[tuple[str, str, str]], host: dict[str, str]
+) -> dict[str, int]:
     """Longest-path rank over the flow graph with back edges removed.
 
     Back edges are found by a DFS in document order, so the same model always
     ranks the same way — regeneration must not move a node.
     """
-    succ: dict[str, list[str]] = defaultdict(list)
-    for _fid, src, tgt in flows:
-        if src in nodes and tgt in nodes:
-            succ[src].append(tgt)
+    def back_edges(edges: list[tuple[str, str, str]]) -> set[tuple[str, str]]:
+        succ: dict[str, list[str]] = defaultdict(list)
+        for _fid, src, tgt in edges:
+            if src in nodes and tgt in nodes:
+                succ[src].append(tgt)
+        colour = {n: 0 for n in nodes}  # 0 white, 1 grey, 2 black
+        found: set[tuple[str, str]] = set()
+        for start in nodes:
+            if colour[start]:
+                continue
+            stack: list[tuple[str, int]] = [(start, 0)]
+            colour[start] = 1
+            while stack:
+                node, i = stack.pop()
+                if i < len(succ[node]):
+                    stack.append((node, i + 1))
+                    nxt = succ[node][i]
+                    if colour[nxt] == 1:
+                        found.add((node, nxt))
+                    elif colour[nxt] == 0:
+                        colour[nxt] = 1
+                        stack.append((nxt, 0))
+                else:
+                    colour[node] = 2
+        return found
 
-    colour = {n: 0 for n in nodes}  # 0 white, 1 grey, 2 black
-    back: set[tuple[str, str]] = set()
-
-    def visit(start: str) -> None:
-        stack: list[tuple[str, int]] = [(start, 0)]
-        colour[start] = 1
-        while stack:
-            node, i = stack.pop()
-            if i < len(succ[node]):
-                stack.append((node, i + 1))
-                nxt = succ[node][i]
-                if colour[nxt] == 1:
-                    back.add((node, nxt))
-                elif colour[nxt] == 0:
-                    colour[nxt] = 1
-                    stack.append((nxt, 0))
-            else:
-                colour[node] = 2
-
-    for n in nodes:
-        if colour[n] == 0:
-            visit(n)
+    # A boundary event ranks with its host, so its target lands after the host.
+    # Only the host's forward in-flows count, and a rework path from the event
+    # is then found as a back edge of its own.
+    loops = back_edges(flows)
+    flows = flows + [
+        ("", s, b) for b, h in host.items() for _f, s, t in flows if t == h and (s, t) not in loops
+    ]
+    back = back_edges(flows)
 
     forward = [(s, t) for _f, s, t in flows if s in nodes and t in nodes and (s, t) not in back]
     indeg = {n: 0 for n in nodes}
@@ -274,7 +283,8 @@ def build(path_in: str, path_out: str) -> None:
         member = {n: "__single__" for n in nodes}
 
     row_index = {lid: i for i, (lid, _n, _p) in enumerate(rows)}
-    rank = rank_columns(nodes, flows)
+    hosts = {n: el.get("attachedToRef") for n, el in node_el.items() if el.get("attachedToRef")}
+    rank = rank_columns(nodes, flows, hosts)
     n_cols = max(rank.values()) + 1
 
     # Cell occupancy decides lane height before any coordinate is fixed.
@@ -403,7 +413,12 @@ def build(path_in: str, path_out: str) -> None:
             f"{{{NS['bpmndi']}}}BPMNEdge",
             {"id": f"{fid}_di", "bpmnElement": fid},
         )
-        if rank[tgt] > rank[src]:
+        crossed = any(
+            row_index[member[n]] in (row_index[member[src]], row_index[member[tgt]])
+            and rank[src] < rank[n] < rank[tgt]
+            for n in nodes
+        )
+        if rank[tgt] > rank[src] and not crossed:
             if abs(s.midy - t.midy) < 1:
                 points = [(s.right, s.midy), (t.x, t.midy)]
             else:
@@ -415,6 +430,9 @@ def build(path_in: str, path_out: str) -> None:
             back_used[top_row] += 1
             channel = lane_y[top_row] + BACK_CHANNEL_Y + slot * BACK_CHANNEL_PITCH
             points = [(s.midx, s.y), (s.midx, channel), (t.midx, channel), (t.midx, t.y)]
+            if hosts.get(src) in box:  # leave below the host and climb beside it
+                out, low = box[hosts[src]].right + 10, s.bottom + 10
+                points[:2] = [(s.midx, s.bottom), (s.midx, low), (out, low), (out, channel)]
         for px, py in points:
             ET.SubElement(
                 edge, f"{{{NS['di']}}}waypoint", {"x": f"{px:.0f}", "y": f"{py:.0f}"}

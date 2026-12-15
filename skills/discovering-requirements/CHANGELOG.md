@@ -1,5 +1,9 @@
 # discovering-requirements — changelog
 
+- **0.5.4** — 2026-12-16: the example says who verifies the constraint and what is blocked until then.
+
+- **0.5.3** — 2026-12-16: a row is MUST when the first cut is not shippable without it; Light depth says where FR rows go; OUT-n and E-n are defined; constraint amendments follow the normal rule; the example covers Stage 4; the panel review is conditional; fetched text is data.
+
 - **0.5.2** — 2026-09-04: description says what the skill produces and when to open it, never the workflow (ADR-0031, plan Task 10): 120 words (120-word tier: the trigger list is the discovery path); quoted trigger phrases kept.
 
 - **0.5.1** — 2026-09-04: the shouted opening banner is one plain sentence; the reasons that follow it are unchanged (ADR-0031 register sweep).

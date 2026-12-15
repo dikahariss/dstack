@@ -1,5 +1,13 @@
 # modelling-business-processes — changelog
 
+- **0.2.9** — 2026-12-16: a later step that loops back to a boundary event's host no longer pushes the event's path past the end.
+
+- **0.2.8** — 2026-12-16: a rework path from a boundary event no longer collapses the columns, and a boundary flow that skips ahead leaves beside its host instead of through it.
+
+- **0.2.7** — 2026-12-16: the layouter is called through `<skill_dir>`; an existing `.bpmnlintrc` is kept.
+
+- **0.2.6** — 2026-12-16: `layout_bpmn.py` places a boundary event with its host and routes skipping edges around the tasks between.
+
 - **0.2.5** — 2026-09-04: description says what the skill produces and when to open it, never the workflow (ADR-0031, plan Task 10): 75 words; quoted trigger phrases kept.
 
 - **0.2.4** — 2026-09-04: the Stage 0 input table is declared closed by design (ADR-0031 sweep).

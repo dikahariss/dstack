@@ -49,12 +49,15 @@ metadata:
 **How to apply:** <what to do differently, concretely enough to act on>
 ```
 
-Two rules that keep the memory useful:
+Three rules that keep the memory useful:
 
-- **Cite the incident.** A rule without its origin gets argued with later, or
+- **Cite the incident.** The digest carries no dates: look the date up in the
+  transcript. A rule without its origin gets argued with later, or
   quietly dropped because nobody remembers why it exists.
 - **Check for an existing file first.** Update it rather than adding a near
   duplicate; two memories that half-agree are worse than one that is stale.
+- **Add its one-line entry to `MEMORY.md`.** Only that index loads at session
+  start.
 
 ## Retiring a rule
 

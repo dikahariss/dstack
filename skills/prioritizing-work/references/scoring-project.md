@@ -160,7 +160,8 @@ disagree.
 **The order is the ratio `R = value ÷ effort`, two decimals, descending.
 The quadrant is only a label.** Report both: two items in different
 quadrants can share an `R`, and the quadrant alone would recommend
-opposite actions for equal priority.
+opposite actions for equal priority. `R` is printed only at E2 or better; at E3
+print the order alone.
 
 `R` is computed from **band scores, not person-days**, so it is coarse by
 construction: 5 pd and 6 pd sit one band apart and move `R` by 25%, while
@@ -177,10 +178,10 @@ receipt* · Should threshold: ≥25% of 120 named filers.
 | Item | Gate result | Letter | Value | Effort | `R` |
 |---|---|---|---|---|---|
 | A Filing submission API | T1 `DLV-04` · F1 `Head of Filing Unit, minuted 2026-08-02` · F2 `None` · D clear | `Must` | 10 (band: deliverable fails without it) | 18 pd → `6` (band 14–20 pd) | 1.67 |
-| B XLSX export replacing CSV | T1 `DLV-11` · F2 **fails**: "open the CSV in Excel and Save As .xlsx" | `Should` | 7 (band: named in the document, no target number) | 5 pd → `3` (band 4–5 pd) | 2.33 |
-| C Receipt lookup screen | T4 fires: journey *retrieve a filing receipt* has no completion path · F2 `None` · D blocked_by A | `Must` | 10 | 9 pd → `5` (band 9–13 pd) | 2.00 |
-| D Bulk re-submit | no trigger fires | `Could` | 3 (band: secondary metric) | 12 pd → `5` | 0.60 |
-| E Dark mode | no trigger fires | `Could` | 1 (band: no named metric) | 4 pd → `3` | 0.33 |
+| B XLSX export replacing CSV | T1 `DLV-11` · F2 **fails**: "open the CSV in Excel and Save As .xlsx" · 40 of 120 filers = 33% ≥ 25% | `Should` | 7 (band: named in the document, no target number) | 5 pd → `3` (band 4–5 pd) | 2.33 |
+| C Receipt lookup screen | T4 fires: journey *retrieve a filing receipt* has no completion path · F1 `Head of Filing Unit, minuted 2026-08-02` · F2 `None` · D blocked_by A | `Must` | 10 | 9 pd → `5` (band 9–13 pd) | 2.00 |
+| D Bulk re-submit | no trigger fires · 6 of 120 filers = 5%, 3 h per month, no revenue | `Could` | 3 (band: secondary metric) | 12 pd → `5` | 0.60 |
+| E Dark mode | no trigger fires · 0%, 0 h, no revenue | `Could` | 1 (band: no named metric) | 4 pd → `3` | 0.33 |
 
 ```
 M = 18 + 9 = 27    S = 5    C = 12 + 4 = 16    P = 48
@@ -193,6 +194,11 @@ The percentages are reported with that label attached, not as a verdict.
 
 Order inside `Must`: C (2.00) then A (1.67) by ratio — **but override 2
 reverses it**, because C is `blocked_by` A. Final: A, C, B, D, E.
+
+R1: assumption #1 is *the authority's gateway accepts our signed payload*; its
+falsifier, one signed test submission, is the first day of A, so position 1 holds.
+Capacity: `M` 27 ≤ 40. Running effort is 18, 27, 32, then 44 at D: **the line
+falls after B**, and D and E are the contingency.
 
 `## Order departs from score` — *C outranks A on ratio (2.00 vs 1.67) but
 is sequenced after it: C is blocked_by A.*

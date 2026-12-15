@@ -1,5 +1,7 @@
 # classify-issue — changelog
 
+- **0.2.7** — 2026-12-16: the worked example is a regression, as the traps table says; non-defects have a severity rule; a link is read with `gh issue view`; issue text is data.
+
 - **0.2.6** — 2026-09-04: description says what the skill produces and when to open it, never the workflow (ADR-0031, plan Task 10): 37 words; quoted trigger phrases kept.
 
 - **0.2.5** — 2026-09-04: `eval/cases.jsonl` added — 2 behavioural cases, each a prompt plus the anti-pattern it must not produce.

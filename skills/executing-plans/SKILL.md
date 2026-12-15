@@ -6,10 +6,10 @@ description: |
   half-done plan from its Status block. Triggers: "execute plan", "run
   the plan", "implement this plan", "resume the plan", "continue where
   we left off".
-allowed-tools: Read Edit Write Bash
+allowed-tools: Read Edit Write Bash Agent
 metadata:
   dstack:
-    version: 0.6.1
+    version: 0.6.3
     type: semantic
     side_effects: local
     agency: deliberative
@@ -59,12 +59,14 @@ record of where the work stands. Read it **before** anything else:
 
 1. Read the plan file. The Status block names the branch, the task states, and
    `Next:`.
-2. Check out the branch it names. Run `git log --oneline -5` and confirm the
+2. Check out the branch it names. No task started yet and no such branch: create
+   it. Held by a worktree: work there. Run `git log --oneline -5` and confirm the
    SHAs on `done` rows are actually there.
 3. **Trust the block. Do not re-derive its contents from the codebase.** If it
    says Tasks 1–3 are done with commit evidence, they are done — reading those
    files to satisfy yourself is the cost this block exists to remove. Read only
-   what the *next* task names.
+   what the *next* task names, and the spec rows in its `Covers:` line: a conflict
+   inside the plan can only be settled against the spec.
 4. If the block is missing, stale, or contradicted by `git log`, say so and
    reconcile it with the user before executing. Then write it back true.
 
@@ -85,22 +87,16 @@ For each task, starting at `Next:`:
 2. Follow each step exactly (plan has bite-sized steps)
 3. Run verifications as specified
 4. **Write the status back in the same commit as the code**: set the row to
-   `done`, put the commit SHA and the observed evidence in its Evidence cell,
-   bump `Updated:`, and move `Next:` to the following task.
+   `done`, put the evidence in its Evidence cell now and the commit SHA in the
+   next commit, since a commit cannot contain its own SHA (the last task's goes in
+   a closing commit after the review), bump `Updated:`, and move `Next:` to the
+   following task.
 
 The write-back is not bookkeeping — it is the only thing that survives this
 session. A task finished but not written back is a task the next session
 re-derives from scratch.
 
-**The code carries no narration.** Comment density is inherited from the file
-you are editing, not introduced: if the surrounding code has none, the diff has
-none. A comment earns its place only where it records a *why* the code cannot
-show — a constraint, a workaround with a reference, an invariant held
-elsewhere. Never one inside a function body to narrate the next line, banner
-the steps, restate the signature, or address the reviewer (`// Added as
-requested`, `// NEW`). Rename before commenting; a block that needs a comment
-to be followed wants to be a named function. Leave no commented-out code and no
-unowned TODO.
+The code carries no narration: comment density is inherited from the file.
 
 **When the plan turns out to be wrong**, append a line to `Deviations from plan`
 saying what changed and why, and carry on. Do not silently rewrite the task text
@@ -118,8 +114,11 @@ fiction.
 
 ### Step 4: Complete development
 
-After the last task is written back, `/finishing-development-branch` verifies
-the branch and presents the merge options.
+After the last task is written back, dispatch one fresh reviewer over the whole
+branch (`/requesting-code-review`), fix what it finds, then
+`/finishing-development-branch` verifies the branch and presents the merge
+options. Skip the review when the plan's own last checkpoint already covered the
+whole branch.
 
 ## When to stop
 
@@ -136,12 +135,14 @@ has changed is reviewed again from Step 2.
 
 ## Remember
 - Reference skills when the plan says to
-- Never start implementation on main/master branch without explicit user consent
+- On `main` or `master`, create a branch before the first edit. This needs no
+  question.
 
 ## Cross-references
 
 **Required workflow skills:**
 - `/using-git-worktrees` - Ensures isolated workspace (creates one or verifies existing)
 - `/writing-plans` - Creates the plan this skill executes
+- `/requesting-code-review` - The whole-branch review after the last task
 - `/verifying-before-done` - The method behind the Status row's Evidence cell
 - `/finishing-development-branch` - Complete development after all tasks

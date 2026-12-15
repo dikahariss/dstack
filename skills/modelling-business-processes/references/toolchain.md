@@ -17,10 +17,10 @@ verdicts; the versions are recorded so a later run can tell what changed.
 
 ```bash
 # 1. semantic model -> laid-out model (the bundled layouter)
-python3 scripts/layout_bpmn.py model.bpmn issuance.bpmn
+python3 "<skill_dir>/scripts/layout_bpmn.py" model.bpmn issuance.bpmn
 
 # 2. the gate
-printf '{"extends":"bpmnlint:recommended"}\n' > .bpmnlintrc
+[ -f .bpmnlintrc ] || printf '{"extends":"bpmnlint:recommended"}\n' > .bpmnlintrc
 npx --yes bpmnlint@latest issuance.bpmn
 
 # 3. views, only if chrome is present

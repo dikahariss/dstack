@@ -101,7 +101,7 @@ Label each panel with the state name outside the frame, never inside it.
 
 A state the spec does not name **is not invented**. It is skipped and recorded.
 
-## Legibility — three checks, over the source
+## Legibility — four checks, over the source
 
 | Class | Threshold | Why a reader misreads without it |
 |---|---|---|
@@ -110,7 +110,7 @@ A state the spec does not name **is not invented**. It is skipped and recorded.
 | text overflow, width | `len(label) x font-size x 0.55` > box width − **8 px** | content is lost |
 | reserved region | any element inside a stencil's reserved area — `browserWindow` reserves its top **110 px** | the element lands on chrome the stencil draws |
 
-Run it: `python3 scripts/check_geometry.py <file>.drawio` — exit 0 clean,
+Run it: `python3 "<skill_dir>/scripts/check_geometry.py" <file>.drawio` — exit 0 clean,
 1 findings, **2 unparseable, which is not a pass.**
 
 It reads the **`.drawio` source**, never the rendered SVG. The source is the

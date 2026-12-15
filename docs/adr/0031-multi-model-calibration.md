@@ -1,6 +1,6 @@
 # ADR-0031 — Multi-model calibration: Opus 5 daily, Sonnet 5 light, Fable 5.1 occasional
 
-- **Status:** Accepted
+- **Status:** Superseded in part by [ADR-0032](0032-calibration-for-the-5-5-models.md): §1, §4 and a clause of §2 rule 7
 - **Date:** 2026-09-04
 - **Supersedes:** ADR-0030 §Context (the single-daily-driver premise); §5
   (adds the ablation-before-removal clause below); §6 step 2 (model under

@@ -9,6 +9,7 @@ Agent tool (general-purpose):
   description: "Review spec compliance for Task N"
   prompt: |
     You are reviewing whether an implementation matches its specification.
+    Do this work yourself; do not dispatch subagents.
 
     ## What Was Requested
 

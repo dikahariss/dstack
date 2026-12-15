@@ -11,11 +11,11 @@ approach a task and come first; implementation skills execute.
 
 | Skill | Use when | Hand off |
 |---|---|---|
-| `discovering-requirements` | The problem behind a request is not written down: a request that names a solution but not the problem, a schema about to be modelled, unclear actors, or a regulated domain. Produces a numbered, traceable discovery document. "requirements analysis", "business/functional requirements", "problem statement", "requirements gathering", "before design". | → `brainstorm` if the idea itself is still in doubt; → `multi-persona-review` on the finished document; → `writing-specs` once agreed. |
+| `discovering-requirements` | The problem behind a request is not written down: a request that names a solution but not the problem, a schema about to be modelled, unclear actors, or a regulated domain. Produces a numbered, traceable discovery document. "requirements analysis", "business/functional requirements", "problem statement", "requirements gathering", "before design". | → `brainstorm` if the idea itself is still in doubt; → `multi-persona-review` on the finished document when being wrong is expensive; → `writing-specs` once agreed. |
 | `prioritizing-work` | Several candidate items compete for one capacity and no agreed order exists — including an instruction to do all of it, which leaves the order implicit rather than removing it. Also a plan whose phases no longer match what was built, or an escalated defect whose business priority nobody set. Assigns a lane from evidence: **project** (a date or a deliverable list set outside the team) runs MoSCoW then value ÷ effort; **product** (independent adopters, or a named adoption metric) runs Kano then RICE. Refuses below five items and refuses to score what has no named source. "prioritize", "what first", "scope cut", "MVP scope", "must have", "quick win", "MoSCoW", "RICE", "Kano", "do everything". | ← after `discovering-requirements` when the question spans documents; ← `running-uat` / `multi-persona-review` when a defect's business priority is unset; → `writing-plans`, which carries the order and does not re-derive it. |
-| `brainstorm` | An ambiguous plan/design/idea needs alignment before building. "brainstorm", "grill me", "stress test", "interview me". | sibling of `discovering-requirements` — that skill owns the problem and its evidence, this one owns doubt about the idea; comparative "worth building relative to what else" is `prioritizing-work`; → `writing-plans` once aligned. |
-| `writing-specs` | Requirements are agreed and the design is not written down: service and module boundaries, domain model and schema, contracts, process flow, interface behaviour, and acceptance criteria — in one document both a stakeholder and an engineer can check. "technical design", "system blueprint", "HLD/LLD", "SDD", "ERD", "API contract". | ← after `discovering-requirements`; → `multi-persona-review` on the draft; → `writing-plans`; its `AC-n` rows feed `running-uat`. |
-| `designing-test-cases` | Acceptance criteria or requirements exist and the concrete situations worth testing are not enumerated — before the first test, before a UAT run needing a frozen scenario list, or to give a code-derived test set an unbiased second pass. Derives by named technique (equivalence partitioning, boundary values, decision table, state transition, pairwise, error guessing); produces a list, never test code. "test scenario", "test case", "how many test cases", "boundary value". | ← after `writing-specs`; → `test-driven-development` one case at a time; its human-level rows satisfy `running-uat`'s entry gate. |
+| `brainstorm` | An ambiguous plan/design/idea needs alignment before building. "brainstorm", "grill me", "stress test", "interview me". | sibling of `discovering-requirements` — that skill owns the problem and its evidence, this one owns doubt about the idea; comparative "worth building relative to what else" is `prioritizing-work`; → `writing-specs` once aligned, or `writing-plans` when the design is settled. |
+| `writing-specs` | Requirements are agreed and the design is not written down: service and module boundaries, domain model and schema, contracts, process flow, interface behaviour, and acceptance criteria — in one document both a stakeholder and an engineer can check. "technical design", "system blueprint", "HLD/LLD", "SDD", "ERD", "API contract". | ← after `discovering-requirements`; → `multi-persona-review` on the draft when being wrong is expensive; → `writing-plans`; its `AC-n` rows feed `running-uat`. |
+| `designing-test-cases` | Acceptance criteria or requirements exist and the concrete situations worth testing are not enumerated — before the first test, before a UAT run needing a frozen scenario list, or to give a code-derived test set an unbiased second pass. Derives by named technique (equivalence partitioning, boundary values, decision table, state transition, pairwise, error guessing); produces a list, never test code. "test scenario", "test case", "how many test cases", "boundary value". | ← after `writing-specs`; → `test-driven-development` one case at a time; `running-uat` takes every user-visible criterion plus its human-level rows. |
 | `diagramming-architecture` | A diagram must leave the document it lives in — opened, edited, or handed to someone who does not write Mermaid; a picture for a review or a slide. Produces source plus editable and viewable files, and states per output what the machine could not produce. "draw a diagram", "architecture diagram", "excalidraw", "drawio", "editable diagram". | ← after `writing-specs`; the artifact is referenced from the spec, never replacing its fence. |
 | `modelling-business-processes` | A business process, procedure or workflow must exist as a real BPMN 2.0 file — one a modeller opens and an engine can run — not as a picture inside a document. Owns the pool/lane discipline, the element vocabulary, and the lint gate; `.bpmn` is mandatory, renders are optional. Requests for an "activity diagram" or a process flowchart land here. "bpmn", "business process diagram", "approval flow", "swimlane", "camunda", "workflow diagram". | ← after `discovering-requirements` (its actor table becomes the lanes) and `writing-specs`; → `multi-persona-review`. Not `diagramming-architecture` — the draw.io CLI cannot read `.bpmn`. |
 | `modelling-system-behaviour` | The behaviour a system owes its users must be modelled in UML: a use case diagram (who wants what, where the boundary falls) or a sequence diagram (message order, who waits for whom). One skill because both share one actor set and the cross-check between them is the point. "use case diagram", "sequence diagram", "plantuml", "system actors", "interaction scenario". | ← after `discovering-requirements`; → `writing-specs` §interaction and `designing-test-cases`, where each alternate flow is already a case. A sequence of purely internal calls belongs to `diagramming-architecture`. |
@@ -73,29 +73,11 @@ approach a task and come first; implementation skills execute.
 | `classify-issue` | Classify a pasted bug/feature/chore into a triage record. "triage this", "classify this issue". | — |
 | `learning-from-sessions` | Turning PAST session transcripts (`~/.claude/projects`) into durable improvements — mine transcripts for recurring corrections, repeated tool errors, refused actions and rework, then route each recurring pattern to ONE home: a repo rule, a skill edit, or a memory entry. "weekly retro", "lessons learned", "evaluate how Claude is being used", "lessons from the last session". Exit condition is a diff, never a report. | → `writing-skills` when a lesson needs a new skill; run before adding one, since history says whether the gap is real. |
 
-## Common chains
+## Chains not in `SKILL.md`
 
-- **New feature / creative change:** `discovering-requirements` (problem, goal,
-  and constraints not yet written; `brainstorm` alongside it when the idea
-  itself is in doubt) → `writing-specs` →
-  `designing-test-cases` → `writing-plans` (visible slice first) →
-  (`using-git-worktrees`) → `subagent-driven-development` *or* `executing-plans`
-  → `running-uat` (anything with a screen) → `verifying-before-done` →
-  `requesting-code-review` → `finishing-development-branch`.
-- **Bug:** `debugging` (root cause) → `test-driven-development` (a bug fix is
-  always inside a risk tier: failing test → minimal fix) →
-  `verifying-before-done`.
+The feature, bug, literature, web and modelling chains live there, once.
+
 - **Authoring a skill:** `writing-skills` (+ `brainstorm` if the shape is fuzzy).
-- **Literature review:** `literature-search` (harvest → RIS) → `literature-trends`
-  (dedup + topic trends + diagrams) → `literature-fulltext` (open-access PDFs).
-- **Answering from the web:** `researching-facts` (parallel engines → merge →
-  fetch the source) → `verifying-before-done`. Academic corpora take the
-  literature chain instead, not as well.
-- **Modelling a system:** `discovering-requirements` (its actor table feeds both
-  models) → `modelling-system-behaviour` (use cases, then a sequence per
-  scenario where the ordering is in doubt) → `modelling-business-processes`
-  (each operational flow as a `.bpmn`) → `writing-specs`, which references the
-  models rather than restating them.
 - **Any time:** `guarding-destructive-commands` before a destructive command; `verifying-before-done` before
   claiming done.
 

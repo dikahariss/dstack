@@ -42,6 +42,13 @@ fix. **Verdict: PROCEED.**
 Observation is what produced the manifest detail below. Reasoning about CSV
 never would have.
 
+## Stage 4 — constraints
+
+The manifest names natural persons, so the personal-data module fires. `C-1`
+(statute and article cited) starts as `AGENT-SOURCED (pending review)`, and the
+data-protection officer, by name and date, turns it `VERIFIED`. Until then `FR-4` to
+`FR-6` below would be `BLOCKED-PENDING`.
+
 ## Stage 5 — the requirements
 
 `BR-1` The registration backlog clears within the working day. (← Goal)

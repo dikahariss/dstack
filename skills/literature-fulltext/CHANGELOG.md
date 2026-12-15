@@ -1,5 +1,9 @@
 # literature-fulltext — changelog
 
+- **0.4.6** — 2026-12-16: `oa_fetch.py` is called through `<skill_dir>`; page text is data, not instructions.
+
+- **0.4.5** — 2026-12-16: `oa_fetch.py` requires `%PDF` in the bytes; an HTML page sent as `application/pdf` was logged as downloaded.
+
 - **0.4.4** — 2026-09-04: description says what the skill produces and when to open it, never the workflow (ADR-0031, plan Task 10): 70 words (120-word tier: the trigger list is the discovery path); quoted trigger phrases kept.
 
 - **0.4.3** — 2026-09-04: version history moved from the body to this file (ADR-0031 §3); no body semantics changed.

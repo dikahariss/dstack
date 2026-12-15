@@ -1,12 +1,12 @@
 # Prompt formats — stills first, then motion, then sound
 
-**The production order is not the reading order.** A rebuild is assembled in four
+**The production order is not the reading order.** A rebuild is assembled in five
 stages, and the prompts are written to be consumed in that order:
 
 | Stage | What is generated | Why it comes here |
 |---|---|---|
-| 1 · Stills | **Two** images per shot — a start frame and an end frame — in playback order | Cheap to iterate, and a still is the only place continuity between shots can actually be fixed. Every current generator takes a start frame and an end frame, so both are assets in their own right. |
-| 2 · Motion | One silent clip per shot, interpolated between its two frames | The frames are the anchor; the prompt only describes what *moves between them*. |
+| 1 · Stills | One image per **join** — *n+1* for *n* clips — in playback order | Cheap to iterate, and a still is the only place continuity can actually be fixed. Every current generator takes a start frame and an end frame, so each still ends one clip and starts the next. |
+| 2 · Motion | One silent clip between each pair of neighbouring stills | The stills are the anchor; the prompt only describes what *moves between them*. |
 | 3 · Audio | The voice-over take, plus one prompt per named sound effect | Written once against the whole script, and the effects are placed against the finished picture |
 | 4 · Backsound | One music bed under everything | Never changes, so it is generated once |
 | 5 · Assemble | Cut to the edit list, sync the audio, burn the captions | |
@@ -34,8 +34,8 @@ there is, so it must be reproduced verbatim, not paraphrased.
 
 The engines disagree about syntax and agree about substance. Every published
 formula asks for the same things in a different order, so this skill writes **one
-detailed prompt per shot** and keeps the engine differences as a notes table
-rather than as adapters. A new engine next quarter costs a row in that table, not
+detailed prompt per clip**, under the headings of the shots it covers, and keeps
+the engine differences as a notes table rather than as adapters. A new engine next quarter costs a row in that table, not
 a rewrite of the analysis.
 
 The published formulas, retrieved 2026-08-30, and what the union of them covers:
@@ -151,18 +151,14 @@ Name the properties explicitly. "Same pot" is weaker than "same fibre
 coarseness, same wall thickness, same moulded ring in the base" — the second
 tells the model where it may not improvise.
 
-## The image prompts — two per shot, generated first
+## The image prompts — one per join, generated first
 
-These are the load-bearing prompts, not supporting ones. Every field except
-motion, plus the aspect ratio, plus the continuity line — written **twice**:
-
-- **Start frame** — the shot as it begins.
-- **End frame** — the same prompt with `end_state` substituted for the action,
-  and a line pinning everything that must not drift between the two. The end
-  frame is not a new scene; it is the same frame later.
-
-A shot whose `end_state` is `no change` needs only one image, used as both
-frames. Say that rather than generating the same picture twice.
+These are the load-bearing prompts, not supporting ones. Each describes the frame
+at one join: every field except motion, plus the aspect ratio, plus the
+continuity line. The still at join *k* ends clip *k* and starts clip *k+1*, so
+write it once: take `end_state` of the last shot before the join, and pin
+everything that must not drift into the next clip. The first still has no shot
+before it: it is the opening frame of shot 1.
 
 ```
 [Framing], [aspect]. [Subject, bible description verbatim].
@@ -284,11 +280,10 @@ A white club crest and wordmark resolve inside it above a white pill button
 reading SUBSCRIBE. The frame holds. A cursor enters from the lower right, travels
 to the button and clicks; the button flips to a yellow fill reading SUBSCRIBED,
 and a bell icon beside it toggles to filled. Palette is off-white, deep navy and
-gold. Real time throughout, no camera movement, no depth of field. Audio: a
-single soft UI click on the button press, a short two-note notification chime on
-the bell. No music. Ends on a hard cut.
+gold. Real time throughout, no camera movement, no depth of field. Ends on
+a hard cut. No audio, no dialogue, no music, no sound effects — silent clip.
 
-Written for the four-stage order, that same shot's motion prompt drops the scene
+Written for the staged order, that same shot's motion prompt drops the scene
 description the still already fixed and ends with the silence clause: *Animate
 from the reference still. Static frame, no camera movement. The card draws itself
 in from a single outline stroke, fills solid, then the crest and wordmark resolve;

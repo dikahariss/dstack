@@ -17,12 +17,12 @@ the diagram is illustrative. Build from the table.
 
 | Depth | Runs | Writes |
 |---|---|---|
-| **Light** | Stages 1, 2, 6, 7 | §0, §1, §2, §3, §8, §9, §10, §11 |
+| **Light** | Stages 1, 2, 6, 7 | §0, §1, §2, §3, §8, §9, §10, §11, §12 |
 | **Full** | all seven | all sections |
 
 ## Stage numbers and section numbers do not match
 
-Seven stages produce twelve sections. **Never write a bare `§n` when you mean a
+Seven stages produce thirteen sections, §0 to §12. **Never write a bare `§n` when you mean a
 stage** — say "the Stage n gate".
 
 | Stage | Writes |
@@ -33,7 +33,7 @@ stage** — say "the Stage n gate".
 | 4 Contract | §6 |
 | 5 Behave | §7 |
 | 6 Verify | §8 |
-| 7 Close | §1, §9, §10, §11 |
+| 7 Close | §1, §9, §10, §11, §12 |
 
 §1 Summary is written last, by Stage 7, once the rest exists.
 
@@ -72,8 +72,8 @@ Date: YYYY-MM-DD · Author: <name>
 Agreed by — business owner: <name, role> on <date>
 Agreed by — technical owner: <name, role> on <date>
 
-> If the discovery document is still DRAFT, its requirement IDs are not stable.
-> Say so here and expect renumbering.
+> If the discovery document is still DRAFT, its requirement set is not stable.
+> Say so here: IDs may be added or dropped, never renumbered.
 
 ## 0. Gate table
 
@@ -318,7 +318,7 @@ On an `AGREED` spec the amend rule is mechanical:
 
 | The amendment touches | Needs |
 |---|---|
-| §7 process or §10 out-of-scope | business owner sign-off again |
+| §7 process, §8 acceptance criteria or §10 out-of-scope | business owner sign-off again |
 | an `AGREED` `D-n`, an `OP-n`/`EVT-n` shape, or a schema row | technical owner sign-off again |
 | anything else | a change-log row only |
 

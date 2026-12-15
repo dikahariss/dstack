@@ -8,6 +8,8 @@ Agent tool (general-purpose):
   prompt: |
     You are implementing Task N: [task name]
 
+    Do this work yourself; do not dispatch subagents.
+
     ## Task Description
 
     [FULL TEXT of task from plan - paste it here, don't make subagent read file]

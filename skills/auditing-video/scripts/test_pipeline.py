@@ -203,7 +203,11 @@ def main():
         if ok:
             from openpyxl import load_workbook
             from openpyxl.utils import get_column_letter as L
-            ws = load_workbook(f"{a}/video_audit.xlsx")["OnScreen_Text"]
+            book = load_workbook(f"{a}/video_audit.xlsx")
+            row = [c.value for c in book["Audit_Checklist"][2]]
+            check("checklist columns line up with their headers",
+                  isinstance(row[6], bool) and str(row[11]).startswith("=IF(G2"), str(row))
+            ws = book["OnScreen_Text"]
             hdr = [c.value for c in ws[1]]
             w = ws.column_dimensions[L(hdr.index("text") + 1)].width
             check("free-text column is wide, not 12", w and w >= 40, f"width={w}")
@@ -227,6 +231,12 @@ def main():
         check("the rejection names the offending items",
               errs and all(i in errs[0] for i in ("CRD-01", "GRW-05")),
               errs[0] if errs else "no FORMAT-GATE error")
+
+        seg = pd.read_csv(f"{a}/segments.csv")
+        bad = seg.copy(); bad["drop_risk"] = "banana"; bad.to_csv(f"{a}/segments.csv", index=False)
+        r = run(f"{HERE}/validate_audit.py", a)
+        check("an illegal drop_risk is rejected", "banana" in r.stdout and r.returncode != 0, r.stdout[-300:])
+        seg.to_csv(f"{a}/segments.csv", index=False)
 
         r = audit("long_form", short_applicable=False)
         check("long_form passes once the ten are gated off",

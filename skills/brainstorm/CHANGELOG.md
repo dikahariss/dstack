@@ -1,5 +1,7 @@
 # brainstorm — changelog
 
+- **0.5.6** — 2026-12-16: the next step is `/writing-specs` or `/writing-plans`; eval case 2 no longer penalises a grounded opinion.
+
 - **0.5.5** — 2026-09-04: branch review 2026-09-04: the summary cap is a number again (ADR-0031 rule 5).
 
 - **0.5.4** — 2026-09-04: the closing summary is bounded qualitatively ("short enough to confirm at a glance — one line per decision") instead of a 15-line cap; the band note no longer cites a dstack ADR number.

@@ -65,6 +65,13 @@ def main():
         )
         Path(a.out).write_text(fm + body, encoding="utf-8")
         print("assembled %d pages -> %s" % (len(results), a.out))
+        total = re.search(r"^total_pages:\s*[\"']?(\d+)", fm, re.M)
+        have = {int(r["page"]) for r in results}
+        gaps = sorted(set(range(1, int(total.group(1)) + 1)) - have) if total else []
+        if not total or gaps:
+            print("INCOMPLETE: %s" % ("missing pages %s" % gaps if total else "frontmatter has no total_pages"),
+                  file=sys.stderr)
+            return 1
         return 0
 
     text = Path(a.doc).read_text(encoding="utf-8")
