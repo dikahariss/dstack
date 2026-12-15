@@ -11,7 +11,7 @@ description: >
 allowed-tools: Read Grep Glob Write Edit Bash Skill
 metadata:
   dstack:
-    version: 0.4.9
+    version: 0.4.10
     type: hybrid
     calibration: deterministic-dominant
     side_effects: local
