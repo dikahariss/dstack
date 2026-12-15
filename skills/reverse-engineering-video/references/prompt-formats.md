@@ -157,7 +157,8 @@ These are the load-bearing prompts, not supporting ones. Each describes the fram
 at one join: every field except motion, plus the aspect ratio, plus the
 continuity line. The still at join *k* ends clip *k* and starts clip *k+1*, so
 write it once: take `end_state` of the last shot before the join, and pin
-everything that must not drift into the next clip.
+everything that must not drift into the next clip. The first still has no shot
+before it: it is the opening frame of shot 1.
 
 ```
 [Framing], [aspect]. [Subject, bible description verbatim].

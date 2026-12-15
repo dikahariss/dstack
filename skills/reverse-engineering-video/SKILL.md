@@ -14,7 +14,7 @@ description: >
 allowed-tools: Read Write Edit Bash Glob Grep Agent
 metadata:
   dstack:
-    version: 0.3.5
+    version: 0.3.6
     type: hybrid
     side_effects: local
     agency: deliberative

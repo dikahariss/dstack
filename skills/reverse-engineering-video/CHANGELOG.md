@@ -1,5 +1,7 @@
 # reverse-engineering-video — changelog
 
+- **0.3.6** — 2026-12-16: the first still is the opening frame of shot 1.
+
 - **0.3.5** — 2026-12-16: `prompt-formats.md` no longer teaches the per-shot mapping the skill rejects: one still per join, one prompt per clip; shots keep their own heading and assembly row, which `validate_package.py` requires; the nonexistent `--no-audio-map` flag is gone.
 
 - **0.3.4** — 2026-09-04: branch review 2026-09-04: the length sentence agrees with Stage 6 items 6 and 8; the single-message launch rule is in the body, not only the protocol file.
