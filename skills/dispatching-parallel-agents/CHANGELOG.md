@@ -1,5 +1,7 @@
 # dispatching-parallel-agents — changelog
 
+- **0.3.4** — 2026-12-16: the closing check says "after the last change", as `/verifying-before-done` does.
+
 - **0.3.3** — 2026-12-16: the sample constraint names files instead of "fix tests only"; a countable scope gets one line per item.
 
 - **0.3.2** — 2026-09-04: branch review 2026-09-04: the core principle and the "use when" floor agree with the 0.3.0 ceiling and description.

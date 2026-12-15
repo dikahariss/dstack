@@ -9,7 +9,7 @@ description: |
 allowed-tools: Agent Bash Read
 metadata:
   dstack:
-    version: 0.3.3
+    version: 0.3.4
     type: semantic
     side_effects: local
     agency: deliberative
@@ -167,7 +167,7 @@ After agents return:
 3. **Run full suite** - Verify all fixes work together
 4. **Spot check** - Agents can make systematic errors
 
-Run the integrate-time gate in this turn before claiming done:
+Run the integrate-time gate after the last change, before claiming done:
 
 ```bash
 <project test command>   # e.g. bun test / pytest — expect 0 failures, exit 0
