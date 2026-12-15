@@ -8,7 +8,7 @@ description: |
 allowed-tools: Skill Read Grep Glob
 metadata:
   dstack:
-    version: 0.24.3
+    version: 0.24.4
     type: semantic
     side_effects: readonly
     agency: reactive
