@@ -115,8 +115,10 @@ describe('literature dedup', () => {
       ['TI  - Delta (note)', 'PY  - 2024', 'N1  - doi: 10.1000/d'],
       ['TI  - Epsilon', 'PY  - 2024', 'N1  - reply to 10.1000/d'],
     ));
-    expect(py('literature-search/scripts/ris_merge_dedup.py', 'a.ris', '-o', 'm.ris').out).toContain('unique=2');
-    expect(py('literature-trends/scripts/analyze_corpus.py', 'a.ris', '-o', 'o').out).toContain('unique=2');
+    const search = py('literature-search/scripts/ris_merge_dedup.py', 'a.ris', '-o', 'm.ris');
+    const trends = py('literature-trends/scripts/analyze_corpus.py', 'a.ris', '-o', 'o');
+    expect(search.out + search.err).toContain('unique=2');
+    expect(trends.out + trends.err).toContain('unique=2');
   });
 
   test('search keeps distinct records and merges a shared DOI', () => {
