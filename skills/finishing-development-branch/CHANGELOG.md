@@ -1,5 +1,7 @@
 # finishing-development-branch — changelog
 
+- **0.5.3** — 2026-12-16: the base is a local branch name and the merge runs only when HEAD is on one; ignored files are listed whatever the git config says, with edits git was told to hide; full UAT is for work with acceptance criteria.
+
 - **0.5.2** — 2026-12-16: `WORKTREE_PATH` is recorded before the `cd`, so cleanup runs at all; files git never stored, ignored ones included, are listed and need the user's answer before anything removes them; the base branch comes from the plan, the PR or origin/HEAD; detached HEAD has its push form.
 
 - **0.5.1** — 2026-09-28: branch review: the drift gate requires the sign-off `/writing-specs`' amend rule names and its list is marked open; Step 7 runs after a merge or a PR (named by action, not option number), reports follow-ups instead of doing them inside the wrap-up, and routes standing rules through `/learning-from-sessions`' recurrence bar; the judgment-call sentence names all three calls.
