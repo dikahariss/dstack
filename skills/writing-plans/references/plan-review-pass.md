@@ -20,7 +20,8 @@ means running none of them.
 
 **When the plan matters enough to want real independence, that is the other
 skill.** Write the plan, then send it through `/multi-persona-review`. This pass
-is what you owe every plan; that one is what you spend on the expensive ones.
+is one optional way to check a plan against **A finished plan**; that one is what
+you spend on the expensive ones.
 
 ## Dreamer
 
@@ -66,7 +67,7 @@ does not.
 
 ## Critic
 
-The assigned adversary. **This position must return a finding.** A pass that
+The assigned adversary. **When the pass is run, this position must return a finding.** A pass that
 concludes "looks good" has not been run — if the plan is genuinely sound, name
 the weakest task and state why it is still acceptable. That is the finding.
 

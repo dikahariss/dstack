@@ -1,5 +1,7 @@
 # writing-plans — changelog
 
+- **0.12.2** — 2026-12-16: the plan is committed on its own branch and the user gets a two-line summary before work starts; the order in `docs/priority/` and the spec's `Blocked by` column are inputs; each task lists every place the change must reach; up to five unspecified inputs get a test; the three-position walk is optional everywhere.
+
 - **0.12.1** — 2026-09-28: branch review: coverage works for a requirements set too — `Covers:` takes `AC-n`, `FR-n`/`NFR-n`, `TC-n`, and carried MUST/P0_GATE items, and every task carries one.
 
 - **0.12.0** — 2026-09-28: plans link to what they implement (SDD review 2026-09-28): an `Implements:` header line, a `Covers:` line per task, `AC-n` coverage in **A finished plan** with `TC-n` cited rather than rewritten, and a fresh-session hand-off after a long planning conversation.

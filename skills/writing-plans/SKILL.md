@@ -8,7 +8,7 @@ description: |
 allowed-tools: Read Grep Glob Write
 metadata:
   dstack:
-    version: 0.12.1
+    version: 0.12.2
     type: semantic
     side_effects: local
     agency: deliberative
@@ -66,6 +66,9 @@ an invitation to re-litigate:
   outranks both: a sequence that would leave Task 1 invisible gets reordered,
   and the reorder is named.
 
+- The order in `docs/priority/` and the spec's `Blocked by` column are inputs:
+  start from them.
+
 ## Where the plan goes
 
 Save to `docs/plans/YYYY-MM-DD-<feature>.md`. A user preference for plan
@@ -88,7 +91,8 @@ responsibility of each. Files that change together live together; split
 by responsibility, not by layer. In an existing codebase, follow the
 established patterns rather than restructuring on the side.
 
-Deciding the file split and the task ordering is your design call — the
+Deciding the file split, and the order where neither input settles it, is your
+design call — the
 templates below fix the *format* of a task, not *which* tasks or in *what*
 order. That sequencing is the judgment this skill exists to apply.
 
@@ -236,6 +240,8 @@ pointer. Six hats in a plan document would be ceremony.
 - Modify: `exact/path/to/existing.ts:123-145`
 - Test: `test/exact/path/to/file.test.ts`
 
+List every place the change must reach: callers, tests, fixtures, config, exports.
+
 Steps below are the **inside-a-tier** shape. For `Tier: none`, swap Steps 1–2
 for a written case list and move the tests after Step 3.
 
@@ -287,7 +293,9 @@ document (`AC-n` from a spec, `FR-n`/`NFR-n` from a requirements set) and every
 carried MUST/P0_GATE appears in one or in a named departure; a case set from
 `/designing-test-cases`, when one exists, is cited by `TC-n`, not rewritten; every task names a tier;
 every stub is retired by a named later task in the contract's shape; names
-and types agree across tasks; the Status block exists with every task `todo`
+and types agree across tasks; up to five inputs the spec implies but no criterion
+covers (empty, missing, malformed, very large, repeated) are named, each pinned by
+a test in the task that owns it; the Status block exists with every task `todo`
 and a branch; every unchecked assumption has a fallback; no placeholders.
 Then name the task most likely to stall first and what it stalls on, and put
 that line in Assumptions and risks. The Dreamer / Realist / Critic walk in
@@ -296,7 +304,12 @@ plan is expensive to get wrong.
 
 ## Handoff
 
-Save the plan, then hand it to implementation: a plan too large to hold in
+Create the plan's branch and commit the plan on it: a fresh session or a new
+worktree sees only committed files. Then give the user the path and, in two lines,
+what it builds and what it assumes, and wait for a go, unless the user already
+asked for the work itself.
+
+Then hand it to implementation: a plan too large to hold in
 one context goes to `/subagent-driven-development`; a small one is executed
 directly.
 
