@@ -8,11 +8,12 @@ description: >
   HLD, LLD, technical design, solution design, blueprint, or spec-driven
   development. Triggers: "technical design", "architecture design", "design
   doc", "solution design", "HLD", "LLD", "SDD", "spec-driven", "ERD", "API
-  contract", "process flow section", "system blueprint", "write the spec".
+  contract", "process flow section", "system blueprint", "write the spec", "acceptance
+  criteria".
 allowed-tools: Read Grep Glob Write Edit Bash Skill
 metadata:
   dstack:
-    version: 0.8.2
+    version: 0.8.3
     type: semantic
     side_effects: local
     agency: deliberative
@@ -29,6 +30,7 @@ metadata:
       - api contract
       - erd
       - process flow section
+      - acceptance criteria
 ---
 # /writing-specs
 
@@ -291,7 +293,8 @@ while coding" belongs here.
 ## Hand-off
 
 Input from `/discovering-requirements`. Send the finished spec through
-`/multi-persona-review` before planning against it. Then `/writing-plans` turns
+`/multi-persona-review` before planning against it when being wrong is expensive.
+Then `/writing-plans` turns
 it into tasks — carrying the build order, not re-deriving it — and the `AC-n`
 rows feed `/designing-test-cases`, whose output `/running-uat` needs at its
 entry gate.
