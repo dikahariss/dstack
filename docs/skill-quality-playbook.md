@@ -321,7 +321,7 @@ The deterministic share is a spectrum, not one number:
 |---|---|---|
 | `judgment-dominant` | 10–20% | `brainstorm` |
 | `workflow` (default, omit the flag) | ~30% | `debugging` |
-| `deterministic-dominant` | 60–80%+ | `guarding-destructive-commands`, `verifying-before-done` |
+| `deterministic-dominant` | 60–80%+ | `guarding-destructive-commands` |
 | `schema-meta` | n/a | `classify-issue` |
 
 This is a *calibration* axis, separate from `type` (ADR-0015). A

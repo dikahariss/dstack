@@ -7,7 +7,7 @@
  *
  * Why approximate-only:
  *
- *   - Budgets are coarse (default 4 000, ceiling 16 000) and the
+ *   - Budgets are coarse (default 4 000, ceiling 5 000) and the
  *     near-budget warning fires at 90%. The ±10% approximation error
  *     fits comfortably inside that margin.
  *   - Exact tokenization requires a network call to Anthropic's API,
