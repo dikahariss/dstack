@@ -21,7 +21,7 @@ Implement task by task. A task is done when its Status row carries a commit SHA 
 
 ## Status
 
-**Updated:** 2026-12-16 · **Branch:** `feat/workflow-5.5` · **Next:** Task 10
+**Updated:** 2026-12-16 · **Branch:** `feat/workflow-5.5` · **Next:** Task 10 Step 4, by the owner; Task 11 on or after 2027-01-15
 
 | Task | State | Evidence |
 |---|---|---|
@@ -34,7 +34,7 @@ Implement task by task. A task is done when its Status row carries a commit SHA 
 | 7 Review | done | `d133f11`, `cc685bd` — validate 36/36 |
 | 8 Discipline and router | done | `27ef0c5` … `ee5f3cb` — route probe on Opus 5.5: old 20/20, new 20/20 |
 | 9 Probes | done | `docs/ablations/2026-12-workflow-probes-opus5.5.md` — 18 runs, 3/3 against 3/3 on all three rows: no measured difference, nothing worse, every edit stays |
-| 10 Review, merge, deploy | in progress | review of `5420db3..280c23e`: 1 Critical, 6 Important, 14 Minor, all fixed; 131 pass, 0 fail |
+| 10 Review, merge, deploy | in progress | review of `5420db3..280c23e`: 1 Critical, 6 Important, 14 Minor, all fixed. Then merge `737de8d` on local `main`, not pushed: typecheck clean, 131 pass, 0 fail, validate 36/36, `build --strict`, doctor 36/36; `~/.claude`, `-zai`, `-helium`, `-kimi` match the render and `~/.gemini/antigravity-cli` matches the source, file by file; Codex and Gemini have 36 symlinks each. claude.ai: pending |
 | 11 Read the result | todo | — |
 
 **Deviations from plan:**
@@ -42,6 +42,7 @@ Implement task by task. A task is done when its Status row carries a commit SHA 
 - Task 8: the other chains in `skill-catalog.md` that repeated the router were deleted with the feature chain.
 - Task 9: each prompt began with the skill's slash command, so both arms were sure to load the text under test.
 - The second review found three faults this plan introduced: a base lookup that could land a merge on a detached HEAD, a worktree command that failed on the branch `writing-plans` now creates, and script fixes that broke C4 labels and one BPMN loop. All fixed, the script ones with tests.
+- claude.ai: Claude in Chrome refuses the Customize page and leaves it to the user. Pending there: all 7 skills in Task 10 Step 4.
 - O1, O2 and O4 are still open: nothing was set, retired or closed.
 
 ## Decisions only the owner can make

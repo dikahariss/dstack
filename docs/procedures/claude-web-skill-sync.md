@@ -19,6 +19,11 @@ notice: *Skills have moved to Customize*. The list lives at
 skill's file count shows as a **`Contents · N`** tab, not the `N files` label
 step 4 was written against.
 
+**An agent cannot do this step through Claude in Chrome (2026-12-16).** The
+extension refuses claude.ai's Settings and Customize pages under any permission
+setting and leaves them to the user. Package the zips, name the pending skills, and
+hand the upload over.
+
 ## What claude.ai accepts
 
 - `.zip`, `.skill`, or `.md`. A `.zip` must contain `SKILL.md`.
