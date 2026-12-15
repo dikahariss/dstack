@@ -89,7 +89,7 @@ Never write the source from an artifact: the next regeneration would erase the
 edit anyway, and the person reading the spec would never see it. The edit is
 applied to the `.mmd` by a human who understands what changed.
 
-Round-trip is deliberately out of the first cut — see the spec's `OUT-6`. This
+Round-trip is deliberately out of the first cut. This
 paragraph exists so the rule is known when it arrives.
 
 ## What this set does not license claiming
@@ -97,7 +97,7 @@ paragraph exists so the rule is known when it arrives.
 - That the diagram is **correct** — it depicts what the source says, and the
   source is as right as its author.
 - That it is **complete** — a set covers the questions someone thought to ask.
-- That it is **legible on a machine with no renderer** — there, nothing was
-  checked, and the manifest says so.
+- That it **renders well on a machine with no renderer** — there, only the source
+  geometry was checked.
 - That an artifact still matches its source **after a human edited it** — the
   hash detects that only when the check is run.

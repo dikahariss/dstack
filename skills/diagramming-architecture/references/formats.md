@@ -77,10 +77,21 @@ drawio --no-sandbox -x -f png -e -o <slug>.png <slug>.mmd
 drawio --no-sandbox -x -f xml -o back.xml <slug>.drawio.svg
 ```
 
+No `drawio` here (R5, R6)? Write the XML by hand, uncompressed:
+
+```xml
+<mxfile><diagram name="Page-1"><mxGraphModel><root>
+  <mxCell id="0"/><mxCell id="1" parent="0"/>
+  <mxCell id="api" value="API" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="40" y="40" width="160" height="60" as="geometry"/></mxCell>
+  <mxCell id="db" value="Database" style="shape=cylinder3;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="320" y="40" width="120" height="60" as="geometry"/></mxCell>
+  <mxCell id="e1" value="reads" style="endArrow=block;html=1;" edge="1" parent="1" source="api" target="db"><mxGeometry relative="1" as="geometry"/></mxCell>
+</root></mxGraphModel></diagram></mxfile>
+```
+
 A non-zero exit is surfaced verbatim and the row reads **failed**, which is not
 the same as skipped. Never leave a zero-byte artifact behind.
 
-## Legibility — three checks, over the source
+## Legibility — four checks, over the source
 
 | Class | Threshold | Why a reader misreads without it |
 |---|---|---|
@@ -89,7 +100,7 @@ the same as skipped. Never leave a zero-byte artifact behind.
 | text overflow, width | `len(label) x font-size x 0.55` > box width − **8 px** | content is lost |
 | reserved region | any element inside a stencil's reserved area — `browserWindow` reserves its top **110 px** | the element lands on chrome the stencil draws |
 
-Run it: `python3 scripts/check_geometry.py <file>.drawio` — exit 0 clean,
+Run it: `python3 "<skill_dir>/scripts/check_geometry.py" <file>.drawio` — exit 0 clean,
 1 findings, **2 unparseable, which is not a pass.**
 
 It reads the **`.drawio` source**, never the rendered SVG. The source is the

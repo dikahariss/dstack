@@ -1,5 +1,7 @@
 # diagramming-architecture — changelog
 
+- **0.4.9** — 2026-12-16: the checker is called through `<skill_dir>`; a hand-written `.drawio` example covers machines without draw.io; the claims about machines with no renderer agree.
+
 - **0.4.8** — 2026-12-16: `check_geometry.py` exits 2 when it finds no shape (it called a compressed file clean) and reads child coordinates relative to their container.
 
 - **0.4.7** — 2026-09-04: branch review 2026-09-04: the checker's justification states the one measured count, not a rate.
