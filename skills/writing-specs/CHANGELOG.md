@@ -1,5 +1,7 @@
 # writing-specs — changelog
 
+- **0.8.4** — 2026-12-16: the hand-off says user-visible criteria are the list `/running-uat` runs.
+
 - **0.8.3** — 2026-12-16: amending an acceptance criterion on an AGREED spec needs the business owner again; Light depth writes the change log; draft IDs are never renumbered; the panel review is for specs that are expensive to get wrong; "acceptance criteria" triggers this skill, which writes them.
 
 - **0.8.2** — 2026-09-04: branch review 2026-09-04: a dead forward reference is gone; the length rule excepts the mandated §1 Summary.

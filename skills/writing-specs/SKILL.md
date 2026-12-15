@@ -13,7 +13,7 @@ description: >
 allowed-tools: Read Grep Glob Write Edit Bash Skill
 metadata:
   dstack:
-    version: 0.8.3
+    version: 0.8.4
     type: semantic
     side_effects: local
     agency: deliberative
@@ -294,10 +294,9 @@ while coding" belongs here.
 
 Input from `/discovering-requirements`. Send the finished spec through
 `/multi-persona-review` before planning against it when being wrong is expensive.
-Then `/writing-plans` turns
-it into tasks — carrying the build order, not re-deriving it — and the `AC-n`
-rows feed `/designing-test-cases`, whose output `/running-uat` needs at its
-entry gate.
+Then `/writing-plans` turns it into tasks — carrying the build order, not
+re-deriving it. The `AC-n` rows feed `/designing-test-cases`, and the user-visible
+ones are the list `/running-uat` runs.
 
 ## Bundled files
 
