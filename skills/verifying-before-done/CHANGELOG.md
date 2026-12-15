@@ -1,5 +1,7 @@
 # verifying-before-done — changelog
 
+- **0.7.2** — 2026-12-16: a syntax-only check or a command that failed to start proves nothing; evidence is stale after a change, not after a turn; "I already ran it" is a claim.
+
 - **0.7.1** — 2026-09-04: branch review 2026-09-04: the gate heading matches its content; the runner pointer names the bundled file; the .NET row carries an exit code per command.
 
 - **0.7.0** — 2026-09-04: the default gate is stack-neutral (compile → whole suite → lint → the change-specific check; runner commands live in `/test-driven-development`), replacing the Bun-only list and the no-op `validate --strict`; the 2026-08-14 CI-vs-local reason stays as one clause; one claim-table row shows a .NET stack. Band unchanged pending the Opus 5 gate (Task 4 of the 2026-09-04 plan).

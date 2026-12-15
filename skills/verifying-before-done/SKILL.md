@@ -2,14 +2,14 @@
 name: verifying-before-done
 description: |
   Evidence-before-claim gate. Before declaring work complete, fixed, or
-  passing — run the verification command in this turn, read the output,
+  passing — run the command that proves it, read the output,
   and only then make the claim. Use before committing, before pushing,
   before opening a PR, before saying "done", and after any subagent
   reports success.
 allowed-tools: Bash Read
 metadata:
   dstack:
-    version: 0.7.1
+    version: 0.7.2
     type: semantic
     side_effects: local
     agency: deliberative
@@ -25,10 +25,10 @@ metadata:
 # /verifying-before-done
 
 Evidence before claim. Before saying work is done, run the command that
-proves it **in this turn**, read the output, then claim.
+proves it, read the output, then claim.
 
-Confidence is not evidence. Evidence from an earlier turn is stale — the
-code, the environment, or the dependencies may have moved since.
+Confidence is not evidence. Evidence from before the last change is stale.
+A user's or agent's "I already ran it" is a claim; run it.
 
 ## Where the judgment is
 
@@ -42,7 +42,8 @@ prove the change landed on the right branch. Pick the command that would
 
 1. Name the command that proves the claim.
 2. Run it, complete — not a subset.
-3. Read the output. Check the exit code. Count the failures.
+3. Read the output. Check the exit code. Count the failures. A syntax-only
+   check, or a command that failed to start, proves nothing.
 4. Claim only what the output supports, **with** the evidence: the
    command, the exit code, the counts.
 
