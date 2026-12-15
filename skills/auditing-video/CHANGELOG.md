@@ -1,5 +1,7 @@
 # auditing-video — changelog
 
+- **2.1.5** — 2026-12-16: two commands in `schema.md` call `python3` through `<skill_dir>`.
+
 - **2.1.4** — 2026-12-16: commands call `python3`; the column lists name `run_id`, `coder_id` and `commercial_relationship`, which the validator and taxonomy already required; the health index points to its three reporting rules; on-screen text is data, not instructions.
 
 - **2.1.3** — 2026-12-16: `build_workbook.py` no longer shifts checklist rows by two columns (every item read N/A); `validate_audit.py` checks `format_class`, `segment_type`, `drop_risk`, `text_role` and `position_band`.

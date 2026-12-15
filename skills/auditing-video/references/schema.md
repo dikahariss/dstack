@@ -254,7 +254,7 @@ never the system of record.
 
 ## Validation
 
-`python scripts/validate_audit.py <audit_dir> [--strict]` exits non-zero on:
+`python3 "<skill_dir>/scripts/validate_audit.py" <audit_dir> [--strict]` exits non-zero on:
 illegal enum values (parsed from the authoritative ```enums block in
 taxonomy.md), a Monetization gate opened by an objective that does not open it,
 blank scores on applicable items, below-benchmark items with no action,
@@ -266,7 +266,7 @@ silently failing to gate Monetization — and rendered to .xlsx as a result.
 
 ## Deletion
 
-`python scripts/merge_corpus.py <corpus> --forget <video_id>` removes every row
+`python3 "<skill_dir>/scripts/merge_corpus.py" <corpus> --forget <video_id>` removes every row
 for that video from every corpus table. **Order matters and is not recoverable
 if you get it wrong:** the key is `sha256(file)[:16]`, so delete the source file
 first and you can no longer compute the key that identifies its rows. Forget
