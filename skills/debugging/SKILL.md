@@ -10,7 +10,7 @@ description: |
 allowed-tools: Read Bash Grep
 metadata:
   dstack:
-    version: 0.4.1
+    version: 0.4.2
     type: semantic
     side_effects: readonly
     agency: deliberative
@@ -61,7 +61,7 @@ saves time. This table is procedural, not exhaustive.
 |---|---|---|---|
 | Intermittent ("flaky") | Same input, different outcome; "passes locally, fails CI" | Loop the repro to raise rate before debugging | `for i in $(seq 1 100); do <test> --runInBand --no-cache \|\| break; done`; pin time + seed + RNG |
 | Single-user / single-tenant | One specific input crashes; others fine | Diff the one input against working inputs at every layer | `jq` / `psql` to extract the failing record; compare to a known-good record field by field |
-| Environment-only | Works locally, fails in staging/prod | Capture the env diff (vars, versions, locale, TZ) | `env \| diff`; `<runtime> --version`; container image SHA; CI artifact download |
+| Environment-only | Works locally, fails in staging/prod | Capture the env diff (vars, versions, locale, TZ) | variable names with `bash -c 'compgen -e' \| sort` on each side, then `diff` the two files; `<runtime> --version`; container image SHA; CI artifact download |
 | Multi-component | "It worked yesterday"; multiple services in the chain | Instrument each boundary entry/exit before guessing | See worked example below |
 | Memory / perf regression | RSS climbs, latency drifts, no error | Establish baseline before fixing | heap snapshots (`node --inspect` + `chrome://inspect`), `--prof`, flame graphs |
 | 3+ fixes failed | Each fix moves the symptom | Stop fixing. Question the architecture. | Phase 4.5 below |
@@ -74,10 +74,10 @@ guessing which layer is wrong:
 
 ```bash
 # Layer 1 — outermost (e.g., workflow / client)
-echo "=== L1 inputs: ==="; printenv | grep '^EXPECTED_'
+echo "=== L1 inputs: ==="; bash -c 'compgen -e' | grep '^EXPECTED_'
 
 # Layer 2 — build / service
-echo "=== L2 received: ==="; env | grep '^EXPECTED_' || echo "(missing)"
+echo "=== L2 received: ==="; bash -c 'compgen -e' | grep '^EXPECTED_' || echo "(missing)"
 
 # Layer 3 — signer / database call
 echo "=== L3 keychain / connection: ==="
@@ -87,6 +87,9 @@ security list-keychains   # or: psql -c "SELECT current_user, current_database()
 codesign --sign "$IDENTITY" --verbose=4 "$APP"   # or the failing call
 ```
 
+Print names only: a value echoed here lands in the CI log, and `env | cut` still
+leaks the later lines of a multi-line key.
+
 Run once. Read the output. The first layer where expected ≠ received
 is the failing layer. Investigate there.
 
@@ -95,11 +98,14 @@ is the failing layer. Investigate there.
 ```bash
 # Match CI as closely as possible
 TZ=UTC LANG=C jest --runInBand --no-cache --randomize \
-  --testPathPattern=<file> -t "<exact test name>"
+  --runTestsByPath <file> -t "<exact test name>"
+
+# Run it once and read the output before looping: a command that fails to start
+# looks exactly like a reproduced flake.
 
 # Loop until failure (raise the rate from 1% to debuggable)
 for i in $(seq 1 100); do
-  jest --runInBand --no-cache --testPathPattern=<file> \
+  jest --runInBand --no-cache --runTestsByPath <file> \
     || { echo "FAIL on run $i"; break; }
 done
 
