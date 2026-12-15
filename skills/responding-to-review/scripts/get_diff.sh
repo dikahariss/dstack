@@ -25,5 +25,5 @@ for fallback in $default origin/main origin/master; do
   fi
 done
 
-echo "no origin default branch to diff against" >&2
+echo "no origin default branch to diff against; try: git remote set-head origin -a" >&2
 exit 1

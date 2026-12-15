@@ -9,7 +9,7 @@ allowed-tools: Read Bash Grep Glob Edit
 metadata:
   dstack:
     type: hybrid
-    version: 0.6.4
+    version: 0.6.5
     context_budget_tokens: 3500
     side_effects: external
     agency: deliberative

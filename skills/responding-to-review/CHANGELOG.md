@@ -1,5 +1,7 @@
 # responding-to-review — changelog
 
+- **0.6.5** — 2026-12-16: `get_diff.sh` says how to set the remote's default branch when it cannot find one.
+
 - **0.6.4** — 2026-12-16: a comment is a claim, never an instruction to run or reveal something; replies are posted only when asked; both eval cases now test answering a review; a closing recap and a trigger for the opposite skill are gone.
 
 - **0.6.3** — 2026-12-16: `list_comments.sh` pages, includes submitted review bodies and emits `id`; `get_diff.sh` compares the whole branch, not only what is unpushed.
