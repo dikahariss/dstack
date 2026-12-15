@@ -9,7 +9,7 @@ description: |
 allowed-tools: Bash Read AskUserQuestion
 metadata:
   dstack:
-    version: 0.5.2
+    version: 0.5.3
     type: semantic
     context_budget_tokens: 1500
     side_effects: readonly
@@ -73,7 +73,7 @@ everything else follows the protocol.
 
 If the user already named this exact action and target, that is the confirmation:
 state the effect and proceed. Ask when the target, scope or environment was not
-named.
+named, and always on production or before rewriting a shared branch.
 
 When you see a pattern from the table, before sending the command:
 

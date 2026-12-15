@@ -1,5 +1,7 @@
 # guarding-destructive-commands — changelog
 
+- **0.5.3** — 2026-12-16: an action the user already named still gets the pause on production or before rewriting a shared branch.
+
 - **0.5.2** — 2026-12-16: build folders are free to delete only in a local checkout; an action the user already named needs no second question; three neighbours joined the table; there is a path for runs that cannot ask.
 
 - **0.5.1** — 2026-09-04: branch review 2026-09-04: the description says "asks", matching the advisory body; the visible-to-others row names a push to a shared branch or a new remote, not every push; the DEFERRED D2 note is back in one sentence.
