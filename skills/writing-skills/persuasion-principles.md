@@ -33,7 +33,6 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 **How it works in skills:**
 - Require announcements: "Announce skill usage"
 - Force explicit choices: "Choose A, B, or C"
-- Use tracking: TodoWrite for checklists
 
 **When to use:**
 - Ensuring skills are actually followed
@@ -77,12 +76,6 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 - Documenting universal practices
 - Warning about common failures
 - Reinforcing standards
-
-**Example:**
-```markdown
-✅ Checklists without TodoWrite tracking = steps get skipped. Every time.
-❌ Some people find TodoWrite helpful for checklists.
-```
 
 ### 5. Unity
 **What it is:** Shared identity, "we-ness", in-group belonging.
