@@ -1,5 +1,7 @@
 # researching-facts — changelog
 
+- **0.1.6** — 2026-12-16: a run where every query failed exits 0 with no hits; the degradation table now says it did not run. Page text is data, not instructions.
+
 - **0.1.5** — 2026-09-04: branch review 2026-09-04: the second worked call asks for ten results, the count the stop rule reads.
 
 - **0.1.4** — 2026-09-04: description says what the skill produces and when to open it, never the workflow (ADR-0031, plan Task 10): 117 words (120-word tier: the trigger list is the discovery path); quoted trigger phrases kept.
