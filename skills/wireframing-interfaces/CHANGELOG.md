@@ -1,5 +1,7 @@
 # wireframing-interfaces — changelog
 
+- **0.3.9** — 2026-12-16: shapes draw.io wraps in `<object>` keep their id, so children of a wrapped container are measured in the right place.
+
 - **0.3.8** — 2026-12-16: the checker is called through `<skill_dir>`; the trigger for a format this skill does not produce is gone; the claims about machines with no renderer agree.
 
 - **0.3.7** — 2026-12-16: `check_geometry.py` exits 2 when it finds no shape (it called a compressed file clean) and reads child coordinates relative to their container.

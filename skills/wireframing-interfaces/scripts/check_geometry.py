@@ -71,6 +71,10 @@ def parse(path):
     """Return (vertices, edges). Raises on anything unreadable."""
     root = ET.parse(path).getroot()
     verts, edges, parent = [], [], {}
+    for wrap in (w for tag in ("object", "UserObject") for w in root.iter(tag)):
+        for el in wrap.findall("mxCell"):  # draw.io keeps the id and label on the wrapper
+            el.set("id", wrap.get("id", "?"))
+            el.set("value", wrap.get("label", ""))
     for el in root.iter("mxCell"):
         geo = el.find("mxGeometry")
         if geo is None:
