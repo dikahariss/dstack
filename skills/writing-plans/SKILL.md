@@ -5,10 +5,10 @@ description: |
   multi-step change and no plan exists yet — the user says "write a
   plan", "plan this", or asks for an implementation plan. Also use
   when a plan's Status block must be brought back to true.
-allowed-tools: Read Grep Glob Write
+allowed-tools: Read Grep Glob Write Edit Bash
 metadata:
   dstack:
-    version: 0.12.2
+    version: 0.12.3
     type: semantic
     side_effects: local
     agency: deliberative
@@ -150,7 +150,7 @@ Every plan starts with:
 Implement task by task. `/test-driven-development` decides each task's risk
 tier and test path. A task is done when its Status row carries a commit SHA
 and the observed evidence (`/verifying-before-done` is the method). User-visible
-work also needs `/running-uat` before the plan is declared complete — a green
+work with acceptance criteria also needs `/running-uat` before the plan is declared complete — a green
 suite is not evidence a screen works. Request review at checkpoints with
 `/requesting-code-review`.
 Steps use `- [ ]` checkboxes.
