@@ -8,7 +8,7 @@ description: >
 allowed-tools: Read Bash
 metadata:
   dstack:
-    version: 0.3.5
+    version: 0.3.6
     type: semantic
     side_effects: local
     agency: deliberative
@@ -52,7 +52,7 @@ GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
 BRANCH=$(git branch --show-current)
 ```
 
-**Submodule guard:** `GIT_DIR != GIT_COMMON` is also true inside git submodules. Before concluding "already in a worktree," verify you are not in a submodule:
+**Submodule guard:** a submodule is not a worktree, and creating one inside it isolates the wrong repository:
 
 ```bash
 # If this returns a path, you're in a submodule, not a worktree — treat as normal repo
@@ -79,9 +79,19 @@ Honor any existing declared preference without asking. If the user declines cons
 
 ### 1a. Native worktree tools (preferred)
 
-The user has asked for an isolated workspace (Step 0 consent). Do you already have a way to create a worktree? It might be a tool with a name like `EnterWorktree`, `WorktreeCreate`, a `/worktree` command, or a `--worktree` flag. If you do, use it and skip to Step 2.
+The user has asked for an isolated workspace (Step 0 consent). Do you already have a way to create a worktree? It might be a tool with a name like `EnterWorktree`, a `/worktree` command, or a `--worktree` flag. If you do, use it and skip to Step 2.
 
 Native tools handle directory placement, branch creation, and cleanup automatically. Using `git worktree add` when you have a native tool creates phantom state your harness can't see or manage.
+
+Native tools may branch from the remote default and leave your unpushed commits,
+the plan included, behind. Record `START_HEAD=$(git rev-parse HEAD)` before, and
+inside the new worktree run:
+
+```bash
+git merge --ff-only "$START_HEAD"
+```
+
+If it refuses, the branches diverged: stop and ask which base is right.
 
 Only proceed to Step 1b if you have no native worktree tool available.
 
@@ -116,8 +126,11 @@ Follow this priority order — closed by design: the fixed order is what makes p
 **MUST verify directory is ignored before creating worktree:**
 
 ```bash
-git check-ignore -q .worktrees 2>/dev/null || git check-ignore -q worktrees 2>/dev/null
+git check-ignore -q "$LOCATION/"
 ```
+
+Check only the directory you chose. The trailing slash matters: with it the check
+works before the directory exists.
 
 **If NOT ignored:** Add to .gitignore, commit the change, then proceed.
 
@@ -129,14 +142,13 @@ A directory outside the repository needs no verification — git cannot track it
 
 ```bash
 project=$(basename "$(git rev-parse --show-toplevel)")
-
-# Determine path based on chosen location
-# For project-local: path="$LOCATION/$BRANCH_NAME"
-# For an external directory: path="$LOCATION/$project/$BRANCH_NAME"
-
-git worktree add "$path" -b "$BRANCH_NAME"
-cd "$path"
+worktree_path="$LOCATION/$BRANCH_NAME"     # external directory: "$LOCATION/$project/$BRANCH_NAME"
+git worktree add "$worktree_path" -b "$BRANCH_NAME"
+cd "$worktree_path"
 ```
+
+Never name that variable `path`: in zsh it is `PATH`, and every later command is
+lost.
 
 **Sandbox fallback:** If `git worktree add` fails with a permission error (sandbox denial), tell the user the sandbox blocked worktree creation and you're working in the current directory instead. Then run setup and baseline tests in place.
 
@@ -205,7 +217,7 @@ platform will invent its own, and the fix pattern below generalizes.
 ### Assuming directory location
 
 - **Problem:** Creates inconsistency, violates project conventions
-- **Fix:** Follow priority: existing > external directory > instruction file > default
+- **Fix:** Follow the order in Step 1b
 
 ### Proceeding with failing tests
 
@@ -228,7 +240,7 @@ ignore check belongs here.
 **Always:**
 - Run Step 0 detection first
 - Prefer native tools over git fallback
-- Follow directory priority: existing > external directory > instruction file > default
+- Follow the directory order in Step 1b
 - Verify directory is ignored for project-local
 - Auto-detect and run project setup
 - Verify clean test baseline
