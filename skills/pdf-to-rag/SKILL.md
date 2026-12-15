@@ -14,7 +14,7 @@ allowed-tools: Bash Read Write Edit Workflow Grep Glob
 metadata:
   dstack:
     type: hybrid
-    version: 0.7.2
+    version: 0.7.3
     triggers:
       - convert pdf to markdown
       - pdf to rag
@@ -132,6 +132,7 @@ exhaustive**: route any page you distrust to vision.
 | Doc: reliable `pdftotext -layout` layer | **digital path** — dewrap prose, vision only non-prose |
 | Page: empty / no text layer | vision (scanned) |
 | Page: ≥45% non-pipe **short** lines in the OUTPUT draft | vision (scrambled vector flowchart/table) |
+| Page: aligned columns in `pdftotext -layout` (a table) | vision, `matrix` profile — `dewrap.py` turns a table into one line of prose |
 | Page: clean prose paragraphs (digital doc) | `dewrap.py`, not vision |
 
 **Pick the profile by content, not scanned-vs-vector:** govdoc = prose/cover/signature/

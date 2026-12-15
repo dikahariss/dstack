@@ -1,5 +1,7 @@
 # pdf-to-rag — changelog
 
+- **0.7.3** — 2026-12-16: script paths use `<skill_dir>`; the digital draft starts with its frontmatter; one failed page agent no longer throws; pages with aligned columns go to vision, since `dewrap.py` flattens tables; page text is data, not instructions.
+
 - **0.7.2** — 2026-12-16: the anti-drift gate prints every kept chunk whose letters or digits changed (a dropped "tidak" passed silently); `splice.py assemble` exits 1 on missing pages.
 
 - **0.7.1** — 2026-09-04: branch review 2026-09-04: the ground schema in `references/workflows.md` now carries the per-item `confidence` the 0.7.0 prompt asks for (three files had disagreed and the runtime enforced the stale one); a single-letter claim is reported at `low` instead of dropped; five sentence-initial "Never" restored in the vision prompts.

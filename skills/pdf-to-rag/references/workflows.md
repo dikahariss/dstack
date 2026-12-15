@@ -36,10 +36,13 @@ const items = cfg.pages.map(it => ({page:it.page, profile:it.profile||'govdoc', 
 const PROMPTS = {govdoc:GOVDOC, matrix:MATRIX, flowchart:FLOWCHART}   // the vision-prompts.md profiles, embedded
 const transcribe = it => (PROMPTS[it.profile]||GOVDOC)(it.png, it.page, cfg.matrix_header)
 const results = await pipeline(items,
-  it => agent(transcribe(it), {label:`${it.profile}:p${it.page}`, phase:'Transcribe', schema:T}).then(r => ({...r, page:it.page, png:it.png})),
-  r  => agent(GROUND(r.png,r.markdown,r.page), {label:`g:p${r.page}`, phase:'Ground', schema:G}).then(g => ({...r, grounded:g.grounded, ground:g})))
+  it => agent(transcribe(it), {label:`${it.profile}:p${it.page}`, phase:'Transcribe', schema:T}).then(r => r && ({...r, page:it.page, png:it.png})),
+  r  => r && agent(GROUND(r.png,r.markdown,r.page), {label:`g:p${r.page}`, phase:'Ground', schema:G}).then(g => ({...r, grounded:!!g?.grounded, ground:g})))
 return results.filter(Boolean)
 ```
+Compare the returned pages with the ones you sent and re-run any that are
+missing; `splice` cannot see a gap, only `assemble` can.
+
 `pipeline()` has NO barrier between stages: page B transcribes while page A grounds,
 so all pages transcribe AND ground in ~one pass of wall-clock. Each item carries a
 **per-page `profile`** (govdoc/matrix/flowchart) so a mixed doc — e.g. govdoc
@@ -79,9 +82,9 @@ shorter than 25 chars → that page is a vector flowchart/table → send to visi
 
 ## Phase 1 — render (Bash)
 ```bash
-pdftoppm -png -r 200 IN.pdf png/p          # makes p-01.png ...
-cd png; for f in p-*.png; do n=$(echo "$f"|sed 's/p-0*\([0-9]*\)\.png/\1/'); \
-  mv "$f" "$(printf 'p%03d.png' "$n")"; done   # → p001.png (3-pad, matches scripts)
+mkdir -p png && pdftoppm -png -r 200 IN.pdf png/p          # makes p-01.png ...
+( cd png; for f in p-*.png; do n=$(echo "$f"|sed 's/p-0*\([0-9]*\)\.png/\1/'); \
+  mv "$f" "$(printf 'p%03d.png' "$n")"; done )   # → p001.png (3-pad, matches scripts)
 ```
 
 ## Phase 2 — vision_transcribe.js (one agent per page)
@@ -121,20 +124,20 @@ EOF
 ```
 **Digital draft** (digital path only — build it, dewrap it, then splice charts in):
 ```bash
-: > draft.md
+cat fm.txt > draft.md; printf '\n' >> draft.md
 for p in $(seq 1 $TOTAL); do
   printf '<!-- page %s -->\n\n' "$p" >> draft.md
   pdftotext -layout -f $p -l $p IN.pdf - >> draft.md; printf '\n\n' >> draft.md
 done
-python3 ../scripts/dewrap.py --in draft.md --out doc.md   # prepend fm.txt or keep draft's
+python3 "<skill_dir>/scripts/dewrap.py" --in draft.md --out doc.md
 ```
 Write the per-page vision results to `pages.json` (a list of `{page, markdown}`,
 or a `Workflow` task-output object whose `result` holds that list) and run:
 ```bash
 # fully scanned (no digital base): build from scratch
-python3 ../scripts/splice.py assemble --results pages.json --frontmatter fm.txt --out doc.md
+python3 "<skill_dir>/scripts/splice.py" assemble --results pages.json --frontmatter fm.txt --out doc.md
 # replace specific re-transcribed pages inside an existing doc
-python3 ../scripts/splice.py splice   --doc doc.md --results pages.json --out doc.md
+python3 "<skill_dir>/scripts/splice.py" splice   --doc doc.md --results pages.json --out doc.md
 ```
 Both are keyed on the `^<!-- page N -->$` marker; splice leaves every other page
 byte-for-byte untouched.
@@ -142,7 +145,7 @@ byte-for-byte untouched.
 ## Phase 4 — prose: `../scripts/dewrap.py` (default) — fix_chunks.js (fallback only)
 Clean-digital prose:
 ```bash
-python3 ../scripts/dewrap.py --in draft.md --out clean.md   # ~10 ms, not AI
+python3 "<skill_dir>/scripts/dewrap.py" --in draft.md --out clean.md   # ~10 ms, not AI
 ```
 Deterministic de-wrap + BAB/Bagian/Paragraf/Pasal promotion, letter-neutral.
 Benchmarked **word-identical** to the AI fix-agents (added=0/removed=0 over 245
@@ -162,7 +165,7 @@ Reassemble from `out_NNN.md`, **reverting** any chunk whose letter/digit stream
 drifted from `in_NNN.md` (de-wrapping & headings add 0 letters; hallucination
 adds, content-loss removes):
 ```bash
-python3 ../scripts/anti_drift_gate.py --in-dir work/<slug> --frontmatter fm.txt --out final.md
+python3 "<skill_dir>/scripts/anti_drift_gate.py" --in-dir work/<slug> --frontmatter fm.txt --out final.md
 # thresholds (proven defaults): revert if added letters >40, or removed >6% of source
 ```
 A `REVIEW` line is a chunk that was kept but whose letters or digits changed.
