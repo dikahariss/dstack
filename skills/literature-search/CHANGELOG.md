@@ -1,5 +1,7 @@
 # literature-search — changelog
 
+- **0.4.9** — 2026-12-16: a DOI in a second `UR` line or a `doi:` note merges duplicates again; abstracts stay excluded.
+
 - **0.4.8** — 2026-12-16: the ProQuest adapter points to its own RIS mapping instead of a script that was never shipped; page text is data, not instructions.
 
 - **0.4.7** — 2026-12-16: `ris_merge_dedup.py` no longer merges different records that cite the same DOI, have non-Latin titles, or have no title.

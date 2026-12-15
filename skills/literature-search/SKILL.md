@@ -15,7 +15,7 @@ allowed-tools: Read Bash Write Edit
 metadata:
   dstack:
     type: hybrid
-    version: 0.4.8
+    version: 0.4.9
     context_budget_tokens: 4500
     side_effects: local
     agency: deliberative
