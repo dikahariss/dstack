@@ -1,5 +1,7 @@
 # literature-search — changelog
 
+- **0.4.10** — 2026-12-16: a `DOI:` label inside an `N1` or `M3` line merges duplicates again.
+
 - **0.4.9** — 2026-12-16: a DOI in a second `UR` line or a `doi:` note merges duplicates again; abstracts stay excluded.
 
 - **0.4.8** — 2026-12-16: the ProQuest adapter points to its own RIS mapping instead of a script that was never shipped; page text is data, not instructions.

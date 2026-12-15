@@ -41,7 +41,7 @@ def field(block, *tags):
 def norm_doi(block):
     doi = field(block, "DO", "L3", "DI")
     if not doi:  # only the record's own links; an abstract may cite other DOIs
-        m = re.search(r"^(?:UR  -.*?|N1  - ?doi:?\s*(?:https?://(?:dx\.)?doi\.org/)?)(10\.\d{4,9}/[^\s\"']+)", block, re.M | re.I)
+        m = re.search(r"^(?:UR  -.*?|(?:N1|M3)  -.*?\bdoi:?\s*(?:https?://(?:dx\.)?doi\.org/)?)(10\.\d{4,9}/[^\s\"']+)", block, re.M | re.I)
         doi = m.group(1) if m else ""
     doi = re.sub(r"^https?://(dx\.)?doi\.org/", "", doi, flags=re.I)
     return doi.strip().lower().rstrip(".,;:)]}>") or None
