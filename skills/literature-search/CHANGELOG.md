@@ -1,5 +1,7 @@
 # literature-search — changelog
 
+- **0.4.8** — 2026-12-16: the ProQuest adapter points to its own RIS mapping instead of a script that was never shipped; page text is data, not instructions.
+
 - **0.4.7** — 2026-12-16: `ris_merge_dedup.py` no longer merges different records that cite the same DOI, have non-Latin titles, or have no title.
 
 - **0.4.6** — 2026-09-04: branch review 2026-09-04: the description names Perpusnas as the route to Neliti, not as an adapter.

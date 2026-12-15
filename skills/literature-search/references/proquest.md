@@ -85,8 +85,7 @@ returns the **full Abstract** (bypasses the "More" truncation) + the **Details**
 block as clean `label\nvalue` pairs. Parse against the known label vocabulary.
 
 **Merge** Stage A (university/accession) + Stage B (abstract/ISBN/full metadata)
-by `docid` → one record. Build RIS + CSV + JSONL (see `scripts/`-style converter
-in the project folder that consumes this adapter).
+by `docid` → one record. Write RIS with the field mapping below.
 
 ### Detail-page fields (guest mode, measured)
 `Title · Author · Publication year · Publisher (= "ProQuest Dissertations &
