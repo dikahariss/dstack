@@ -14,7 +14,7 @@ description: >
 allowed-tools: Read Write Edit Bash Glob
 metadata:
   dstack:
-    version: 0.5.3
+    version: 0.5.4
     type: hybrid
     side_effects: local
     agency: deliberative
@@ -95,7 +95,9 @@ contract, copies the file out of the CLI's cache, and reads the real dimensions
 out of the image header. Standard library only, no image package needed.
 `--engine` defaults to `agy`; every row above that names `codex` needs it
 passed explicitly — the default is the faster engine, not the one measured
-safer on reference calls.
+safer on reference calls. `agy` runs with its permission checks off
+(`--dangerously-skip-permissions`) and can read the whole folder that holds a
+`--ref` file, so keep references in a folder of their own.
 
 ```bash
 python3 "<skill_dir>/scripts/generate_image.py" \
@@ -103,7 +105,7 @@ python3 "<skill_dir>/scripts/generate_image.py" \
 
 python3 "<skill_dir>/scripts/generate_image.py" --engine codex \
   --prompt-file prompt.txt --out assets/shot-02.png \
-  --ref assets/shot-01.png     # codex: 9/9 unique on reference calls; agy returned the reference itself 3/9
+  --ref refs/shot-01.png       # codex: 9/9 unique on reference calls; agy returned the reference itself 3/9
 ```
 
 One JSON object on stdout, and it is the only thing you may quote:

@@ -1,5 +1,7 @@
 # generating-images — changelog
 
+- **0.5.4** — 2026-12-16: `--help` recommends codex for references, matching the measured result; the skill says `agy` runs without permission checks and reads the whole reference folder.
+
 - **0.5.3** — 2026-12-16: `generate_image.py` refuses an existing `--out` instead of overwriting or deleting it.
 
 - **0.5.2** — 2026-09-04: branch review 2026-09-04: the body states the script's engine default and that the codex rows need it passed explicitly.
