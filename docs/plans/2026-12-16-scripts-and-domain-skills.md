@@ -10,13 +10,19 @@ Implement task by task. A task is done when its Status row carries a commit SHA 
 
 ## Status
 
-**Updated:** 2026-12-16 · **Branch:** `fix/bundled-scripts` · **Next:** Task 1
+**Updated:** 2026-12-16 · **Branch:** `feat/workflow-5.5` (continues `fix/bundled-scripts`) · **Next:** Task 4
 
 | Task | State | Evidence |
 |---|---|---|
-| 1–4 | todo | — |
+| 1 Script patch | done | `1335af2` — tests first: 3 pass, 15 fail; after: 123 pass, 0 fail; `test_pipeline.py` ALL PASS; validate 36/36 |
+| 2 Commands that run as written | done | `af2aa8d` … `5420db3`, one commit per skill — the pdf-to-rag render, rename and draft steps ran in an empty directory on a 38-page PDF; five checkers start from there through `<skill_dir>`; the workflow JS parses |
+| 3 Text that contradicted the scripts | done | same commits as Task 2 — validate 36/36, `build --strict` without warnings, 123 pass |
+| 4 Review, merge, deploy | in progress | review of `740f83d..5420db3`: 1 Critical, 2 Important, 8 Minor, all fixed in `3851849` … `280c23e`; 130 pass, and 8 of the new checks fail on the reviewed scripts |
 
-**Deviations from plan:** none yet.
+**Deviations from plan:**
+- Tasks 2 and 3 landed together, one commit per skill, so each skill is bumped once.
+- One merge for both plans instead of two: the review fixes sit on the second branch, after its first tasks.
+- The review found a regression this plan introduced: boundary events with a rework path collapsed the BPMN columns. Fixed with a test.
 
 ## Assumptions and risks
 

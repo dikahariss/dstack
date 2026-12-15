@@ -21,13 +21,28 @@ Implement task by task. A task is done when its Status row carries a commit SHA 
 
 ## Status
 
-**Updated:** 2026-12-16 · **Branch:** `feat/workflow-5.5` · **Next:** Task 1
+**Updated:** 2026-12-16 · **Branch:** `feat/workflow-5.5` · **Next:** Task 10
 
 | Task | State | Evidence |
 |---|---|---|
-| 1–11 | todo | — |
+| 1 Worktrees | done | `04a2754` — creation, ignore check and fast-forward ran in throwaway repos in zsh and bash |
+| 2 Finish a branch | done | `e18e67e` — in both shells the two lists showed `notes.md` and `.env`, removal refused, the branch was deleted after |
+| 3 Secrets, destructive, versions | done | `9e3a9ad`, `a861f89`, `f07ffd3` — two new version tests fail on the old script, pass now; `compgen -e` printed the name only |
+| 4 ADR-0032 | done | `032fd81`, `54bcb1b` — no governance file names the old models; 125 pass |
+| 5 Problem to acceptance | done | `ab3cb63` … `ddc2b1c` — validate 36/36 |
+| 6 Plan to code | done | `9c4b201`, `d36afdb`, `447be34` — validate 36/36 |
+| 7 Review | done | `d133f11`, `cc685bd` — validate 36/36 |
+| 8 Discipline and router | done | `27ef0c5` … `ee5f3cb` — route probe on Opus 5.5: old 20/20, new 20/20 |
+| 9 Probes | done | `docs/ablations/2026-12-workflow-probes-opus5.5.md` — 18 runs, 3/3 against 3/3 on all three rows: no measured difference, nothing worse, every edit stays |
+| 10 Review, merge, deploy | in progress | review of `5420db3..280c23e`: 1 Critical, 6 Important, 14 Minor, all fixed; 131 pass, 0 fail |
+| 11 Read the result | todo | — |
 
-**Deviations from plan:** none yet.
+**Deviations from plan:**
+- Budgets for `guarding-destructive-commands` and `classify-issue` were not raised; both edits fit.
+- Task 8: the other chains in `skill-catalog.md` that repeated the router were deleted with the feature chain.
+- Task 9: each prompt began with the skill's slash command, so both arms were sure to load the text under test.
+- The second review found three faults this plan introduced: a base lookup that could land a merge on a detached HEAD, a worktree command that failed on the branch `writing-plans` now creates, and script fixes that broke C4 labels and one BPMN loop. All fixed, the script ones with tests.
+- O1, O2 and O4 are still open: nothing was set, retired or closed.
 
 ## Decisions only the owner can make
 
