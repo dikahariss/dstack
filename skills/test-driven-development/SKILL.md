@@ -13,7 +13,7 @@ description: |
 allowed-tools: Read Write Edit Bash
 metadata:
   dstack:
-    version: 0.9.1
+    version: 0.9.2
     type: semantic
     side_effects: local
     agency: deliberative
@@ -45,7 +45,8 @@ cheaper guarantee everywhere else.
 running the full cycle"* or *"No tier — implementing first, tests from the
 frozen list after."* There is no default: notice code exists with no tier
 named, stop and answer the question now — inside applies retroactively
-(pre-test code gets deleted); outside requires the case list to have preceded
+(pre-test code **you wrote this session** gets deleted; ask before removing
+anyone else's); outside requires the case list to have preceded
 the code, or rebuild it from the spec.
 
 Inside a tier the law is absolute: production code written before its test gets
@@ -117,7 +118,8 @@ Show the product doing the thing.
 ```
 
 Before reporting done, produce evidence at the level the change lives at: a
-user-visible **feature or flow** needs `/running-uat`; a cosmetic change needs
+user-visible **feature or flow** needs the flow walked on screen, through
+`/running-uat` when acceptance criteria exist; a cosmetic change needs
 the changed screen opened and looked at — screenshot, not the full protocol;
 an API change needs the request and its real response; a job needs the run
 and its output. A green suite is a precondition for that evidence, never a
@@ -146,6 +148,8 @@ right reason — a first run that passes means you are testing existing
 behavior; one that errors means fix the error first. Green is the minimal
 code, comments included: density inherited from the file, never introduced;
 a *why* the code cannot show is the only comment that earns its place.
+At green, run the project's whole test command, even if the task names one file,
+and report every failure by name, including ones you did not cause.
 Green's runner output is pristine — no warnings, no stray errors. Mocks only
 when the alternative is impossible (network, time, randomness).
 
@@ -181,8 +185,8 @@ Neither list below is exhaustive — any rationalization with the same effect
 counts. The excuse-vs-reality table lives in
 `references/runners-and-example.md`; none of it survives the tier table above.
 
-**Inside a tier**, any of these means: revert the production code, write the
-test first, start the cycle over.
+**Inside a tier**, any of these means: revert the production code you wrote this
+session, write the test first, start the cycle over.
 
 - Code was written before the test.
 - A test was added after the implementation.
@@ -231,7 +235,8 @@ this turn; `/verifying-before-done` is the method.
   the cycle one row at a time (a directory of simultaneously-red tests is not
   this cycle); outside one it is the list the tests-after must be derived from.
 - `/running-uat` — the product-level evidence a green suite does not provide.
-  Mandatory before reporting a user-visible feature done.
+  Run it when acceptance criteria exist; otherwise open the screen and walk the
+  flow before reporting a user-visible feature done.
 - `/verifying-before-done` — the method behind the completion claim.
 - `/debugging` — when fixing a bug, the failing-test step is the
   same red phase. A bug fix is always inside a tier.
