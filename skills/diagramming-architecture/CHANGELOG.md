@@ -1,5 +1,7 @@
 # diagramming-architecture — changelog
 
+- **0.4.11** — 2026-12-16: the HTML label on a draw.io wrapper is not measured as text.
+
 - **0.4.10** — 2026-12-16: shapes draw.io wraps in `<object>` keep their id, so children of a wrapped container are measured in the right place.
 
 - **0.4.9** — 2026-12-16: the checker is called through `<skill_dir>`; a hand-written `.drawio` example covers machines without draw.io; the claims about machines with no renderer agree.
