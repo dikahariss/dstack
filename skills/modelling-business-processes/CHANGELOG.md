@@ -1,5 +1,7 @@
 # modelling-business-processes — changelog
 
+- **0.2.8** — 2026-12-16: a rework path from a boundary event no longer collapses the columns, and a boundary flow that skips ahead leaves beside its host instead of through it.
+
 - **0.2.7** — 2026-12-16: the layouter is called through `<skill_dir>`; an existing `.bpmnlintrc` is kept.
 
 - **0.2.6** — 2026-12-16: `layout_bpmn.py` places a boundary event with its host and routes skipping edges around the tasks between.

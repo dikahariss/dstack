@@ -160,6 +160,9 @@ def rank_columns(
     Back edges are found by a DFS in document order, so the same model always
     ranks the same way — regeneration must not move a node.
     """
+    # A boundary event ranks with its host, so its target lands after the host.
+    # Linked before the DFS: a rework path from the event is then a back edge.
+    flows = flows + [("", s, b) for b, h in host.items() for _f, s, t in flows if t == h]
     succ: dict[str, list[str]] = defaultdict(list)
     for _fid, src, tgt in flows:
         if src in nodes and tgt in nodes:
@@ -189,8 +192,6 @@ def rank_columns(
             visit(n)
 
     forward = [(s, t) for _f, s, t in flows if s in nodes and t in nodes and (s, t) not in back]
-    # A boundary event ranks with its host, so its target lands after the host.
-    forward += [(s, b) for b, h in host.items() for s, t in forward if t == h]
     indeg = {n: 0 for n in nodes}
     fsucc: dict[str, list[str]] = defaultdict(list)
     for s, t in forward:
@@ -425,6 +426,9 @@ def build(path_in: str, path_out: str) -> None:
             back_used[top_row] += 1
             channel = lane_y[top_row] + BACK_CHANNEL_Y + slot * BACK_CHANNEL_PITCH
             points = [(s.midx, s.y), (s.midx, channel), (t.midx, channel), (t.midx, t.y)]
+            if hosts.get(src) in box:  # leave below the host and climb beside it
+                out, low = box[hosts[src]].right + 10, s.bottom + 10
+                points[:2] = [(s.midx, s.bottom), (s.midx, low), (out, low), (out, channel)]
         for px, py in points:
             ET.SubElement(
                 edge, f"{{{NS['di']}}}waypoint", {"x": f"{px:.0f}", "y": f"{py:.0f}"}

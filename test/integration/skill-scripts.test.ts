@@ -45,7 +45,10 @@ describe('responding-to-review', () => {
   });
 
   test('list_comments pages, and includes review bodies and ids', () => {
-    const gh = put('bin/gh', '#!/usr/bin/env bash\necho "$*" >> "$GH_LOG"\n');
+    const gh = put('bin/gh', `#!/usr/bin/env bash
+echo "$*" >> "$GH_LOG"
+echo '[{"id":5,"user":{"login":"r"},"path":"a.ts","line":null,"original_line":9,"body":"fix"},{"id":6,"user":{"login":"r"},"body":""}]' | jq -c "\${!#}"
+`);
     chmodSync(gh, 0o755);
     const log = join(dir, 'log');
     const r = run(['bash', join(SKILLS, 'responding-to-review/scripts/list_comments.sh'), '7'], {
@@ -57,7 +60,8 @@ describe('responding-to-review', () => {
     for (const path of ['pulls/7/comments', 'pulls/7/reviews', 'issues/7/comments']) {
       expect(calls).toMatch(new RegExp(`--paginate .*${path}`));
     }
-    expect(calls).toContain('{id,');
+    const inline = { id: 5, kind: 'inline', author: 'r', file: 'a.ts', line: 9, body: 'fix' };
+    expect(r.out.trim().split('\n').map((l) => JSON.parse(l)).filter((c) => c.kind === 'inline')).toEqual([inline]);
   });
 });
 
@@ -78,7 +82,7 @@ describe('pdf-to-rag', () => {
   });
 
   test('assemble fails when a page is missing', () => {
-    put('fm.txt', '---\ntotal_pages: 3\n---');
+    put('fm.txt', '---\ntotal_pages: "3"\n---');
     const pages = [1, 3].map((page) => ({ page, markdown: `p${page}` }));
     put('r.json', JSON.stringify(pages));
     const args = ['assemble', '--results', 'r.json', '--frontmatter', 'fm.txt', '--out', 'd.md'];
@@ -103,6 +107,17 @@ describe('literature dedup', () => {
     ['TI  - Gamma', 'PY  - 2023', 'DO  - 10.1000/G'],
     ['TI  - Gamma reprint', 'PY  - 2024', 'DO  - https://doi.org/10.1000/g'],
   );
+
+  test('a DOI in a second link or a note still merges', () => {
+    put('a.ris', ris(
+      ['TI  - Delta', 'PY  - 2024', 'DO  - 10.1000/d'],
+      ['TI  - Delta (link)', 'PY  - 2024', 'UR  - https://example.org/d', 'UR  - https://doi.org/10.1000/D'],
+      ['TI  - Delta (note)', 'PY  - 2024', 'N1  - doi: 10.1000/d'],
+      ['TI  - Epsilon', 'PY  - 2024', 'N1  - reply to 10.1000/d'],
+    ));
+    expect(py('literature-search/scripts/ris_merge_dedup.py', 'a.ris', '-o', 'm.ris').out).toContain('unique=2');
+    expect(py('literature-trends/scripts/analyze_corpus.py', 'a.ris', '-o', 'o').out).toContain('unique=2');
+  });
 
   test('search keeps distinct records and merges a shared DOI', () => {
     put('a.ris', corpus);
@@ -130,6 +145,10 @@ describe.each(['diagramming-architecture', 'wireframing-interfaces'])('%s geomet
   test('child coordinates are relative to the container', () => {
     put('l.drawio', drawio(shape('A', '1', 0, 0, 200, 100) + shape('B', '1', 0, 200, 200, 100) + shape('a1', 'A', 20, 30, 80, 40) + shape('b1', 'B', 40, 40, 80, 40)));
     expect(py(script, 'l.drawio').code).toBe(0);
+    const lane = (id: string, y: number) =>
+      `<object id="${id}" label=""><mxCell vertex="1" parent="1"><mxGeometry x="0" y="${y}" width="200" height="100" as="geometry"/></mxCell></object>`;
+    put('w.drawio', drawio(lane('A', 0) + lane('B', 200) + shape('a1', 'A', 20, 30, 80, 40) + shape('b1', 'B', 40, 40, 80, 40)));
+    expect(py(script, 'w.drawio').code).toBe(0);
     put('o.drawio', drawio(shape('A', '1', 0, 0, 200, 100) + shape('a1', 'A', 20, 30, 80, 40) + shape('a2', 'A', 60, 40, 80, 40)));
     expect(py(script, 'o.drawio').code).toBe(1);
   });
@@ -141,23 +160,51 @@ test('check_uml accepts `ref over`', () => {
   expect(r.out + r.err).not.toContain('unbalanced');
 });
 
-test('layout_bpmn puts an escalation after its host and routes skips around tasks', () => {
-  put('m.bpmn', `<?xml version="1.0"?><definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"><process id="p">
-    <startEvent id="s"/><task id="a"/><exclusiveGateway id="g"/><task id="b"/><task id="c"/><endEvent id="e"/>
-    <boundaryEvent id="t" attachedToRef="c"/><task id="x"/>
-    ${[['s', 'a'], ['a', 'g'], ['g', 'b'], ['b', 'c'], ['c', 'e'], ['g', 'e'], ['t', 'x']].map(([from, to], i) => `<sequenceFlow id="f${i}" sourceRef="${from}" targetRef="${to}"/>`).join('')}
-  </process></definitions>`);
-  const r = py('modelling-business-processes/scripts/layout_bpmn.py', 'm.bpmn', 'o.bpmn');
-  expect(r.err).toBe('');
-  const xml = readFileSync(join(dir, 'o.bpmn'), 'utf8');
-  const box = (id: string) => {
-    const m = xml.match(new RegExp(`bpmnElement="${id}"[^>]*>\\s*<[^>]*Bounds x="(-?[\\d.]+)" y="(-?[\\d.]+)"`))!;
-    return { x: Number(m[1]), y: Number(m[2]) };
+describe('layout_bpmn', () => {
+  /** Lays out a process; nodes are `tag:id`, a boundary event is `boundaryEvent:id@host`. */
+  const layout = (nodes: string, flows: string) => {
+    const els = nodes.split(' ').map((n) => {
+      const [tag, rest] = n.split(':') as [string, string];
+      const [id, host] = rest.split('@');
+      return `<${tag} id="${id}"${host ? ` attachedToRef="${host}"` : ''}/>`;
+    });
+    const seq = flows.split(' ').map((f) => f.split('>')).map(([s, t]) => `<sequenceFlow id="${s}_${t}" sourceRef="${s}" targetRef="${t}"/>`);
+    put('m.bpmn', `<?xml version="1.0"?><definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"><process id="p">${els.join('')}${seq.join('')}</process></definitions>`);
+    const r = py('modelling-business-processes/scripts/layout_bpmn.py', 'm.bpmn', 'o.bpmn');
+    expect(r.err).toBe('');
+    const xml = readFileSync(join(dir, 'o.bpmn'), 'utf8');
+    const box = (id: string) => {
+      const m = xml.match(new RegExp(`bpmnElement="${id}"[^>]*>\\s*<[^>]*Bounds x="(-?[\\d.]+)" y="(-?[\\d.]+)" width="([\\d.]+)" height="([\\d.]+)"`))!;
+      const [x, y, w, h] = m.slice(1).map(Number) as [number, number, number, number];
+      return { x, y, right: x + w, bottom: y + h };
+    };
+    const points = (id: string) =>
+      [...xml.match(new RegExp(`bpmnElement="${id}"[^>]*>(.*?)</[^>]*BPMNEdge>`, 's'))![1]!.matchAll(/ x="(-?[\d.]+)" y="(-?[\d.]+)"/g)].map((m) => [Number(m[1]), Number(m[2])] as const);
+    return { box, points };
   };
-  expect(box('x').x).toBeGreaterThan(box('c').x);
-  const skip = xml.match(/bpmnElement="f5"[^>]*>(.*?)<\/[^>]*BPMNEdge>/s)![1]!;
-  const ys = [...skip.matchAll(/ y="(-?[\d.]+)"/g)].map((m) => Number(m[1]));
-  expect(Math.min(...ys)).toBeLessThan(box('b').y);
+
+  test('puts an escalation after its host and routes skips around tasks', () => {
+    const d = layout('startEvent:s task:a exclusiveGateway:g task:b task:c endEvent:e boundaryEvent:t@c task:x', 's>a a>g g>b b>c c>e g>e t>x');
+    expect(d.box('x').x).toBeGreaterThan(d.box('c').x);
+    expect(Math.min(...d.points('g_e').map(([, y]) => y))).toBeLessThan(d.box('b').y);
+  });
+
+  test.each(['b>a', 'b>f f>a', 'b>f f>h'])('a boundary rework loop (%s) keeps the columns', (loop) => {
+    const d = layout(`startEvent:s task:a task:h task:c endEvent:e boundaryEvent:b@h${loop.includes('f') ? ' task:f' : ''}`, `s>a a>h h>c c>e ${loop}`);
+    const xs = ['s', 'a', 'h', 'c', 'e'].map((id) => d.box(id).x);
+    expect(xs).toEqual([...new Set(xs)].sort((p, q) => p - q));
+  });
+
+  test('a boundary skip does not run up through its host', () => {
+    const d = layout('startEvent:s task:h task:c task:d endEvent:e boundaryEvent:b@h', 's>h h>c c>d d>e b>e');
+    const host = d.box('h');
+    const pts = d.points('b_e');
+    const through = pts.slice(1).some(([x, y], i) => {
+      const [px, py] = pts[i]!;
+      return x === px && x > host.x && x < host.right && Math.min(y, py) < host.y;
+    });
+    expect(through).toBe(false);
+  });
 });
 
 test('mine_sessions counts people, not summaries or "salah satu"', () => {
