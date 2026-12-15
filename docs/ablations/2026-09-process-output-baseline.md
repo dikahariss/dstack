@@ -32,3 +32,17 @@ doc_chars	median=63702	p75=112359
 The counts are main thread only. Subagent transcripts are not read, so code written by delegated implementers is missing and `doc_share` is inflated in sessions that delegate. `MultiEdit` writes count as zero (none in this window).
 
 Output tokens and agent minutes are correlated (r ≈ 0.7). Files edited are equal across the 0–1 and 3+ buckets (median 11), but this is still a correlation, not a cause. Task 8 of `docs/plans/2026-09-28-fast-track-and-sdd-recalibration.md` compares its after-picture against the "Dev sessions that invoked writing-plans" rows.
+
+## After-picture — 2026-12-16, insufficient
+
+Same command and config dirs, `--since=2026-09-29 --until=2026-12-15`.
+
+| Dev sessions that invoked `writing-plans`, median | Baseline (n=27) | After (n=4) |
+|---|---:|---:|
+| `output_tokens` | 367449 | 551707 |
+| `doc_chars` | 63702 | 79344 |
+| `agent_min` | 185.48 | 226.79 |
+
+No verdict: the keep rule needs n ≥ 8, and the model changed from Opus 5 to
+Opus 5.5 in between. The direction is the opposite of the goal, so this is no
+evidence that Tasks 2–4 of the 2026-09-28 plan made sessions faster.

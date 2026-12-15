@@ -43,7 +43,8 @@ Implement task by task. A task is done when its Status row carries a commit SHA 
 - Task 9: each prompt began with the skill's slash command, so both arms were sure to load the text under test.
 - The second review found three faults this plan introduced: a base lookup that could land a merge on a detached HEAD, a worktree command that failed on the branch `writing-plans` now creates, and script fixes that broke C4 labels and one BPMN loop. All fixed, the script ones with tests.
 - claude.ai: Claude in Chrome refuses the Customize page and leaves it to the user. Pending there: all 7 skills in Task 10 Step 4.
-- O1, O2 and O4 are still open: nothing was set, retired or closed.
+- O4 decided by the owner 2026-12-16: closed as insufficient. The count is now 4 sessions, not the 3 in the table below. Task 11 Step 3 is done with it.
+- O1 and O2 are still open: nothing was set or retired.
 
 ## Decisions only the owner can make
 

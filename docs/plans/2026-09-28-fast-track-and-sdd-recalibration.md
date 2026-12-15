@@ -10,7 +10,7 @@ Implement task by task. `/test-driven-development` decides each task's risk tier
 
 ## Status
 
-**Updated:** 2026-09-28 · **Branch:** `feat/fast-track-sdd` (worktree `../dstack-fast-track`) · **Next:** Task 8 on or after 2026-10-13, with `--since=2026-09-29`
+**Updated:** 2026-12-16 · **Branch:** merged to `main` · **Next:** none, plan closed
 
 | Task | State | Evidence |
 |---|---|---|
@@ -23,7 +23,7 @@ Implement task by task. `/test-driven-development` decides each task's risk tier
 | 6 Apply licensed change | dropped | G1: K1–K3 all fail, so there is nothing to apply; `writing-plans` stays 0.12.1 with its rails |
 | 7a Merge and deploy Tasks 0–4 | done | review `ead6acd` (0 Critical, 3 Important fixed); merge `e3a07f9` on main, local only, no pull or push; on merged main: 105 pass, 0 fail, validate 36/36, build --strict, doctor 36/36; deploy: `~/.claude`, `-zai`, `-helium`, `-kimi` and `~/.gemini/antigravity-cli` each 0/36 stale, the 4 changed skills sha256-matched on all 7 targets; Codex and Gemini have 36 symlinks each into main's `skills/`; claude.ai and remote hosts not touched (owner) |
 | 7b Merge the ablation record | done | merge `b84d8f4` on main (docs only, 0 files under `skills/`, so no install sync); on merged main: 105 pass, 0 fail, validate 36/36, build --strict, doctor 36/36; worktree `../dstack-fast-track` and branch `feat/fast-track-sdd` removed; replay copies deleted |
-| 8 Re-measure | todo | — |
+| 8 Re-measure | dropped | closed by the owner 2026-12-16 as insufficient: 4 sessions with `writing-plans`, 8 needed; no verdict |
 
 **Deviations from plan:**
 - 2026-09-28 — First draft (same path, never committed) rewritten after review. Dropped: draft Task 1, because the same "small task → no chain" router paragraph already failed K2 on all three models (`docs/ablations/2026-09-using-dstack-size-gate.md`); its host-portability half is not a speed cause and belongs in its own plan if wanted. Also dropped: draft Task 2, because subagent waits are 6% of agent time in long sessions and `subagent-driven-development` ran in 3 of 31. Draft Task 3 is dropped because its premise is false: the persona prompts already live in `multi-persona-review/references/`, and the five seats are evidence-based. Draft Task 4's triad is dropped because it duplicates `writing-plans` and `discovering-requirements`. Draft Task 6 is dropped because it is not a speed cause. Kept and reshaped: anti-drift (Tasks 2–4) and the replanning hand-off (Task 4).
@@ -51,6 +51,7 @@ Implement task by task. `/test-driven-development` decides each task's risk tier
 - 2026-09-28 — The owner widened the deploy scope after 7b: "untuk yang ke server, server itu boleh". Both remote hosts were synced from the build at `9b21bce` with an additive rsync: `djpl-dev-etl` (`~/.claude`, `-zai`, `-kimi`) and `microvac-lab` (`~/.claude`, `-zai`). Each dir matched 214/214 files by md5, sorted under `LC_ALL=C`. The `auditing-short-video` orphans were moved to `skills-retired-2026-09-28/`. claude.ai is skipped for the four changed skills: the owner said only skills that can run there go to claude.ai, and these four need git, worktrees, subagents, and local tests.
 - 2026-09-28 — For Task 8, `--since` is the UTC day after the 7b local sync. Two reasons: the filter keys on the UTC start day, and this plan's own ablation sessions ran on 2026-09-28.
 - 2026-09-28 — Task 6 Step 5 said "below its previous 3299 tokens". Read that as below the 0.12.1 count (3473), since Task 2 and the review both raised it.
+- 2026-12-16 — Task 8 closed without a verdict, on the owner's decision. Eleven weeks gave n=4 of the 8 sessions the keep rule needs, and the daily model changed from Opus 5 to Opus 5.5 inside the comparison. The four sessions wrote more than the baseline, not less; the numbers are in `docs/ablations/2026-09-process-output-baseline.md`. Tasks 2–4 stay in place, with their effect on speed unproven.
 
 ## Assumptions and risks
 
