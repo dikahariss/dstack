@@ -15,7 +15,7 @@ description: >
 allowed-tools: Read Grep Glob Write WebSearch WebFetch AskUserQuestion Bash Skill
 metadata:
   dstack:
-    version: 0.5.3
+    version: 0.5.4
     type: semantic
     calibration: deterministic-dominant
     side_effects: local
