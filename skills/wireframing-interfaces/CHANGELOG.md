@@ -1,5 +1,7 @@
 # wireframing-interfaces — changelog
 
+- **0.3.10** — 2026-12-16: the HTML label on a draw.io wrapper is not measured as text.
+
 - **0.3.9** — 2026-12-16: shapes draw.io wraps in `<object>` keep their id, so children of a wrapped container are measured in the right place.
 
 - **0.3.8** — 2026-12-16: the checker is called through `<skill_dir>`; the trigger for a format this skill does not produce is gone; the claims about machines with no renderer agree.
