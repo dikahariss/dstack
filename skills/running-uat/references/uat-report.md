@@ -21,7 +21,7 @@ Anti-patterns that make a criterion unjudgeable:
 | "fast", "user-friendly", "intuitive" | no oracle — nothing to observe |
 | states a solution ("use a modal") instead of an outcome | prescribes implementation; can't be judged from the stakeholder's view |
 | a mini-specification in one criterion | no clear pass boundary |
-| conjunctions ("… **and** …" in Given or Then) | partial pass is indistinguishable from pass; split it |
+| conjunctions joining **unrelated** outcomes | partial pass is indistinguishable from pass; split it. Several postconditions of one verdict, as in AC-03, are fine |
 | imperative UI steps ("click `#btn-save`") | couples the criterion to the DOM instead of the business rule |
 | no negative path | empty state, permission denied, and timeout are the most-forgotten criteria |
 
@@ -35,8 +35,10 @@ AC hash (frozen): 9f2c…            negative control: PASS-as-FAIL confirmed �
 |---|----|---------|---------|----------|------|
 | 1 | AC-03 | 1 | FAIL | dom-01.txt, net-01.json | saved, but status flipped to "published" |
 | 2 | AC-03 | 2 | PASS | dom-04.txt, net-04.json, reload-04.txt | after fix 4e5f6a7 |
-| 3 | AC-03 | 2b | PASS | dom-07.txt | second clean-state pass (confirmation) |
-| 4 | AC-01,02,04 | — | PASS | … | regression after the AC-03 fix |
+| 3 | AC-03 | 2b | PASS | dom-07.txt, reload-07.txt | second clean-state pass (confirmation) |
+| 4 | AC-01 | 2 | PASS | dom-08.txt, net-08.json | regression after the AC-03 fix |
+| 5 | AC-02 | 2 | PASS | dom-09.txt, net-09.json | regression after the AC-03 fix |
+| 6 | AC-04 | 2 | PASS | dom-10.txt, reload-10.txt | regression after the AC-03 fix |
 ```
 
 Rules the table enforces: every verdict cites an artifact path; a FAIL→PASS

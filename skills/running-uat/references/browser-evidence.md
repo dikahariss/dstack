@@ -115,4 +115,6 @@ Playwright docs: Assertions, Auto-waiting/Actionability, Locators, Dialogs,
 Authentication, Mock APIs, Trace Viewer, Best Practices · Anthropic, *Use Claude
 Code with Chrome* and *Best practices for computer and browser use* ·
 *An Empirical Analysis of UI-based Flaky Tests* (arXiv 2103.02669) · Luo et al.,
-*An empirical analysis of flaky tests* (FSE 2014).
+*An empirical analysis of flaky tests* (FSE 2014) · agent false positives:
+arXiv 2504.08942 · side-effect detection: arXiv 2512.04864 · Google Testing Blog,
+*Flaky Tests at Google and How We Mitigate Them* (May 2016).
