@@ -3,13 +3,12 @@ import { HostRenderer, RenderedSkill } from '@domain/host/ports';
 import { SkillId } from '@domain/skill/SkillId';
 import { SkillRepository } from '@domain/skill/ports';
 import {
-  TokenBudgetExceededError,
-  UnknownToolError,
   DangerousCombinationError,
   MissingOutputSchemaError,
   SkillNotFoundError,
   CompatibilityError,
 } from '@domain/errors';
+import { Warning } from '@domain/render/RenderResult';
 import { Telemetry } from '@obs/Telemetry';
 
 /**
@@ -17,8 +16,8 @@ import { Telemetry } from '@obs/Telemetry';
  * BuildCatalog as the per-skill step.
  *
  * Validation that does not require cross-skill knowledge happens here:
- *   - tools must exist in the host's registry
- *   - body token count must fit the declared budget (ADR-0016)
+ *   - a tool the host does not know, or a body over its declared budget,
+ *     is a warning (ADR-0033)
  *   - schema-semantic skills must declare `output_schema` (ADR-0015)
  *   - the dangerous combination semantic+external+autonomous is rejected
  *   - `compatibility` clauses like "Requires Bun 1.3+" must be satisfied
@@ -41,12 +40,6 @@ export class BuildSkill {
       throw new SkillNotFoundError(skillId.value);
     }
 
-    for (const tool of skill.spec.tools) {
-      if (!host.tools.knownTools.includes(tool)) {
-        throw new UnknownToolError(skillId.value, tool, host.tools.knownTools);
-      }
-    }
-
     if (skill.spec.type === 'schema-semantic' && skill.spec.outputSchema === undefined) {
       throw new MissingOutputSchemaError(skillId.value);
     }
@@ -62,20 +55,24 @@ export class BuildSkill {
       assertBunCompatible(skillId.value, skill.spec.compatibility);
     }
 
-    const rendered = this.renderer.render({
+    const result = this.renderer.render({
       host,
       skill,
       tokenBudget: skill.spec.contextBudgetTokens,
       now,
     });
 
-    if (rendered.tokenCount > skill.spec.contextBudgetTokens) {
-      throw new TokenBudgetExceededError(
-        skillId.value,
-        rendered.tokenCount,
-        skill.spec.contextBudgetTokens,
-      );
+    const warnings: Warning[] = [];
+    for (const tool of skill.spec.tools) {
+      // `Bash(git log:*)` is the Bash tool; MCP tools differ per machine, so no list can hold them.
+      const name = tool.replace(/\(.*$/, '');
+      if (name.startsWith('mcp__') || host.tools.knownTools.includes(name)) continue;
+      warnings.push({
+        kind: 'unknown-tool',
+        message: `"${tool}" is not a known ${host.name} tool. Fix the spelling, or add it to the registry.`,
+      });
     }
+    const rendered = { ...result, warnings: [...result.warnings, ...warnings] };
 
     this.telemetry.emit({
       kind: 'skill_rendered',

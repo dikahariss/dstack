@@ -87,13 +87,15 @@ export function runHostRendererContract(name: string, factory: () => HostRendere
       expect(result.warnings).toContainEqual(cycleWarning);
     });
 
-    test('emits token-near-budget when content exceeds 90% of budget', () => {
+    test('warns when the body is near its budget, and again when it is over', () => {
       const renderer = factory();
-      const tiny = buildSkill({ budget: 30 });
-      const result = renderer.render(buildContext(tiny));
-      expect(result.tokenCount).toBeGreaterThan(30 * 0.9);
-      const near = result.warnings.filter((w) => w.kind === 'token-near-budget');
-      expect(near.length).toBe(1);
+      const render = (budget: number) => renderer.render(buildContext(buildSkill({ budget })));
+      const budgetWarnings = (budget: number) =>
+        render(budget).warnings.map((w) => w.kind).filter((k) => k.startsWith('token-'));
+      const size = render(10).tokenCount; // same digit count as the budgets below
+      expect(budgetWarnings(4000)).toEqual([]);
+      expect(budgetWarnings(size)).toEqual(['token-near-budget']);
+      expect(budgetWarnings(size - 1)).toEqual(['token-over-budget']);
     });
   });
 }

@@ -36,12 +36,12 @@ export type Agency = 'reactive' | 'deliberative' | 'autonomous';
 export const AGENCY: readonly Agency[] = ['reactive', 'deliberative', 'autonomous'] as const;
 
 /**
- * Freedom-calibration band (ADR-0025). How much freedom the prompt gives the
+ * Freedom-calibration band (ADR-0030). How much freedom the prompt gives the
  * agent — a separate axis from `type` (which is about code vs LLM at runtime).
  *
  * Defaults to `workflow` (~30% deterministic, the Hybrid default) when not
- * declared. `type: deterministic` skills omit it. Moving off `workflow` is
- * owner-decided; see ADR-0025 Governance.
+ * declared. `type: deterministic` skills omit it. Moving off `workflow` takes
+ * a reason in the skill's changelog; see ADR-0033.
  */
 export type Calibration =
   | 'deterministic-dominant'

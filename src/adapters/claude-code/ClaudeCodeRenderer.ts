@@ -31,7 +31,7 @@ import { approximateTokenCount } from './tokens';
  *       context_budget_tokens: <n>
  *       side_effects: <...>
  *       agency: <...>
- *       calibration: <...>         # ADR-0025 freedom band; omitted when type: deterministic
+ *       calibration: <...>         # ADR-0030 freedom band; omitted when type: deterministic
  *       output_schema: <...>       # optional, schema-semantic only
  *   allowed-tools: <space-separated>
  *   ---
@@ -58,11 +58,11 @@ export class ClaudeCodeRenderer implements HostRenderer {
     const content = frontmatter + '\n' + body;
     const tokenCount = approximateTokenCount(content);
 
-    if (tokenCount > skill.spec.contextBudgetTokens * 0.9) {
-      warnings.push({
-        kind: 'token-near-budget',
-        message: `${tokenCount} of ${skill.spec.contextBudgetTokens} tokens (>90%)`,
-      });
+    const budget = skill.spec.contextBudgetTokens;
+    if (tokenCount > budget) {
+      warnings.push({ kind: 'token-over-budget', message: `${tokenCount} tokens, budget ${budget}` });
+    } else if (tokenCount > budget * 0.9) {
+      warnings.push({ kind: 'token-near-budget', message: `${tokenCount} of ${budget} tokens (>90%)` });
     }
 
     const moduleFolderCount = this.countModuleFolders(skill.bundled);
@@ -71,7 +71,7 @@ export class ClaudeCodeRenderer implements HostRenderer {
         kind: 'comprehensive-skill',
         message:
           `${skill.spec.id.value}: ${moduleFolderCount} module folders. SkillsBench reports ` +
-          `that comprehensive skills (≥4 modules) reduce pass rate by 2.9pp on average. ` +
+          `that comprehensive skills lower the pass rate by 2.9pp on average. ` +
           `Consider splitting into focused skills.`,
       });
     }
@@ -83,7 +83,7 @@ export class ClaudeCodeRenderer implements HostRenderer {
         kind: 'missing-spine',
         message:
           `${skill.spec.id.value}: body has no ordered list, table, or checklist. ` +
-          `Hybrid-by-default (ADR-0025) wants a spine + a named judgment surface. ` +
+          `Hybrid-by-default (ADR-0030) wants a spine + a named judgment surface. ` +
           `Add steps/a gate/a table, or set calibration: judgment-dominant/schema-meta if intended.`,
       });
     }
@@ -93,7 +93,7 @@ export class ClaudeCodeRenderer implements HostRenderer {
         kind: 'closed-enumeration',
         message:
           `${skill.spec.id.value}: body enumerates without saying whether the list is closed. ` +
-          `Sonnet 5 does not generalize past a written list (ADR-0030). Say "not exhaustive" ` +
+          `A literal reader takes a written list as a ceiling (ADR-0030). Say "not exhaustive" ` +
           `where the list is a starting point, or "closed by design" where the list is the deliverable.`,
       });
     }
@@ -135,7 +135,7 @@ export class ClaudeCodeRenderer implements HostRenderer {
     lines.push(`    context_budget_tokens: ${spec.contextBudgetTokens}`);
     lines.push(`    side_effects: ${spec.sideEffects}`);
     lines.push(`    agency: ${spec.agency}`);
-    // ADR-0025: type: deterministic already conveys the ~100% end, so a
+    // ADR-0030: type: deterministic already conveys the ~100% end, so a
     // calibration band would contradict it. Emit the band for every other
     // type, including the workflow default.
     if (spec.type !== 'deterministic') {
@@ -167,7 +167,7 @@ function quoteScalar(value: string): string {
   return JSON.stringify(value);
 }
 
-/** ADR-0025: a body has a deterministic spine if it has an ordered list, a table, or a checklist. */
+/** ADR-0030: a body has a deterministic spine if it has an ordered list, a table, or a checklist. */
 function hasDeterministicSpine(body: string): boolean {
   return /^\s*\d+\.\s/m.test(body) || /^\s*\|.*\|/m.test(body) || /- \[ \]/.test(body);
 }

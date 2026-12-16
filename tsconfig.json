@@ -21,5 +21,5 @@
       "@obs/*": ["./src/observability/*"]
     }
   },
-  "include": ["src/**/*.ts", "packages/**/*.ts", "test/**/*.ts"]
+  "include": ["src/**/*.ts", "test/**/*.ts"]
 }

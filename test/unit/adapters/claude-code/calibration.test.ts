@@ -1,5 +1,5 @@
 /**
- * Coverage for the `calibration` frontmatter field (ADR-0025):
+ * Coverage for the `calibration` frontmatter field (ADR-0030):
  *   - a declared band parses to that value;
  *   - an omitted band defaults to `workflow`;
  *   - the renderer always emits `calibration: <band>` into frontmatter;
@@ -35,7 +35,7 @@ async function render(skillId: string) {
   });
 }
 
-describe('calibration field (ADR-0025)', () => {
+describe('calibration field (ADR-0030)', () => {
   test('parses a declared band', async () => {
     const skill = await bucket('calibration').loadById(SkillId.parse('calib-set'));
     expect(skill!.spec.calibration).toBe('judgment-dominant');

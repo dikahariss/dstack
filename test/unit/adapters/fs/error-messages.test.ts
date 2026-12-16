@@ -45,22 +45,22 @@ describe('SkillSpecError source location', () => {
     }
   });
 
-  test('missing-tools fixture: file path present, line absent', async () => {
+  test('missing-description fixture: file path present, line absent', async () => {
     const repo = new FileSkillRepository(BAD_YAML_ROOT);
     try {
-      await repo.loadById(SkillId.parse('missing-tools'));
+      await repo.loadById(SkillId.parse('missing-description'));
       throw new Error('expected SkillSpecError to be thrown');
     } catch (err) {
       expect(err).toBeInstanceOf(SkillSpecError);
       const e = err as SkillSpecError;
-      expect(e.skillId).toBe('missing-tools');
-      expect(e.field).toBe('allowed-tools');
-      expect(e.source?.file).toContain('missing-tools/SKILL.md');
+      expect(e.skillId).toBe('missing-description');
+      expect(e.field).toBe('description');
+      expect(e.source?.file).toContain('missing-description/SKILL.md');
       expect(e.source?.line).toBeUndefined();
       // Path appears, but not as ".../<file>:<digit>" — the trailing colon+digit
       // is the file:line marker we use to indicate a known line.
-      expect(e.message).toContain('missing-tools/SKILL.md');
-      expect(e.message).not.toMatch(/missing-tools\/SKILL\.md:\d+/);
+      expect(e.message).toContain('missing-description/SKILL.md');
+      expect(e.message).not.toMatch(/missing-description\/SKILL\.md:\d+/);
     }
   });
 

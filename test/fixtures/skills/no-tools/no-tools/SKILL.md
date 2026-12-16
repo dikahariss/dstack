@@ -1,5 +1,5 @@
 ---
-name: missing-tools
+name: no-tools
 description: No allowed-tools field at all.
 metadata:
   dstack:

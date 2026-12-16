@@ -79,7 +79,7 @@ export class ValidateCatalog {
             skillId: id.value,
             ok: false,
             warnings: [],
-            error: { name: 'NotFound', message: 'skill directory missing skill.yaml' },
+            error: { name: 'NotFound', message: 'skill directory missing SKILL.md' },
           });
           continue;
         }

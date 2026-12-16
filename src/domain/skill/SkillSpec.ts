@@ -46,7 +46,7 @@ export interface SkillSpecData {
   readonly declaredType?: SkillType;     // present iff the source declared one
   readonly sideEffects: SideEffects;     // defaults to 'readonly'
   readonly agency: Agency;                // defaults to 'reactive'
-  readonly calibration: Calibration;      // defaults to 'workflow' (ADR-0025)
+  readonly calibration: Calibration;      // defaults to 'workflow' (ADR-0030)
   readonly outputSchema?: unknown;        // inline JSON Schema or relative path
 }
 
