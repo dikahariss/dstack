@@ -8,10 +8,27 @@ and the version scheme follows [Semantic Versioning](https://semver.org/)
 
 ## [Unreleased]
 
-Phase 2 work toward v1. Not yet tagged.
+## [0.2.0] — 2026-12-16
+
+First version with a git tag: everything since 0.1.0. The catalog holds 36
+skills. Each skill also has its own version and `CHANGELOG.md` under
+`skills/<id>/`; the number here covers the catalog as a whole.
 
 ### Changed
 
+- **All 36 skills realigned for the 5.5 models**
+  ([ADR-0032](docs/adr/0032-calibration-for-the-5-5-models.md)). Opus 5.5 is the
+  main reference and Sonnet 5.5 the second. Probes on Opus 5.5 found no measured
+  difference between the old and the new text on three of these skills
+  ([record](docs/ablations/2026-12-workflow-probes-opus5.5.md)).
+- **Cleaning up a worktree no longer deletes untracked or ignored files unasked.**
+  `/finishing-development-branch` lists them first, `.env` included.
+- **Plans name the spec they implement**, and a deviation that changes the spec
+  amends it (`/writing-plans`, `/executing-plans`).
+- **Skill history moved out of the bodies** into `skills/<id>/CHANGELOG.md`
+  ([ADR-0031](docs/adr/0031-multi-model-calibration.md)).
+- **Skills are calibrated by band, and leaving the default band needs an ablation
+  run** ([ADR-0030](docs/adr/0030-sonnet5-calibrated-skill-shape.md)).
 - **`/multi-persona-review` reviews digital products, not just artifacts**
   (0.4.0 → 0.5.0). It keeps the existing artifact-review workflow unchanged and
   adds a product mode: pick one product class (transactional service, internal
@@ -73,6 +90,10 @@ Phase 2 work toward v1. Not yet tagged.
 
 ### Fixed
 
+- **Bundled scripts no longer report success on a partial or wrong result.**
+  They exit non-zero instead, with tests in `test/integration/`.
+- **`/debugging` printed secret values** when it listed environment variables. It
+  prints names only.
 - **`literature-fulltext` dropped open-access records** — `oa_fetch.py`
   read only `best_oa_location.url_for_pdf`, so a gold-OA DOI whose best
   location exposes no direct PDF was logged as closed. Measured on
@@ -87,6 +108,10 @@ Phase 2 work toward v1. Not yet tagged.
 
 ### Added
 
+- **`/researching-facts`**, **`/generating-images`**, **`/auditing-video`** and
+  **`/reverse-engineering-video`**.
+- **Build warnings** for a list that does not say whether it is closed, and for
+  version history inside a skill body.
 - **`/running-uat`** — acceptance-tests a *running* application against frozen
   acceptance criteria, driven through a real browser. Carries an entry gate
   (criteria enumerated, unit/e2e green, app up, data seeded, scope frozen), a

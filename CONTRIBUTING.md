@@ -134,6 +134,16 @@ Short version: bump when the semantics of the prompt change, the
 tools list changes, or the budget changes. Do not bump for typo
 fixes or whitespace.
 
+## Releasing a catalog version
+
+The catalog version lives in `VERSION`, `package.json`, and a git tag `vX.Y.Z`.
+While it is 0.x, a renamed or removed skill or a changed source format bumps the
+minor; anything else bumps the patch.
+
+1. Move the `[Unreleased]` entries in `CHANGELOG.md` under the new version and date.
+2. Set the number in `VERSION` and `package.json`, then commit.
+3. `git tag -a vX.Y.Z -m "Release vX.Y.Z"` and `git push origin main vX.Y.Z`.
+
 ## When to write a new ADR
 
 If the change you are about to make contradicts an Accepted ADR,
