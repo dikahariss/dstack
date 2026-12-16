@@ -29,6 +29,8 @@ and the version scheme follows [Semantic Versioning](https://semver.org/)
 
 - Folder READMEs that repeated the code or the specs, and the unused
   `install:local` script.
+- Finished plans, old designs and copies of other catalogs. They stay in tag
+  `v0.2.0`.
 
 ## [0.2.0] — 2026-12-16
 

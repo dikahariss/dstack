@@ -182,7 +182,6 @@ many skills depend on bundled resources.
 - [ADR-0005](0005-bun-runtime.md) — the "no bash orchestrator"
   decision. Bundled scripts are author-supplied (Python/shell/JS);
   dstack itself does not orchestrate them.
-- [v2 ROADMAP M25, M26, M29](../plans/v2/ROADMAP.md) — the milestones
-  that implement this ADR.
+- v2 milestones M25, M26 and M29 implemented this ADR.
 - [DEFERRED D15](../DEFERRED.md) — the bundled-binary
   pattern that this ADR explicitly does not cover.

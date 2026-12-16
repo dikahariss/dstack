@@ -130,8 +130,7 @@ migration.
   source pattern.
 - [v2 RESEARCH.md](../plans/v2/RESEARCH.md) Finding 6 — empirical
   distribution.
-- [v2 ROADMAP.md](../plans/v2/ROADMAP.md) M21 — the milestone that
-  implements this decision.
+- v2 milestone M21 implemented this decision.
 - [ADR-0003](0003-skill-as-data.md) — the original "skills are
   YAML + Markdown" decision. This ADR refines its file layout
   (single vs. two-file) without changing its substance (no template

@@ -155,7 +155,6 @@ again.
 - [SkillsBench arXiv 2602.12670](https://arxiv.org/abs/2602.12670)
   — empirical support for the smaller-body discipline.
 - [v2 RESEARCH.md](../plans/v2/RESEARCH.md) Finding 5.
-- [v2 ROADMAP M24](../plans/v2/ROADMAP.md) — the milestone that
-  implements this ADR.
+- v2 milestone M24 implemented this ADR.
 - [ADR-0017](0017-bundled-resources.md) — the bundled-resources
   decision this ADR depends on.

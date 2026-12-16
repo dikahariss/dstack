@@ -12,4 +12,4 @@
 | [skill-quality-playbook.md](skill-quality-playbook.md) | Evidence on what makes a skill good |
 | [code-taxonomy.md](code-taxonomy.md) | Coding rules |
 | [procedures/](procedures/) | claude.ai sync; comparing two versions of a skill |
-| [plans/](plans/), [ablations/](ablations/) | Dated plans and measurements. History, not rules |
+| [plans/](plans/), [ablations/](ablations/) | Dated plans and measurements. History, not rules. Files they name that are gone are in git tag `v0.2.0` |
