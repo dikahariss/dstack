@@ -25,14 +25,14 @@ This spec is one of four. The others are:
 
 ## What the installer does
 
-The installer takes a list of `RenderResult` objects (from the renderer)
-and writes them under a given output root. It returns an `InstallReport`.
+The installer takes a list of `RenderedSkill` objects (a `RenderResult`
+plus the skill's bundled files) and writes them under a given output root. It returns an `InstallReport`.
 
 ```typescript
 interface Installer {
   install(
     outputRoot: string,
-    results: readonly RenderResult[]
+    items: readonly RenderedSkill[]
   ): Promise<InstallReport>;
 }
 
@@ -53,8 +53,9 @@ The installer receives two values:
 
 1. `outputRoot`: a directory path. May be relative or absolute. Will
    be resolved to an absolute path before any work begins.
-2. `results`: an immutable list of `RenderResult` objects, each with
-   `path`, `content`, `tokenCount`, and `warnings` fields.
+2. `items`: an immutable list of `RenderedSkill` objects, each with
+   `rendered` (a `RenderResult`) and `bundled` (files copied byte for
+   byte, with their executable bit).
 
 The `path` field on each `RenderResult` is relative to `outputRoot`. The
 installer joins them to compute the full target path. For example, if
@@ -71,7 +72,7 @@ happened during this run:
 |---|---|
 | `written` | Files that were created or whose content was changed. |
 | `skipped` | Files that already existed with the exact same content. No write performed. |
-| `removed` | Directories under `outputRoot` that did not correspond to any skill in the input. These were deleted. |
+| `removed` | Directories dstack rendered earlier that no longer match any skill in the input. These were deleted. |
 
 ## Algorithm
 
@@ -169,8 +170,7 @@ the same effect as running it once. The second run reports
 `written: 0, skipped: N` for all unchanged files.
 
 This property is checked by reading the existing file content and
-comparing byte-for-byte. The check is fast: file reads under
-`outputRoot` are limited to small Markdown files.
+comparing byte-for-byte.
 
 ## Orphan removal
 
@@ -236,10 +236,6 @@ without writing or deleting anything.
 | `PathPolicyError(attempted, allowed)` | The `outputRoot` or a computed file path is outside the allowed roots. |
 | `Error (generic)` | A file system operation failed (disk full, permissions, etc.). The installer does not wrap these in typed errors today. |
 
-The plan for v1 is to wrap file system errors in typed installer
-errors. See `docs/plans/v1/ROADMAP.md` (no current milestone; a candidate for
-v1.x).
-
 ## Concurrent install behavior
 
 The installer does not support concurrent runs. Running two
@@ -250,7 +246,7 @@ temp name), but other races exist (Step 4 orphan detection sees
 files from the other process).
 
 If concurrent installs become a real need, the right approach is a
-file system lock. This is not in v1 scope.
+file system lock.
 
 ## How the renderer and installer interact
 
@@ -274,8 +270,7 @@ might be added later:
   Useful for shared team installs.
 
 Each new installer would implement the `Installer` port and pass the
-shared contract suite at `test/contract/Installer.contract.ts`
-(planned milestone M9).
+shared contract suite at `test/contract/Installer.contract.ts`.
 
 ## Cross-references
 
@@ -286,6 +281,3 @@ shared contract suite at `test/contract/Installer.contract.ts`
   objects the installer consumes.
 - [ADR-0001](../adr/0001-hexagonal-layered.md) — the layered design
   that makes `Installer` a port.
-- `src/adapters/fs/README.md` — adapter-level documentation, including
-  the path policy.
-- `docs/plans/v1/ROADMAP.md` M9 — the planned contract suite for `Installer`.

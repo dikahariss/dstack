@@ -1,6 +1,6 @@
 # ADR-0027 — Skill names state the activity; no bare abbreviations or adjectives
 
-- **Status:** Accepted
+- **Status:** Accepted. Three words is a target, not a ceiling, since [ADR-0033](0033-decisions-that-can-move.md).
 - **Date:** 2026-07-19
 - **Reversibility:** Cheap for the convention; a rename itself is a
   breaking change for anyone who typed the old id.

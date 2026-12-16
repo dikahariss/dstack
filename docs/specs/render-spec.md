@@ -67,7 +67,7 @@ deterministic, and produces output that the next step can consume.
 
 ```
 Step 1: Resolve includes (read files referenced by skill.spec.includes)
-Step 2: Assemble the body (includes + prompt.md)
+Step 2: Assemble the body (includes + SKILL.md body)
 Step 3: Build the frontmatter (host-specific YAML header)
 Step 4: Combine (frontmatter + body)
 Step 5: Measure tokens (against the budget)
@@ -117,11 +117,12 @@ Concatenate, in order:
 
 1. The "includes content" buffer from Step 1.
 2. A single newline character.
-3. The contents of `prompt.md`.
+3. The Markdown body of `SKILL.md`.
 
 If the includes content buffer is empty (no `includes:` field, or an
-empty list), the body is just `prompt.md` — the separator newline is
-not added.
+empty list), the separator newline is not added. For a
+`schema-semantic` skill the renderer also adds a table of the output
+schema.
 
 The result is the body.
 
@@ -149,6 +150,7 @@ metadata:
     context_budget_tokens: <number>
     side_effects: <readonly | local | external>
     agency: <reactive | deliberative | autonomous>
+    calibration: <band>                   # omitted for type: deterministic
     output_schema: <inline JSON or path>  # only for schema-semantic
 allowed-tools: <space-separated string>
 ---
@@ -173,7 +175,7 @@ Compare to `tokenBudget`:
 
 | Condition | Action |
 |---|---|
-| `tokenCount > tokenBudget` | Raise `TokenBudgetExceededError`. Build fails. |
+| `tokenCount > tokenBudget` | Add a warning of kind `token-over-budget`. Build continues. |
 | `tokenCount > tokenBudget * 0.9` | Add a warning of kind `token-near-budget`. Build continues. |
 | `tokenCount ≤ tokenBudget * 0.9` | No warning. |
 
@@ -224,9 +226,9 @@ The only source of non-determinism is the current time. Time is
 provided to the renderer through `RenderContext.now`. Tests pass a
 fixed time. The renderer does not call `new Date()` directly.
 
-## Errors raised by the renderer
+## Errors raised while loading and building
 
-The renderer raises typed errors (TypeScript classes), not generic
+The repository and `BuildSkill` raise typed errors (TypeScript classes), not generic
 `Error` instances. Each error carries the context needed to display a
 useful message.
 
@@ -234,8 +236,6 @@ useful message.
 |---|---|
 | `SkillSpecError(skillId, field, problem, source?)` | A frontmatter field in `SKILL.md` is invalid. `source` carries `{ file, line? }` so the message ends with `at <file>:<line>` when available. |
 | `IncludeNotFoundError(skillId, includePath)` | A file listed in `metadata.dstack.includes` does not exist. |
-| `TokenBudgetExceededError(skillId, actual, budget)` | The rendered body exceeds the declared body-only budget. |
-| `UnknownToolError(skillId, toolName, knownTools)` | A tool name in `allowed-tools` is not in the host's tool registry. See [host-spec.md](host-spec.md). |
 | `MissingOutputSchemaError(skillId)` | `type: schema-semantic` declared without `metadata.dstack.output_schema`. |
 | `DangerousCombinationError(skillId)` | `type: semantic` + `side_effects: external` + `agency: autonomous` is rejected outright. |
 | `BundledResourceError(skillId, relativePath, reason)` | A bundled file is a symlink, contains `..`, or otherwise violates the bundled-resource policy in [ADR-0017](../adr/0017-bundled-resources.md). |
@@ -245,41 +245,26 @@ aggregates errors and reports them with file and line context. A build
 that produces any error does not write any output. See
 [install-spec.md](install-spec.md) for atomicity.
 
-## Warnings raised by the renderer
+## Warnings
 
-Warnings are non-fatal. The build continues. The CLI prints them at
+The repository, the renderer and `BuildSkill` raise them. Warnings are non-fatal. The build continues. The CLI prints them at
 the end of the run, grouped by skill, via
-`src/adapters/cli/warning-formatter.ts` (M5, shipped in v0.1.0).
+`src/adapters/cli/warning-formatter.ts`. `--strict` turns any warning
+into exit code 1.
 
 | Warning kind | When raised |
 |---|---|
 | `token-near-budget` | Token count is above 90% of the declared body budget. |
+| `token-over-budget` | Token count is above the declared body budget. |
+| `unknown-tool` | An entry in `allowed-tools` is not a known host tool. See [host-spec.md](host-spec.md). |
 | `overlapping-trigger` | Two skills declare the same trigger phrase. |
 | `include-cycle-broken` | A path appears more than once in one skill's `includes:` list. |
 | `long-description` | Skill description is over 120 words, the ceiling `/writing-skills` sets. |
 | `type-structure-mismatch` | Declared `type` does not match the actual structure (e.g. `type: semantic` with a `scripts/` folder). |
 | `comprehensive-skill` | Skill ships four or more module folders. SkillsBench reports a ~2.9pp pass-rate hit at this size; consider splitting. |
-| `missing-spine` | A `workflow` or `deterministic-dominant` skill whose body has no ordered list, table, or checklist (ADR-0025). |
+| `missing-spine` | A `workflow` or `deterministic-dominant` skill whose body has no ordered list, table, or checklist (ADR-0030). |
 | `closed-enumeration` | The body enumerates three or more items without saying whether the list is open or closed (ADR-0030). |
 | `history-in-body` | The body carries a `Changes`, `Changelog` or `Version history` heading (h2 or h3) outside a fenced block; version history lives in the bundled `CHANGELOG.md` (ADR-0031). |
-
-## Determinism testing
-
-The contract suite at `test/contract/HostRenderer.contract.ts` (planned
-milestone M8) will assert that:
-
-1. Rendering the same skill twice with the same `now` produces
-   byte-identical output.
-2. The reported `tokenCount` matches `approximateTokenCount(content)`.
-3. The frontmatter is parseable YAML.
-4. Every collected warning has a known kind.
-
-## Determinism and time
-
-The renderer is fed `now` through `RenderContext.now`. The CLI passes
-`new Date()` at invocation time. Tests pass a fixed date such as
-`new Date('2026-01-01T00:00:00Z')`. The renderer must never call
-`new Date()` directly.
 
 ## How includes interact with the token budget
 
@@ -317,4 +302,4 @@ them and they are not counted against the body token budget.
   may eventually influence renderer behavior.
 - [ADR-0004](../adr/0004-no-template-engine-v0.md) — why the pipeline
   has 5 steps, not 14.
-- [ADR-0010](../adr/0010-context-budget.md) — the token budget rule.
+- [ADR-0016](../adr/0016-per-tier-token-budget.md) — the token budget rule.

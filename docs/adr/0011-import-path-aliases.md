@@ -98,9 +98,8 @@ import { assertAllowed } from './paths';                // sibling → relative
 
 ## YAGNI guard
 
-Do not create a fifth alias for `packages/browse/` until that package
-has real code that imports `src/`. Today `packages/browse/` is a
-README; aliasing into it would be a phantom layer.
+Do not create a fifth alias for a package that does not exist yet, such as
+`packages/browse/`; it would be a phantom layer.
 
 Do not alias subfolders below the layer roots (for example, do not
 add `@skills/*` mapped to `src/domain/skill/*`). The four roots above

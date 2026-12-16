@@ -1,6 +1,6 @@
 # ADR-0007 — browse lives in its own process boundary
 
-- **Status:** Accepted
+- **Status:** Accepted, dormant. The package was never built and its placeholder README was removed on 2026-12-16.
 - **Date:** 2026-05-13
 - **Reversibility:** Moderate. browse can be moved into `src/` later
   if needed, by rewiring imports.
@@ -57,9 +57,8 @@ channels:
 2. HTTP API: `POST /command` to a running browse daemon. Used for
    long-lived sessions.
 
-The two surfaces are documented in `packages/browse/README.md`. As of
-v0, that README is the only thing implemented. Building the actual
-package is deferred until a real skill needs it (see DEFERRED.md D4).
+Building the package is deferred until a real skill needs it (see
+[DEFERRED](../DEFERRED.md) D4).
 
 ## Trade-offs
 

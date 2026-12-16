@@ -1,6 +1,6 @@
 # ADR-0016 — Per-tier token budget (body ≤ 5000, bundled unlimited)
 
-- **Status:** Accepted (supersedes [ADR-0010](0010-context-budget.md))
+- **Status:** Accepted (supersedes [ADR-0010](0010-context-budget.md)). Going over the declared budget is a warning since [ADR-0033](0033-decisions-that-can-move.md).
 - **Date:** 2026-05-17
 - **Reversibility:** Cheap. The ceiling is one constant; bundled
   exemption is one branch in the counter.

@@ -34,7 +34,7 @@ Implement task by task. A task is done when its Status row carries a commit SHA 
 | 7 Review | done | `d133f11`, `cc685bd` — validate 36/36 |
 | 8 Discipline and router | done | `27ef0c5` … `ee5f3cb` — route probe on Opus 5.5: old 20/20, new 20/20 |
 | 9 Probes | done | `docs/ablations/2026-12-workflow-probes-opus5.5.md` — 18 runs, 3/3 against 3/3 on all three rows: no measured difference, nothing worse, every edit stays |
-| 10 Review, merge, deploy | in progress | review of `5420db3..280c23e`: 1 Critical, 6 Important, 14 Minor, all fixed. Then merge `737de8d` on local `main`, not pushed: typecheck clean, 131 pass, 0 fail, validate 36/36, `build --strict`, doctor 36/36; `~/.claude`, `-zai`, `-helium`, `-kimi` match the render and `~/.gemini/antigravity-cli` matches the source, file by file; Codex and Gemini have 36 symlinks each. claude.ai: pending |
+| 10 Review, merge, deploy | in progress | review of `5420db3..280c23e`: 1 Critical, 6 Important, 14 Minor, all fixed. Then merge `737de8d` on `main`, pushed and tagged `v0.2.0`: typecheck clean, 131 pass, 0 fail, validate 36/36, `build --strict`, doctor 36/36; `~/.claude`, `-zai`, `-helium`, `-kimi` match the render and `~/.gemini/antigravity-cli` matches the source, file by file; Codex and Gemini have 36 symlinks each. claude.ai: pending |
 | 11 Read the result | todo | — |
 
 **Deviations from plan:**

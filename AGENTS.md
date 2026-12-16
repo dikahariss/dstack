@@ -13,12 +13,10 @@ independent rulebook.
 
 Before changing anything:
 
-1. Read `CLAUDE.md` from top to bottom. Despite its filename, its architecture,
+1. Read `CLAUDE.md`. Despite its filename, its architecture,
    testing, pacing, documentation voice, ADR, and YAGNI rules apply to every
    agent working in this repository.
-2. Read `CONTEXT.md` for the domain vocabulary.
-3. Follow the additional file-routing table in `CLAUDE.md` for architecture,
-   code, specifications, roadmap, deferred work, and ADR changes.
+2. Use its file table to open the document your task touches.
 
 Within repository guidance, direct user instructions take priority; higher-level
 Codex platform rules still apply. For Codex-specific behavior, the differences
@@ -45,39 +43,8 @@ remain unchanged.
   style in `CLAUDE.md`, but do not add a Claude co-author footer. Use only the
   identity the user requests.
 
-## Core commands
-
-```bash
-bun install
-bun run build
-bun run build --strict
-bun run render <skill-id>
-bun run new <skill-id>
-bun run list
-bun run validate
-bun run doctor
-bun run typecheck
-bun test
-```
-
-The CLI wiring point is `src/adapters/cli/main.ts`. Preserve the dependency
-direction and placement rules defined in `CLAUDE.md`.
-
 ## Verification gate
 
-After any repository change, run at least:
-
-```bash
-bun run typecheck
-bun test
-```
-
-For skill or catalog changes, also run:
-
-```bash
-bun run validate
-```
-
-For documentation-only changes, additionally inspect the rendered Markdown,
-verify referenced paths and commands, and search for stale contradictory text.
-Do not claim completion without fresh verification output.
+After a code or skill change, run `bun run typecheck`, `bun test` and
+`bun run validate`. For documentation only, check links, paths and commands. Do
+not claim completion without fresh output.

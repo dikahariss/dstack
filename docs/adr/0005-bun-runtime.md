@@ -1,6 +1,7 @@
 # ADR-0005 — Bun + TypeScript everywhere; no bash orchestrator
 
-- **Status:** Accepted
+- **Status:** Accepted. `install --local` and `--global` were never built: `build` writes `./.claude/skills/`, and other
+  targets are copied as the README shows. Bash is fine for scripts run on demand (noted 2026-12-16).
 - **Date:** 2026-05-13
 - **Reversibility:** Expensive. Switching runtime or language would
   require a rewrite.

@@ -16,9 +16,9 @@ categories.
   that points to the right type.
 - **Part 4** is a comparison table for the four types.
 - **Part 5** lists patterns to avoid, with reasons.
-- **Part 6** lists what would change in dstack if this taxonomy were
-  adopted in `skill.yaml`. These changes are not yet committed. They
-  require new ADRs before being implemented.
+
+The skill format carries the type, side effects and agency as
+`metadata.dstack.*` fields ([skill-spec](specs/skill-spec.md), ADR-0015).
 
 ## Glossary
 
@@ -26,7 +26,7 @@ Terms used throughout this document.
 
 | Term | Definition |
 |---|---|
-| Skill | A package of behavior that an AI coding agent (Claude Code) can invoke as a slash command. Stored as `skill.yaml` and `prompt.md` in `skills/<id>/`. |
+| Skill | A package of behavior that an AI coding agent (Claude Code) can invoke as a slash command. Stored as `SKILL.md` in `skills/<id>/`. |
 | LLM | Large Language Model. Generates text from a prompt. Example: Claude, GPT, Gemini. |
 | Prompt | The text instructions given to an LLM. |
 | Deterministic | Code that produces the same output for the same input every time. No LLM involved. |
@@ -191,7 +191,7 @@ What the skill changes in the world.
 
 | Choice | Meaning |
 |---|---|
-| Read-only | The skill changes nothing. It only reads and reports. Examples: `/verifying-before-done`, `/classify-issue`. |
+| Read-only | The skill changes nothing. It only reads and reports. Example: `/classify-issue`. |
 | Local mutating | The skill changes files in the current project. Example: `/managing-version` edits the VERSION file. |
 | External mutating | The skill changes state outside the project. Examples: pushing a pull request to GitHub, deploying to production, calling an external API. |
 
@@ -416,139 +416,6 @@ Only replace code with an LLM call when a new requirement appears that
 the if/else cannot handle.
 
 ---
-
-## Part 6 — Implications for dstack architecture
-
-Section 6.1 (the `type`/`side_effects`/`agency` fields) has since been
-adopted by [ADR-0015](adr/0015-type-taxonomy-adoption.md) and is live in
-[skill-spec.md](specs/skill-spec.md). The `calibration` field
-([ADR-0025](adr/0025-hybrid-by-default-doctrine.md)) is a separate axis,
-also live. Subsections 6.2–6.5 remain proposals; each needs its own ADR.
-
-### 6.1 New fields in `skill.yaml`
-
-If the taxonomy is adopted, `skill.yaml` would gain new fields:
-
-```yaml
-# Primary axis (Part 1)
-type: hybrid | deterministic | semantic | schema-semantic
-
-# Orthogonal axes that matter for safety
-side_effects: readonly | local | external
-agency: reactive | deliberative | autonomous
-```
-
-Other orthogonal axes (knowledge source, temporal, coordination,
-statefulness) would be added only when a real use case requires them
-for automated decisions, such as CI gates or billing.
-
-### 6.2 CI gate driven by the taxonomy
-
-A CI check could reject or warn on dangerous combinations:
-
-```
-Reject in CI:
-  type == "semantic"
-  AND side_effects == "external"
-  AND agency == "autonomous"
-
-Warn in CI:
-  type == "semantic" AND side_effects == "external"
-  agency == "autonomous" AND side_effects is not "readonly"
-```
-
-This could be added alongside milestone M4 (`dstack validate`) in the
-roadmap, or as its own milestone.
-
-### 6.3 Renderer support for Schema-constrained Semantic
-
-To support Schema-constrained Semantic skills, the renderer would need
-new behavior:
-
-- `skill.yaml` may declare `output_schema: <JSON Schema>`.
-- The renderer embeds the schema into the rendered output as instructions
-  the Claude Code harness can parse. Or, where the host supports it, the
-  renderer emits an MCP tool definition.
-- The Claude Code harness then forces the LLM to produce output matching
-  the schema.
-
-This change is non-trivial. It is not in the v1 roadmap today. Add it
-when the first skill that needs a schema output appears.
-
-### 6.4 Implications for testing
-
-Today's test tiers are: Unit, Contract, Integration. If the taxonomy is
-adopted, each computation type gets its own test strategy:
-
-| Computation type | Test strategy |
-|---|---|
-| Deterministic | Unit tests and property-based tests. |
-| Schema-constrained Semantic | Schema-validation tests. The LLM call is replaced by a fake that returns canned text. A real validator checks the schema. |
-| Hybrid | Integration tests with a fake LLM that returns scripted responses for each call. |
-| Open-ended Semantic | LLM-judge evaluation. This is expensive and is deferred per ADR-0009. |
-
-### 6.5 Implications for skill documentation
-
-The shipped `dstack list` command (ROADMAP M7) could be extended to
-group its output by computation type. The user would then see the
-catalog's profile at a glance: how many Deterministic, how many Hybrid,
-and so on. Today the column set is fixed; adding a `--group-by type`
-flag is a small follow-up if the grouping becomes useful.
-
----
-
-## Cross-references
-
-### Specifications (where taxonomy may eventually appear in code)
-
-- [specs/skill-spec.md](specs/skill-spec.md) — the `skill.yaml` format.
-  Section 6.1 of this document describes how the taxonomy would extend
-  this schema if formally adopted.
-- [specs/host-spec.md](specs/host-spec.md) — the host contract, including
-  the tool registry. Taxonomy classifies skills by computation type;
-  some computation types may become host-supported features (such as
-  schema-constrained output via tool use).
-- [specs/render-spec.md](specs/render-spec.md) — the render pipeline.
-  Section "Computation type and the renderer" explains how the
-  renderer would behave differently per type if the schema gains a
-  `type` field.
-- [specs/install-spec.md](specs/install-spec.md) — the install
-  contract. Side-effect profile (Axis F in this document) is related
-  to where installed output ends up.
-
-### Architecture Decision Records
-
-- [ADR-0003](adr/0003-skill-as-data.md) — why skills are not built on a
-  template engine. Relevant to Section 1 (computation types) because
-  templates would themselves be a hidden computation step.
-- [ADR-0004](adr/0004-no-template-engine-v0.md) — the operational
-  consequence of ADR-0003. Same relevance as above.
-- [ADR-0009](adr/0009-spec-driven-skills.md) — the existing skill
-  contract (tools, inputs, outputs). Section 6.1 describes how to
-  extend this with taxonomy fields.
-- [ADR-0010](adr/0010-context-budget.md) — relevant for Semantic and
-  Hybrid skills, which consume more tokens than Deterministic ones.
-
-### Layer READMEs
-
-- [`src/domain/README.md`](../src/domain/README.md) — the domain layer
-  has no computation type of its own; it defines the types that allow
-  taxonomy fields to exist later.
-- [`src/application/README.md`](../src/application/README.md) — use
-  cases would dispatch to different rendering behavior if the taxonomy
-  were adopted.
-- [`src/adapters/claude-code/README.md`](../src/adapters/claude-code/README.md)
-  — Schema-constrained Semantic skills (taxonomy Type 4) would require
-  Claude Code's tool use feature, which is host-specific.
-
-### Plan documents
-
-- [`docs/plans/v1/DEFERRED.md`](plans/v1/DEFERRED.md) entry D3 — LLM-judge
-  evaluation, the test strategy for Open-ended Semantic skills.
-- [`docs/plans/v1/ROADMAP.md`](plans/v1/ROADMAP.md) — M3 (includes)
-  matters for any type that composes shared content. M5 (warning
-  surfacing, already shipped) helps users notice when their
-  classification is wrong.
 
 ## One-paragraph summary
 

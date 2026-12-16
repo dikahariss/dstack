@@ -2,8 +2,7 @@
 
 ## Context
 
-dstack's YAGNI discipline is recorded across three DEFERRED registers
-(v1, v2, v3) and the v3 reference audit ([RESEARCH.md](../plans/v3/RESEARCH.md)).
+dstack's YAGNI discipline is recorded in the [DEFERRED register](../DEFERRED.md) and the v3 reference audit ([RESEARCH.md](../plans/v3/RESEARCH.md)).
 Several superpowers skills were held back on strict-YAGNI grounds: the
 subagent-dispatch skills (v3 D26, listed under "rejected for v3"),
 worktree/parallel tooling (v1 D9), and more generally a posture of

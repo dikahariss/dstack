@@ -101,8 +101,7 @@ Implementations live in adapters.
 
 Examples: `SkillRepository`, `HostRenderer`, `Installer`, `Telemetry`.
 
-A port is justified only when ADR-0001's rule fires: either two
-implementations exist, or one implementation plus one test fake.
+Add a port when a second implementation or a test needs it (ADR-0001).
 
 ### Adapter
 
@@ -201,7 +200,7 @@ ADR-0011 governs this axis.
 | Function body up to 30 lines | No action. |
 | 30–50 lines | Review: can a Part-1 unit be split out? Most stays as-is. |
 | 50–100 lines | Split required unless the body is a flat switch or sequence with no extractable sub-task. |
-| Over 100 lines | Stop. Justify in a WHY comment or a new ADR before continuing. |
+| Over 100 lines | Split it, or say why in a comment. |
 
 ---
 
@@ -227,9 +226,7 @@ keyword is the lightest form in this language.
 
 Use `interface` for ports. Do not use `interface` for adapter
 input/output data shapes — use `type` or inline object literals for
-those. `Warning` is `type`, `RenderResult` is `interface` because it
-is consumed by both halves of the renderer port; both choices are
-acceptable for data shapes, but consistency inside one folder helps.
+those. Both are acceptable for data shapes; match the folder.
 
 ### Path aliases (refines "default to small")
 
@@ -239,9 +236,8 @@ makes layer boundaries visible at the import site.
 
 ### Aggregates as classes (refines "no class without state across 3 calls")
 
-`Skill`, `SkillId`, and `SkillSpec` are classes because their
-constructor enforces an invariant the type system cannot encode (a
-non-empty prompt, a kebab-case id, a budget in range). The pattern is
+`Skill` and `SkillId` are classes because they enforce an invariant the
+type system cannot encode (a non-empty prompt, a kebab-case id). The pattern is
 "invariant in constructor", not "state across method calls". Aggregates
 that have no invariant should be `type` aliases or inline shapes.
 
@@ -428,8 +424,8 @@ typed subclass from `src/domain/errors.ts` or extend it.
 - Implements one or more ports. The `implements` clause documents
   which.
 - IO is allowed and expected.
-- Cross-adapter imports forbidden except in `src/adapters/cli/main.ts`
-  (the wiring point).
+- Concrete adapters are constructed only in `src/adapters/cli/main.ts`.
+  Sharing a helper between adapters is fine.
 - Imports: `@adapters/*` for cross-adapter inside the wiring file;
   `@domain/*` for ports; `@app/*` for use cases; `./X` for siblings.
 
@@ -437,7 +433,7 @@ typed subclass from `src/domain/errors.ts` or extend it.
 
 - `Telemetry.ts` defines the port and the closed `TelemetryEvent`
   union.
-- `NoopTelemetry` and `FileTelemetry` are adapters.
+- `NoopTelemetry`, `FileTelemetry` and `ConsoleTelemetry` are adapters.
 - Adding a new event kind is a one-line addition to the union;
   reviewer catches it.
 
@@ -451,39 +447,10 @@ typed subclass from `src/domain/errors.ts` or extend it.
 ### Test (`test/`)
 
 - Imports use the alias paths (`@domain/...`, `@app/...`, etc.).
-- Unit tests are pure: no filesystem, no setup, under 10 ms each.
+- Unit tests are fast and may read fixtures.
 - Contract tests live under `test/contract/`. One shared suite per
   port; every adapter runs it.
 - Integration tests use `mkdtempSync` and clean up after themselves.
-
----
-
-## Part 7 — Review checklist
-
-Walk the diff before opening a pull request:
-
-- [ ] Every helper function has at least two callers, or is inlined.
-- [ ] Every default parameter value has at least two call sites that
-  benefit from the default.
-- [ ] Every named constant is used twice in one file, three times
-  across files, or carries meaning a literal would not.
-- [ ] Every new class is either an aggregate (constructor invariant)
-  or a use case (constructor-injected ports). Other classes are
-  refactored to functions.
-- [ ] Every new TS `interface` is a port (domain → adapter contract).
-  Data shapes use `type` or inline literals.
-- [ ] Every public function has a one-line docstring with what it
-  returns and what it raises.
-- [ ] Every multi-line comment block explains WHY, not WHAT.
-- [ ] Every cross-folder import uses an alias (ADR-0011).
-- [ ] No `console.log` in domain or application code (ADR-0006).
-- [ ] No try/catch around logic errors. Try/catch only at boundaries.
-- [ ] No `throw new Error("...")` in domain or application. Typed
-  errors only.
-- [ ] No structure built "for future nesting", "for future hosts", or
-  "for future N skills".
-- [ ] Function bodies are under 50 lines of executable code; bodies
-  over 100 lines carry a WHY justification.
 
 ---
 
@@ -508,16 +475,3 @@ Walk the diff before opening a pull request:
   for designing skills (not code).
 - [docs/specs/](specs/) — the four contracts the code must satisfy:
   skill, host, render, install.
-
-## One-paragraph summary
-
-Default to small: functions over classes, inline single-use values,
-inline helpers called once, no defaults on one-call-site parameters,
-no comments that say WHAT. ADR-0001 justifies a small set of classes
-(aggregates with constructor invariants, use cases with
-constructor-injected ports) and one form of interface (ports between
-layers). ADR-0006 routes observability through `Telemetry`, not
-`console.log`. ADR-0011 uses path aliases for any non-sibling import.
-Error handling lives at boundaries and at parse points; logic errors
-crash with stack traces. The review checklist in Part 7 is the
-operational form of these rules.

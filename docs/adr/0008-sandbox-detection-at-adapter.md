@@ -1,6 +1,6 @@
 # ADR-0008 — Chromium sandbox detection in the adapter, not the domain
 
-- **Status:** Accepted
+- **Status:** Accepted, dormant with [ADR-0007](0007-browse-separate-process.md) (noted 2026-12-16)
 - **Date:** 2026-05-13
 - **Reversibility:** Cheap. The detection logic is in one file in the
   browse package.

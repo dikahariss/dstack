@@ -17,8 +17,7 @@ This playbook combines four evidence layers:
    we cite directly throughout.
 4. **dstack's own v3 Track C measurement loop** (n=19 cases, single
    judge, prototype harness) — used as **corroboration**, not as
-   primary evidence. Limitations of the local data are documented
-   in §11.
+   primary evidence. §3 gives its limits.
 
 Every recommendation below is tagged with its source. When a
 recommendation rests on dstack-only data, that is called out
@@ -31,7 +30,7 @@ explicitly.
 | SKILL.md body ≤ 500 lines, ≤ 5000 tokens | Anthropic official best practices, §"Token budgets"; agentskills.io §"Structure large skills with progressive disclosure" |
 | Curated Skills improve agent performance by **+16.2pp** on average | SkillsBench §4.1.1, Finding 1, Table 3 |
 | Self-generated Skills produce **−1.3pp** (no benefit) on average | SkillsBench §4.1.1, Finding 3 |
-| 2–3 modules optimal (**+18.6pp**); 4+ modules drop to **+5.9pp** | SkillsBench §4.2.1, Finding 5, Table 5 |
+| 2–3 skills or modules optimal (**+18.6pp**); 4+ drop to **+5.9pp**. The paper uses both words, so do not read it as a limit on folders in one skill | SkillsBench §4.2.1, Finding 5, Table 5 |
 | Detailed/compact Skills outperform comprehensive (**−2.9pp**) | SkillsBench §4.2.2, Finding 6, Table 6 |
 | "Concise, stepwise guidance with at least one working example often more effective than exhaustive documentation" | SkillsBench §5 (Discussion) — verbatim |
 | Description: max 1024 chars, third-person, what + when | Anthropic official best practices, §"Writing effective descriptions" + §"YAML frontmatter requirements" |
@@ -313,7 +312,7 @@ in pairwise comparison plus a judge call.
 > explicit sentence naming where the agent decides and makes the final
 > call. How much spine is set by a band; 30% deterministic is only the
 > DEFAULT.
-> — dstack ADR-0025; consistent with §1.3 (match specificity to fragility).
+> — dstack ADR-0030; consistent with §1.3 (match specificity to fragility).
 
 The deterministic share is a spectrum, not one number:
 
@@ -326,9 +325,8 @@ The deterministic share is a spectrum, not one number:
 
 This is a *calibration* axis, separate from `type` (ADR-0015). A
 `type: semantic` skill is the normal carrier: no runtime code, but its
-prompt still has a spine. Default is `workflow`. Move a skill off
-`workflow` in either direction only with one ablation run plus owner approval
-(ADR-0030 §5, ADR-0031 §5). Record both in `CHANGELOG.md`. Exemplar:
+prompt still has a spine. Default is `workflow`. Change a band with an edit
+and its reason in `CHANGELOG.md` (ADR-0033). Exemplar:
 `skills/responding-to-review/SKILL.md` (the reference hybrid: deterministic spine + named judgment).
 
 ---
@@ -375,8 +373,7 @@ agentskills.io says the same:
 > — SkillsBench §4.2.1, Finding 5, Table 5
 
 Implication: avoid building skills that fire simultaneously with
-many others. Bucket organisation (M55) and clear non-overlap
-matter.
+many others. Clear non-overlap matters.
 
 ### 2.4 Generic procedural advice (no concrete tooling)
 
@@ -415,383 +412,35 @@ SQL injection (use parameterized queries)".
 
 ---
 
-## §3 — Recommended workflow per skill (operationalised)
+## §3 — Measuring a skill
 
-This combines Anthropic's Claude A / Claude B iteration with dstack
-tooling. It is what `scripts/benchmark.sh` and `scripts/uat-proxy.sh`
-were built to support.
-
-```
-Phase A — Capture intent (Anthropic best practices, §"Build
-                          evaluations first")
-   │
-   ├─ 1. Identify the gap: run Claude on real task WITHOUT a skill;
-   │       document the failure modes
-   │
-   ├─ 2. Identify a reference equivalent from a peer catalog (see §4
-   │       reference matchmaking table)
-   │
-   └─ 3. Write 2–3 fixture cases in skills/<id>/eval/cases.jsonl
-           Each case: { prompt, anti_pattern }
-
-Phase B — Draft (Anthropic, §"Develop Skills iteratively") — Claude A
-   │
-   ├─ 4. Anthropic recommends: ask Claude to draft the SKILL.md from
-   │       the gap analysis. Their data: "Claude models understand both
-   │       how to write effective agent instructions and what
-   │       information agents need."
-   │
-   ├─ 5. Apply patterns from §1: concise + match specificity to
-   │       fragility + default-not-menu + gotchas + examples
-   │
-   └─ 6. Run `bun run validate` — passes basic schema check
-
-Phase C — Measure (SkillsBench §5 paired-evaluation methodology)
-   │
-   ├─ 7. Run pairwise benchmark against the reference equivalent:
-   │     bash scripts/benchmark.sh <skill> <ref> <cases> <out>
-   │
-   ├─ 8. Read judge rationale — apply §8 rewrite recipes mapping
-   │       judge phrase → pattern to add
-   │
-   └─ 9. Limit single-judge bias by re-running OR by accepting that
-           one verdict is preliminary (see §10 on judge bias)
-
-Phase D — Iterate (Claude B feedback informs Claude A)
-   │
-   ├─ 10. Targeted rewrite — ONE pattern per losing dimension
-   │
-   ├─ 11. Bump version, add the `CHANGELOG.md` entry
-   │
-   └─ 12. Re-bench. If still losing more than 1 iteration in a row,
-            the loss is structural (§7).
-
-Phase E — UAT (dstack-specific — no first-party literature equivalent)
-   │
-   ├─ 13. Author skills/<id>/uat/scenarios.md with 3 scenarios
-   │
-   ├─ 14. Run `bash scripts/uat-proxy.sh <id>` to capture automated
-   │       responses
-   │
-   └─ 15. User walks the scenarios in a real Claude Code session
-            and signs off in skills/<id>/uat/runs/<date>.md
-```
-
-The Anthropic skill-creator skill follows this exact shape (their
-"Step 1: Spawn all runs", "Step 2: While runs are in progress,
-draft assertions") — dstack tooling just wraps it in shell.
-
----
-
-## §4 — Benchmarking — methodology and caveats
-
-### 4.1 Why pairwise comparison
-
-> "Pairwise comparative assessments outperform other judging methods
-> in terms of positional consistency. LLM and human evaluations are
-> more aligned in the context of pairwise comparisons compared to
-> score-based assessments."
-> — LLM-as-a-Judge survey (arXiv 2411.15594), §2.1.3
-> ([source](https://arxiv.org/html/2411.15594v6))
-
-dstack's `scripts/benchmark.sh` uses pairwise for this reason, with
-anonymised X/Y assignment to control position bias.
-
-### 4.2 Known judge biases (you must caveat your results)
-
-| Bias | Magnitude | Source |
-|---|---|---|
-| Style bias | 0.76–0.92 across judge models (dominant) | "Judging the Judges: Bias Mitigation Strategies" — arXiv 2604.23178, April 2026 ([source](https://arxiv.org/abs/2604.23178)) |
-| Position bias | Real, measurable; mitigated by shuffling A/B | LLM-as-a-Judge survey §2.1.3 |
-| Length / verbosity bias | "Methods focusing on sentence-level evaluation or response selection risk propagating biases if the scoring LLM is overly sensitive to stylistic rather than substantive cues" | LLM-as-a-Judge survey §2.3 ([source](https://arxiv.org/html/2411.15594v6)) |
-| Sensitivity to formatting / paraphrasing | "Consistency breaks down on inputs as simple as formatting changes, paraphrasing, and shifts in verbosity" | RAND Corp / LLM-judge research (Adaline blog summary 2026) ([source](https://www.adaline.ai/blog/llm-as-a-judge-reliability-bias)) |
-| No judge uniformly reliable | "Frontier models exceeded 50% error rates on challenging bias benchmarks" | RAND Corporation 2026 study (cited in same Adaline summary) |
-
-Implication: a single benchmark run is **suggestive**, not
-**conclusive**. Mitigations actually implemented in
-`scripts/benchmark.sh`:
-
-- Anonymisation of A/B assignment (random per case).
-- Pairwise (not score-based).
-
-Mitigations not yet implemented (tracked in v3 plan):
-
-- `--repeat <n>` for variance dampening (planned in M48).
-- Multi-judge ensemble (deferred as D27).
-- Style-bias normalisation (not in scope).
-
-### 4.3 Reference matchmaking table
-
-dstack-local table mapping common skill types to candidate
-reference equivalents. (Source: dstack v3 RESEARCH.md audit of the
-four cloned reference repos.)
-
-| dstack skill type | Best reference candidates |
-|---|---|
-| Debugging / investigation | `superpowers/skills/systematic-debugging`; `mattpocock-skills/skills/engineering/diagnose`; `gstack/.claude/skills/investigate` (note: gstack version is heavy on operational scaffold — isolate the prose body before comparing) |
-| TDD / testing | `superpowers/skills/test-driven-development`; `mattpocock-skills/skills/engineering/test-driven-development` |
-| Verification / completion-gate | `superpowers/skills/verification-before-completion` |
-| Code review (giver) | `gstack/.claude/skills/review` (long; isolate prose body) |
-| Code review (receiver) | `superpowers/skills/requesting-code-review` (dstack folded the receiver role into `/responding-to-review`; `/requesting-code-review` covers the dispatch side) |
-| Brainstorm / stress-test | `mattpocock-skills/skills/productivity/grill-me`; `superpowers/skills/brainstorming` |
-| Plan writing | `superpowers/skills/writing-plans` |
-| Plan execution | `superpowers/skills/executing-plans` |
-| Branch wrap-up | `superpowers/skills/finishing-development-branch` |
-| Skill authoring (meta) | `anthropics-skills/skills/skill-creator`; `superpowers/skills/writing-skills` |
-| Careful / destructive ops | `gstack/.claude/skills/careful` |
-
-For deterministic or schema-semantic skills (e.g. `/managing-version`,
-`/classify-issue`), no equivalent exists in the four reference
-catalogs. SkillsBench §4.1.4 notes that 16 of 84 tasks in their
-benchmark showed *negative* deltas — not every skill type benefits
-from benchmark comparison. Fall back to schema/structural
-validation via `bun run validate`.
-
-### 4.4 Benchmark commands
+[procedures/skill-ablation.md](procedures/skill-ablation.md) compares two versions
+of one skill. These scripts run on demand, never in the build:
 
 ```bash
-# Pairwise head-to-head, 3 cases
-bash scripts/benchmark.sh \
-  skills/<id>/SKILL.md \
-  ~/KODING/WORKSPACE-MH/<repo>/skills/<ref>/SKILL.md \
-  skills/<id>/eval/cases.jsonl \
-  /tmp/dstack-bench/<id>-vs-<ref>
+# Two skill bodies head to head, then the totals
+bash scripts/benchmark.sh <skill-a/SKILL.md> <skill-b/SKILL.md> skills/<id>/eval/cases.jsonl <out-dir>
+bash scripts/benchmark-aggregate.sh <out-dir>
 
-# Aggregate leaderboard
-bash scripts/benchmark-aggregate.sh /tmp/dstack-bench/<id>-vs-<ref>
+# The scenarios in skills/<id>/uat/scenarios.md, for a person to judge
+bash scripts/uat-proxy.sh <id>
 
-# Inspect verdicts
-cat /tmp/dstack-bench/<id>-vs-<ref>/results.jsonl | \
-  jq '{case: .case_id, winners: .verdict.winners, rationale: .verdict.rationale}'
+# Which skill the router picks for each prompt
+bun scripts/route-probe.ts
 ```
 
----
+An LLM judge is biased by style (0.76–0.92 across judge models, the largest
+effect; arXiv 2604.23178), by position and by length (arXiv 2411.15594 §2.1.3 and
+§2.3). `benchmark.sh` compares pairs and shuffles their order; it does not repeat
+runs. One run is suggestive, not conclusive.
 
-## §5 — UAT (dstack-specific)
+When a skill loses twice for the same reason, the two skills probably have
+different scopes. Say so in the changelog and stop.
 
-Neither Anthropic nor agentskills.io specify a UAT format
-(automated evaluation is what their literature recommends —
-human-validated scenarios are a dstack addition).
-
-The format that worked in v3 Track C (n=3 skills authored, all
-captured automated responses):
-
-```markdown
-# UAT scenarios — /<skill-id>
-
-## Scenario 1 — <short title>
-
-**Setup**: In Claude Code session, paste:
-
-> "<exact prompt user types>"
-
-**Pass criteria** (observable behaviours, not feelings):
-
-- [ ] <observable behaviour 1>
-- [ ] <observable behaviour 2>
-- [ ] <observable behaviour 3>
-
-**Fail criteria**:
-
-- <anti-behaviour 1>
-- <anti-behaviour 2>
-
-## Scenario 2 — <…>
-## Scenario 3 — <…>
-
-## Sign-off
-
-User signature: ______________________  Date: ___________
-
-All scenarios passed: ☐ yes ☐ no
-```
-
-**3 scenarios is the sweet spot** — matches Anthropic's "At least
-three evaluations created" checklist requirement (§"Checklist for
-effective Skills").
-
-```bash
-# Automated UAT proxy — runs each scenario via claude -p
-bash scripts/uat-proxy.sh <skill-id>
-```
-
-The proxy captures responses for spot-checking. The user still
-walks the scenarios in a real Claude Code session for sign-off.
-
----
-
-## §6 — Quality gate before shipping
-
-Composite checklist drawn from Anthropic's official checklist (the
-"Checklist for effective Skills" section) plus dstack additions:
-
-### Core quality (Anthropic checklist)
-
-- [ ] Description is specific and includes key terms (≤ 1024 chars)
-- [ ] Description in **third person**, what + when, includes
-      trigger contexts
-- [ ] Name in **gerund form** or noun-phrase, lowercase + hyphens,
-      ≤ 64 chars, not a reserved word
-- [ ] SKILL.md body is **≤ 500 lines**
-- [ ] Additional details in separate files when needed
-- [ ] No time-sensitive information
-- [ ] Consistent terminology throughout
-- [ ] Examples are concrete, not abstract
-- [ ] File references are **one level deep** from SKILL.md
-- [ ] Workflows have clear steps; checklists included for
-      multi-step work
-- [ ] Default provided for any "many tools could work" case (no
-      menus)
-
-### Code and scripts (Anthropic checklist, where applicable)
-
-- [ ] Scripts solve problems rather than punt to Claude
-- [ ] Error handling is explicit and helpful
-- [ ] No "voodoo constants" (every value justified inline)
-- [ ] Required packages listed in instructions
-- [ ] No Windows-style paths (forward slashes only)
-- [ ] Validation/verification steps for critical operations
-- [ ] Feedback loops included for quality-critical tasks
-
-### Testing (Anthropic checklist)
-
-- [ ] At least three evaluations created (`eval/cases.jsonl`)
-- [ ] Tested with Haiku, Sonnet, **and** Opus where you plan to use it
-- [ ] Tested with real usage scenarios (not just synthetic ones)
-
-### dstack additions
-
-- [ ] `metadata.dstack.type` + `side_effects` + `agency` declared
-      (v2-native frontmatter — ADR-0014, ADR-0015)
-- [ ] `bun run validate` passes (M30 schema + token budget)
-- [ ] One pairwise benchmark on file vs a reference equivalent
-      (`/tmp/dstack-bench/<id>-vs-*/results.jsonl` exists) — OR
-      the skill type has no fair equivalent and structural
-      validation is the substitute
-- [ ] UAT scenarios authored at `skills/<id>/uat/scenarios.md`
-- [ ] Automated UAT proxy captured OR human UAT signed off
-- [ ] `CHANGELOG.md` logs the iteration delta
-
----
-
-## §7 — When you lose
-
-```
-Benchmark shows dstack loses on dimension D.
-   │
-   ├─ Read the judge rationale verbatim.
-   │
-   ├─ Does the rationale name a specific pattern the winner had?
-   │   │
-   │   ├─ YES — apply §8 rewrite recipes. Re-bench.
-   │   │
-   │   └─ NO — the loss is on style (LLM-judge style bias is the
-   │            dominant bias per arXiv 2604.23178). Two options:
-   │            (a) accept the loss and document the limitation;
-   │            (b) re-run with anonymised order to test for
-   │                position bias.
-   │
-   └─ Did you lose more than 1 iteration?
-       │
-       ├─ NO — keep iterating; you have not yet exhausted §8.
-       │
-       └─ YES — diminishing returns. The loss is structural
-                (different scopes, not a fixable gap). Document
-                the mismatch in `CHANGELOG.md`; ship with the
-                loss noted, or split the skill.
-```
-
-The "1-loss-is-fine" rule has empirical grounding: SkillsBench's
-own §4.1.4 reports that 16 of 84 tasks showed *negative* deltas —
-skills do not universally help, and an honest catalog says so.
-
----
-
-## §8 — Common rewrite recipes (judge phrase → pattern to add)
-
-When the judge says X, apply pattern Y from §1:
-
-| Judge rationale (loser side) | Pattern to add | Source |
-|---|---|---|
-| "more generic" | §1.6 Gotchas / triage table | agentskills.io §"Gotchas sections" |
-| "less actionable" / "vague advice" | §1.5 Favor procedures over declarations | agentskills.io §"Favor procedures over declarations" |
-| "weaker procedure" | §1.7 Workflow with checklist | Anthropic §"Use workflows for complex tasks" |
-| "vague claims" / "not specific" | §1.8 Wrong-vs-right examples pattern | Anthropic §"Examples pattern" |
-| "not grounded in this repo" | §1.6 Gotchas tied to actual project context | agentskills.io §"Synthesize from existing project artifacts" |
-| "only asks questions" / "no recommendation" | §1.5 Favor procedures + §1.4 Provide defaults | agentskills.io §"Provide defaults, not menus" |
-| "no anti-pattern guard" | §1.6 Gotchas + Anthropic "Old patterns" section | Anthropic §"Avoid time-sensitive information" (collapsible "Old patterns") |
-| "no recovery path" | §1.7 Validation loops (run → fix → repeat) | Anthropic §"Implement feedback loops" |
-
-This table is the playbook's most operational artifact: when the
-judge tells you what is missing, you do not invent a fix — you
-apply the recipe whose source supports the move.
-
----
-
-## §9 — What to skip
-
-These patterns add tokens without contributing value (per Anthropic's
-"Concise is key" section and SkillsBench's complexity findings):
-
-- **Marketing voice.** "Powerful", "robust", "comprehensive" add
-  zero information.
-- **Long descriptions of why the skill exists** ("In today's
-  fast-paced development environment…"). Write the iron law /
-  procedure instead.
-- **Multi-paragraph philosophy.** Replace with one sentence.
-- **Real-world impact numbers without a source** ("15–30 min to
-  fix" with no study cited). Anthropic does not include these; you
-  should not either.
-- **Acknowledgements / attribution sections.** Out of scope for
-  SKILL.md.
-- **Generic "this skill helps you…" intros.** Start with the rule
-  or the procedure.
-- **Time-sensitive information.** Anthropic explicitly recommends
-  against this (§"Avoid time-sensitive information").
-
----
-
-## §10 — Honest accounting of evidence quality
-
-This playbook stands on different evidence at different levels:
-
-| Confidence | Recommendation source | What it means |
-|---|---|---|
-| **High** | Anthropic official best practices + agentskills.io standard | First-party guidance from the team that built the format and the open-standard maintainers. Sections 1.1–1.14 are all backed by these. |
-| **High (empirical)** | SkillsBench arXiv 2602.12670 | Peer-reviewed benchmark with concrete percentages, section refs, 84 tasks × 7 model-harness configs × 7,308 trajectories. Quantitative claims in this playbook cite SkillsBench by section. |
-| **Medium** | LLM-as-a-Judge survey (arXiv 2411.15594) + Bias Mitigation Strategies (arXiv 2604.23178) | Active research area. Caveats on judge reliability are real and large; specific magnitudes vary by study. |
-| **Low (dstack-only)** | v3 Track C internal benchmark | n=19 cases, single judge (`claude -p`), prototype bash harness. Useful as corroboration; not generalisable on its own. |
-
-Where this playbook makes a claim, it is sourced. Where the only
-source is dstack's internal exercise, the claim is labelled
-"dstack-specific". Treat low-confidence claims accordingly.
-
----
-
-## §11 — What dstack's v3 Track C exercise actually showed
-(internal evidence, no extrapolation)
-
-dstack v3 ran 19 head-to-head cases against reference skills with
-the prototype harness. The internal data was consistent with the
-literature, **at the level of one anecdote**:
-
-| dstack pattern that helped | What changed | Internal verdict |
-|---|---|---|
-| Triage tables (`/debugging` v0.2.0) | Added 6-row symptom → probe → tooling table | 0/3 wins → 2/3 wins + 1 tie |
-| Numbered drills + honest-X tables (`/test-driven-development` v0.2.0) | Added 6-step habit drill + 3-question diagnostic | 1/2 wins → 2/2 wins |
-| Repo-grounded commands + wrong-vs-right (`/verifying-before-done` v0.2.0) | Added default gate with bun commands + honest-claim shape | 1/2 wins → 2/2 wins |
-| Recommendation-first reframe (`/brainstorm` v0.2.0) | Iron law changed; worked example added | 0/2 wins → 0/2 wins (still loses; scope mismatch) |
-
-The first three are predicted by the literature (concise, procedural,
-example-bearing skills outperform). The fourth is consistent with
-SkillsBench Finding 4 (domain variance): not all skills benefit
-from rewrite, especially when the reference scope is structurally
-narrower.
-
-**Generalisation warning**: n=19 with a single judge is not
-sufficient to claim these patterns universally win. The literature
-above is what makes them defensible; the dstack run is just
-*consistent with* the literature.
+The v3 runs in 2026 (n=19, one judge) agreed with the literature: a triage table,
+numbered drills and repo-specific commands each turned losses into wins. They are
+weak evidence. The model ran inside this repository and could read the skills and
+the expected answers, which was fixed afterwards.
 
 ---
 
@@ -843,12 +492,11 @@ above is what makes them defensible; the dstack run is just
 
 - [`docs/v3-benchmark-report.md`](v3-benchmark-report.md) — v3 Track C
   measurement record (n=19 cases, single judge).
-- [`docs/plans/v3/`](plans/v3/) — v3 plan (ROADMAP, RESEARCH,
-  DEFERRED) documenting the eval-driven authoring loop design.
 
 ---
 
 *This playbook supersedes the earlier (unsourced) draft. Every
 non-trivial recommendation now traces to a primary source. Where
 internal dstack data is the only evidence, the claim is labelled.
-Authors should weight recommendations by the confidence tier in §10.*
+Trust the Anthropic and agentskills.io guidance most, SkillsBench next, and
+the dstack runs least.*

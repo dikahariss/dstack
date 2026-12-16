@@ -8,6 +8,28 @@ and the version scheme follows [Semantic Versioning](https://semver.org/)
 
 ## [Unreleased]
 
+### Fixed
+
+- **The installer and `doctor` ignore skills dstack did not render.** A build could
+  delete the user's own skill folder, and `doctor` reported OK without comparing
+  versions.
+
+### Changed
+
+- **Rules that cost more than they prevented are now defaults**
+  ([ADR-0033](docs/adr/0033-decisions-that-can-move.md)). ADRs are edited in place
+  for facts, a calibration band changes with a reason instead of an ablation run
+  and approval, and model names live in one table.
+- **An unknown tool or a body over budget is a warning**; `build --strict` still
+  fails on it. `allowed-tools` is optional, and `mcp__*` and `Tool(pattern)` are
+  accepted.
+- **What is not built lives in one file**, [docs/DEFERRED.md](docs/DEFERRED.md).
+
+### Removed
+
+- Folder READMEs that repeated the code or the specs, and the unused
+  `install:local` script.
+
 ## [0.2.0] — 2026-12-16
 
 First version with a git tag: everything since 0.1.0. The catalog holds 36

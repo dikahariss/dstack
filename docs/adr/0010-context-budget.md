@@ -70,7 +70,7 @@ a network call, an API key, and a new dependency for every build; the
 approximation error (±10%) is bounded and well inside the 10% margin
 between the warning threshold and the budget ceiling. Precise counting
 is deferred as a future on-demand subcommand, not a build-time
-requirement (see `docs/plans/v1/DEFERRED.md`).
+requirement (see [DEFERRED](../DEFERRED.md) D11).
 
 ## Trade-offs
 

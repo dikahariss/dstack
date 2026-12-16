@@ -1,6 +1,7 @@
 # ADR-0030 — Sonnet-5 calibrated skill shape
 
-- **Status:** Superseded by [ADR-0031](0031-multi-model-calibration.md)
+- **Status:** In force for the four shape rules and the four bands. [ADR-0031](0031-multi-model-calibration.md)
+  replaced the model premise; [ADR-0033](0033-decisions-that-can-move.md) made §5–6 optional.
 - **Date:** 2026-08-14
 - **Supersedes:** ADR-0025 (the four bands are carried forward unchanged; the
   governance clause is replaced)

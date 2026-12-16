@@ -1,6 +1,6 @@
 # ADR-0028 — Narrow the project scope back to the renderer; remove non-skill content
 
-- **Status:** Accepted
+- **Status:** Accepted. DEFERRED items open on the owner's request since [ADR-0033](0033-decisions-that-can-move.md).
 - **Date:** 2026-07-21
 - **Reversibility:** Moderate. The removed content lives in a separate
   private location; re-merging it is possible but reverses the public
@@ -70,5 +70,5 @@ the book back in) would re-expose it and is not the intent.
 - [ADR-0026](0026-broaden-project-purpose.md) — the broadening this ADR
   supersedes.
 - [ADR-0002](0002-single-host-v0.md) — tool/host scope, unchanged.
-- [docs/plans/v1/DEFERRED.md](../plans/v1/DEFERRED.md) — D8 "not a product
+- [docs/DEFERRED.md](../DEFERRED.md) — D8 "not a product
   surface", still in force.

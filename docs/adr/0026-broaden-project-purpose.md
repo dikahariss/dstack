@@ -79,4 +79,4 @@ openings; no code, schema, or test depends on it.
 
 - [docs/README.md](../README.md) — the broad-purpose statement this ADR makes authoritative.
 - [ADR-0002](0002-single-host-v0.md) — tool/host scope, unchanged.
-- [docs/plans/v1/DEFERRED.md](../plans/v1/DEFERRED.md) — D8 "not a product surface", still in force.
+- [docs/DEFERRED.md](../DEFERRED.md) — D8 "not a product surface", still in force.

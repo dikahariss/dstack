@@ -1,6 +1,7 @@
 # ADR-0031 — Multi-model calibration: Opus 5 daily, Sonnet 5 light, Fable 5.1 occasional
 
-- **Status:** Superseded in part by [ADR-0032](0032-calibration-for-the-5-5-models.md): §1, §4 and a clause of §2 rule 7
+- **Status:** Superseded in part by [ADR-0032](0032-calibration-for-the-5-5-models.md): §1, §4 and a clause of §2 rule 7.
+  [ADR-0033](0033-decisions-that-can-move.md) loosens §3 (one bump per merged change), §5 and §6.
 - **Date:** 2026-09-04
 - **Supersedes:** ADR-0030 §Context (the single-daily-driver premise); §5
   (adds the ablation-before-removal clause below); §6 step 2 (model under
@@ -88,7 +89,7 @@ v3 ROADMAP M45 introduced that body section; this ADR reverses it.
    record may be re-run. The two bands moved on Sonnet 5 evidence stand as
    Sonnet 5 results: `verifying-before-done` is confirmed or reversed by the
    gate in the 2026-09-04 plan; `writing-specs` stays provisional until an
-   Opus 5 document-shape run agrees, and its record says so.
+   Opus 5 document-shape run agrees.
 5. **Removing a rail inside a band is a move toward freedom.** Removing a
    verification or delegation instruction from a body is licensed by an
    ablation row covering that shape (ADR-0030 §5), run before the removal.
