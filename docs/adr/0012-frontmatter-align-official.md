@@ -1,6 +1,6 @@
 # ADR-0012 — Frontmatter alignment with the official Agent Skills schema
 
-- **Status:** Accepted
+- **Status:** Accepted in part. ADRs [0013](0013-single-file-skill-md.md) and [0014](0014-metadata-namespace.md) changed the file layout and adopted `metadata` (noted 2026-12-16).
 - **Date:** 2026-05-16
 - **Reversibility:** Cheap. The change is a YAML-key rename plus two
   optional additive fields. A find-and-replace restores the prior shape.

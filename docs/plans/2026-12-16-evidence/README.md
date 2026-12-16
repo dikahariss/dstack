@@ -4,11 +4,10 @@ Read on 2026-12-16: dstack `740f83d`, superpowers v6.1.1 → v7.1.0, ponytail 16
 
 | File | Holds |
 |---|---|
-| `superpowers-workflow.md`, `superpowers-discipline.md` | What superpowers changed, its stated reason, the evidence, and dstack's state |
-| `ponytail.md` | The same for ponytail, its benchmark, and conflicts C1–C7 |
 | `models.md` | What changed from Opus 5 and Sonnet 5 to 5.5, with links; ADR-0030/0031 premises checked one by one |
 | `audit-chain.md`, `audit-discipline.md`, `audit-domain.md` | Findings for all 36 skills, with ids, severity and the smallest edit |
-| `scripts.patch` | Fixes and regression tests, tested in a clone |
+
+The notes on superpowers and ponytail and `scripts.patch` (applied) are in git tag `v0.2.0`.
 
 Where a plan and an audit row differ, the plan wins: it was written later and re-tested. The case so far is DBG-2.
 

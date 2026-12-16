@@ -1,11 +1,11 @@
-import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
+import { readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseDocument } from 'yaml';
 import { Host } from '@domain/host/Host';
 import { SkillId } from '@domain/skill/SkillId';
 import { HostRenderer } from '@domain/host/ports';
 import { ValidateCatalog } from '@app/ValidateCatalog';
 import { FileSkillRepository } from '@adapters/fs/FileSkillRepository';
+import { installedDstackVersion } from '@adapters/fs/installed';
 import { Telemetry } from '@obs/Telemetry';
 
 /** Doctor verdict for one skill id (either source-side or install-side). */
@@ -97,7 +97,7 @@ function findInstalledIds(root: string): Set<string> {
     if (entry.startsWith('.')) continue;
     const dir = join(root, entry);
     if (!statSync(dir).isDirectory()) continue;
-    if (existsSync(join(dir, 'SKILL.md'))) ids.add(entry);
+    if (installedDstackVersion(dir) !== undefined) ids.add(entry);
   }
   return ids;
 }
@@ -109,20 +109,8 @@ async function detectVersionDrift(
 ): Promise<string | undefined> {
   const skill = await repo.loadById(SkillId.parse(id));
   if (skill === null) return undefined;
-  const installedVersion = readInstalledVersion(installRoot, id);
+  const installedVersion = installedDstackVersion(join(installRoot, id));
   if (installedVersion === undefined) return undefined;
   if (installedVersion === skill.spec.version) return undefined;
   return `version drift: source ${skill.spec.version}, installed ${installedVersion} — run \`dstack build\``;
-}
-
-function readInstalledVersion(root: string, id: string): string | undefined {
-  const skillFile = join(root, id, 'SKILL.md');
-  if (!existsSync(skillFile)) return undefined;
-  const content = readFileSync(skillFile, 'utf-8');
-  const opener = content.indexOf('---');
-  const closer = content.indexOf('---', opener + 3);
-  if (opener !== 0 || closer < 0) return undefined;
-  const doc = parseDocument(content.slice(opener + 3, closer));
-  const v = (doc.toJS() as { version?: unknown }).version;
-  return typeof v === 'string' ? v : undefined;
 }

@@ -6,12 +6,11 @@ format Claude Code expects. The source skills follow the Agent Skills
 format, so hosts like Codex and Gemini CLI load them directly without a
 second renderer.
 
-This project is a rewrite of [gstack](../gstack/) for a single user and a
+This project is a rewrite of [gstack](https://github.com/garrytan/gstack) for a single user and a
 single render target (Claude Code). The goal is to keep today's solution
 simple, and to organize the code so that future changes do not become
 expensive. Compatible hosts consume the source catalog directly — see
-[Codex](#installing-skills-into-codex) and
-[Gemini CLI](#installing-skills-into-gemini-cli).
+[Installing the skills](#installing-the-skills).
 
 ## What "skill" means here
 
@@ -56,9 +55,8 @@ The following features are deliberately not built:
   from it. See [ADR-0003](docs/adr/0003-skill-as-data.md) and
   [ADR-0004](docs/adr/0004-no-template-engine-v0.md).
 
-- **Browser, Chrome extension, sidebar**. The browser automation tool is
-  documented as a separate package (`packages/browse/`) but is not
-  implemented yet. See [ADR-0007](docs/adr/0007-browse-separate-process.md).
+- **Browser, Chrome extension, sidebar**. Skills that need a browser use one the
+  host already drives. See [ADR-0007](docs/adr/0007-browse-separate-process.md).
 
 - **Telemetry by default**. Nothing is logged unless the user sets the
   environment variable `DSTACK_TELEMETRY=local`. See
@@ -72,10 +70,10 @@ Three concrete problems appeared when using gstack on Ubuntu 24.04:
    creates ten output directories (`.opencode/`, `.kiro/`,
    `.openclaw/`, and others) even when the user only uses Claude Code.
    Every user pays this cost.
-   See [ADR-0002](docs/adr/0002-single-host-v0.md).
+   See [ADR-0029](docs/adr/0029-portable-source-consumption.md).
 
-2. **Large setup script**. The gstack install script `setup` is 1044
-   lines of bash. It does many separate jobs in one file: building
+2. **Large setup script**. The gstack install script `setup` is over a
+   thousand lines of bash. It does many separate jobs in one file: building
    binaries, detecting hosts, creating symbolic links, and more. The
    file is hard to read and hard to extend.
    See [ADR-0005](docs/adr/0005-bun-runtime.md).
@@ -93,15 +91,9 @@ where the pressures will appear.
 
 ## Project status
 
-This project is at version 0 (v0). It builds and runs. The maintained skill
-catalog lives under `skills/`. See `docs/plans/v1/` for the roadmap to
-version 1.
-
-- Architecture overview: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- Architecture Decision Records (ADRs): [docs/adr/](docs/adr/)
-- Skill schema: [docs/specs/skill-spec.md](docs/specs/skill-spec.md)
-- Example skill: [skills/guarding-destructive-commands/](skills/guarding-destructive-commands/)
-- v1 roadmap: [docs/plans/v1/ROADMAP.md](docs/plans/v1/ROADMAP.md)
+The current version is in [`VERSION`](VERSION), the history in
+[CHANGELOG.md](CHANGELOG.md), and each release has a git tag. The catalog lives
+under `skills/`. [docs/README.md](docs/README.md) lists the documentation.
 
 ## How to run
 
@@ -123,6 +115,12 @@ bun run new my-new-skill
 
 # Validate every skill (no install); exit 1 if any skill fails
 bun run validate
+
+# List every skill with its version and size
+bun run list
+
+# Compare the installed versions with the source; exit 1 on a difference
+bun run doctor
 
 # Check that the TypeScript code is valid
 bun run typecheck
@@ -150,133 +148,70 @@ dstack doctor
 dstack --help
 ```
 
+`dstack build` writes to `.claude/skills/` in the current directory. It replaces
+and removes only skills dstack rendered; your own stay.
+
+Exit codes: 0 success, 1 a run-time error or a failed check, 2 wrong usage.
+
 To remove: run `bun unlink` from the repo root.
 
 The CLI entry point is `src/adapters/cli/main.ts`. It carries a
 `#!/usr/bin/env bun` shebang and the executable bit, so it can also
 be invoked directly: `./src/adapters/cli/main.ts <command>`.
 
-### Installing skills into Codex
+## Installing the skills
 
-Run this from the dstack repository root. The installation is additive: it
-creates one symlink per dstack skill and refuses to replace an existing Codex
-skill with the same name.
+### Codex and Gemini CLI
+
+Both read the source skills directly. Run this from the repository root. It adds
+one symlink per skill and never replaces an existing one:
 
 ```bash
-DSTACK_REPO=$(pwd)
-DSTACK_CODEX_SKILLS_DIR="${CODEX_HOME:-$HOME/.codex}/skills"
-
-mkdir -p "$DSTACK_CODEX_SKILLS_DIR"
-
-for source_dir in "$DSTACK_REPO"/skills/*; do
-  [ -f "$source_dir/SKILL.md" ] || continue
-  skill_id=$(basename "$source_dir")
-  target="$DSTACK_CODEX_SKILLS_DIR/$skill_id"
-
-  if [ -e "$target" ] || [ -L "$target" ]; then
-    echo "skip existing: $target"
-    continue
-  fi
-
-  ln -s "$source_dir" "$target"
+for SKILLS_DIR in "${CODEX_HOME:-$HOME/.codex}/skills" "$HOME/.gemini/skills"; do
+  mkdir -p "$SKILLS_DIR"
+  for source_dir in "$(pwd)"/skills/*; do
+    [ -f "$source_dir/SKILL.md" ] || continue
+    target="$SKILLS_DIR/$(basename "$source_dir")"
+    if [ -e "$target" ] || [ -L "$target" ]; then echo "skip existing: $target"; continue; fi
+    ln -s "$source_dir" "$target"
+  done
 done
 ```
 
-Symlinks expose source changes to Codex without copying or rerunning
-`dstack build`. Start a new Codex session after installation or when an active
-session still shows stale metadata. Keep the repository at the same absolute
-path because moving it breaks the links.
-
-Start a new Codex session, then invoke a skill with `$`:
-
-```text
-$using-dstack
-$debugging
-$writing-specs
-```
-
-To verify discovery with the installed Codex CLI:
+A `git pull` is then enough to update them. Keep the repository at the same path,
+because moving it breaks the links, and start a new session to see a change. To
+check that the host sees them:
 
 ```bash
 codex debug prompt-input "verify dstack skills" | rg --fixed-strings 'using-dstack'
-```
-
-Updating the checkout is enough to update linked skills:
-
-```bash
-git pull
-bun install --frozen-lockfile
-bun run validate
-```
-
-`dstack build` and `dstack build --global` remain Claude Code commands; they
-write under `.claude/skills`, not Codex. Direct deployment also does not
-translate host-specific tool names or paths inside a skill body. Review those
-instructions when a workflow explicitly depends on a Claude-only capability.
-
-To uninstall only links pointing into the current checkout, run this from the
-dstack repository root:
-
-```bash
-DSTACK_REPO=$(pwd)
-DSTACK_CODEX_SKILLS_DIR="${CODEX_HOME:-$HOME/.codex}/skills"
-
-for target in "$DSTACK_CODEX_SKILLS_DIR"/*; do
-  [ -L "$target" ] || continue
-  link_source=$(readlink "$target")
-
-  case "$link_source" in
-    "$DSTACK_REPO"/skills/*) unlink "$target" ;;
-  esac
-done
-```
-
-### Installing skills into Gemini CLI
-
-Gemini CLI discovers agent skills from `~/.gemini/skills`, so it is a direct
-source consumer on the same terms as Codex ([ADR-0029](docs/adr/0029-portable-source-consumption.md)):
-the same additive symlink loop works, with the target directory changed.
-
-```bash
-DSTACK_REPO=$(pwd)
-DSTACK_GEMINI_SKILLS_DIR="$HOME/.gemini/skills"
-
-mkdir -p "$DSTACK_GEMINI_SKILLS_DIR"
-
-for source_dir in "$DSTACK_REPO"/skills/*; do
-  [ -f "$source_dir/SKILL.md" ] || continue
-  skill_id=$(basename "$source_dir")
-  target="$DSTACK_GEMINI_SKILLS_DIR/$skill_id"
-
-  if [ -e "$target" ] || [ -L "$target" ]; then
-    echo "skip existing: $target"
-    continue
-  fi
-
-  ln -s "$source_dir" "$target"
-done
-```
-
-`gemini skills link <path>` links one skill natively and is equivalent for a
-single directory; the loop above is the bulk form and matches the layout Codex
-already uses.
-
-To verify discovery — each dstack skill should report `[Enabled]` with a
-`Location:` under `~/.gemini/skills`:
-
-```bash
 gemini skills list | rg --fixed-strings 'using-dstack'
 ```
 
-The same caveat as Codex applies, and it is not cosmetic: format compatibility
-is not semantic translation. A skill body naming a Claude-only tool
-(`Agent`, `Skill`, `AskUserQuestion`) or a `.claude/` path stays limited on
-Gemini until that skill documents a host-neutral route. Discovery being green
-says the catalog loaded, not that every workflow runs.
+Reading the format is not translating the content. A skill that names a
+Claude-only tool (`Agent`, `Skill`, `AskUserQuestion`) or a `.claude/` path stays
+limited on another host.
 
-Uninstall is the Codex block above with `DSTACK_GEMINI_SKILLS_DIR` substituted.
+To uninstall, remove only the links that point into this checkout:
 
-### Installing skills into Claude config dirs (incl. alternate model setups)
+```bash
+for target in "${CODEX_HOME:-$HOME/.codex}/skills"/* "$HOME/.gemini/skills"/*; do
+  [ -L "$target" ] || continue
+  case "$(readlink "$target")" in "$(pwd)"/skills/*) unlink "$target" ;; esac
+done
+```
+
+### Antigravity CLI
+
+It keeps its own copy of the source skills, so copy again after each change:
+
+```bash
+mkdir -p ~/.gemini/antigravity-cli/skills
+for s in skills/*/; do
+  rsync -a --exclude='__pycache__' "$s" ~/.gemini/antigravity-cli/skills/"$(basename "$s")"/
+done
+```
+
+### Claude config dirs (incl. alternate model setups)
 
 `bun run build` renders every skill to `./.claude/skills/` (the per-project
 install). To make the skills available in a user Claude config dir — the default
@@ -329,40 +264,17 @@ for DIR in ~/.claude ~/.claude-zai ~/.claude-helium ~/.claude-kimi; do rm -rf "$
 > manual copy above targets the flat `~/.claude/skills/<id>/` layout and the
 > alternate config dirs, which `--global` does not reach.
 
-### Installing skills into Claude.ai (web)
+### claude.ai (web)
 
-Every target above is a directory this repo can write to. Claude.ai is not: an
-uploaded skill is a **copy**, and nothing on claude.ai re-reads this repository.
-A skill changed here reaches the web account only when someone uploads it.
-
-Package one zip per rendered skill, then upload through **sidebar → Customize →
-Skills**:
-
-```bash
-bun run build                                    # render to ./.claude/skills/
-
-OUT=/tmp/dstack-skill-zips
-rm -rf "$OUT" && mkdir -p "$OUT"
-cd .claude/skills
-for d in */; do zip -qr "$OUT/${d%/}.zip" "${d%/}"; done
-```
-
-The one rule worth knowing before you start: **`Add → Upload a skill` batches
-new skills, but stops at the first name that already exists** and drops the
-rest of the batch. Updates therefore go one skill at a time, either by
-confirming *Upload and replace* or through the skill's **⋮ → Replace**. Both
-replace in place; neither duplicates.
-
-Full procedure — packaging, choosing what changed, the collision rules, how to
-verify a bundled skill actually arrived whole, and the native-file-picker trap
-that freezes an automated browser session — is in
+An uploaded skill is a copy that never re-reads this repository, so a changed
+skill is stale there until someone uploads it again. Packaging, choosing what
+changed, and the rule that updates go one skill per upload are in
 [`docs/procedures/claude-web-skill-sync.md`](docs/procedures/claude-web-skill-sync.md).
 
 ## Configuration (optional)
 
-dstack runs with defaults and needs no configuration. The only opt-in
-today is local telemetry. Copy `.env.example` to `.env` and uncomment
-the variable to enable it. Bun loads `.env` automatically on every
+dstack runs with defaults and needs no configuration. Two variables are
+optional. Copy `.env.example` to `.env` and uncomment the one you want. Bun loads `.env` automatically on every
 command. `.env` is gitignored so any local secrets you add later stay
 local.
 
@@ -381,21 +293,16 @@ dstack/
 ├── VERSION            # Current dstack version
 ├── CHANGELOG.md       # Release notes
 ├── .env.example       # Template for optional env vars (copy to .env)
-├── docs/              # ARCHITECTURE, adr/, specs/, plans/
-│   ├── adr/           # Architecture Decision Records
-│   ├── specs/         # skill-spec, render-spec, install-spec, host-spec
-│   └── plans/v1/      # Roadmap, deferred items, status
+├── docs/              # Start at docs/README.md
 ├── src/               # TypeScript source code
 │   ├── domain/        # Core types, no input/output operations
 │   ├── application/   # Use cases that orchestrate the domain
 │   ├── adapters/      # Code that talks to filesystem, Claude Code, CLI
 │   └── observability/ # Telemetry (logging to file, opt-in only)
-├── packages/browse/   # Browser automation (separate package, planned)
 ├── skills/            # Skill definitions — the product
 └── test/              # Tests (unit, contract, integration)
 ```
 
 ## License
 
-License is not yet decided. Do not redistribute this code until a
-license is chosen.
+Apache-2.0. See [LICENSE](LICENSE).

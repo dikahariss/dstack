@@ -37,15 +37,7 @@ export function scaffoldSkill(
   filesWritten.push(skillMdPath);
 
   if (type === 'hybrid' || type === 'deterministic') {
-    const scriptsDir = join(skillDir, 'scripts');
-    mkdirSync(scriptsDir);
-    const placeholder = join(scriptsDir, 'README.md');
-    writeFileSync(
-      placeholder,
-      `# scripts/\n\nDrop executable helpers here. Reference them from SKILL.md.\n`,
-      'utf-8',
-    );
-    filesWritten.push(placeholder);
+    mkdirSync(join(skillDir, 'scripts'));
   }
 
   return { skillId: id.value, skillDir, filesWritten };

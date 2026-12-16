@@ -9,9 +9,8 @@
  * Commands:
  *   dstack build                  — render all skills, install to default root
  *   dstack render <skill-id>      — render one skill, write to stdout
- *   dstack install [--local|--global]  — install previously rendered output
  *
- * See src/adapters/cli/README.md.
+ * `dstack --help` lists the rest. Exit codes: 0 ok, 1 failure, 2 usage.
  */
 
 import { homedir } from 'node:os';

@@ -9,12 +9,13 @@
  * test creates a fresh mkdtemp subdir and cleans up afterward.
  */
 import { describe, test, expect, beforeEach, afterEach } from 'bun:test';
-import { mkdirSync, mkdtempSync, rmSync, existsSync, readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { Installer, RenderedSkill } from '@domain/host/ports';
 
 const ALLOWED_PARENT = join(homedir(), '.dstack/skills');
+const RENDERED = '---\nname: beta\ndescription: b\nmetadata:\n  dstack:\n    version: 0.1.0\n---\nbody';
 
 function result(path: string, content: string): RenderedSkill {
   return {
@@ -67,12 +68,30 @@ export function runInstallerContract(name: string, factory: () => Installer): vo
       const installer = factory();
       await installer.install(outputRoot, [
         result('alpha/SKILL.md', 'a'),
-        result('beta/SKILL.md', 'b'),
+        result('beta/SKILL.md', RENDERED),
       ]);
       const report = await installer.install(outputRoot, [result('alpha/SKILL.md', 'a')]);
       expect(report.removed).toBe(1);
       expect(existsSync(join(outputRoot, 'beta'))).toBe(false);
       expect(existsSync(join(outputRoot, 'alpha/SKILL.md'))).toBe(true);
+    });
+
+    test('keeps folders that dstack did not render', async () => {
+      const foreign = {
+        'no-frontmatter': 'plain text',
+        'other-author': '---\nname: other-author\ndescription: mentions metadata.dstack\nmetadata: x\n---\nbody',
+        'broken-yaml': '---\nname: [\n---\nbody',
+      };
+      for (const [id, content] of Object.entries(foreign)) {
+        mkdirSync(join(outputRoot, id));
+        writeFileSync(join(outputRoot, id, 'SKILL.md'), content);
+      }
+      mkdirSync(join(outputRoot, 'no-skill-file'));
+      const report = await factory().install(outputRoot, [result('alpha/SKILL.md', 'a')]);
+      expect(report.removed).toBe(0);
+      for (const id of [...Object.keys(foreign), 'no-skill-file']) {
+        expect(existsSync(join(outputRoot, id))).toBe(true);
+      }
     });
 
     test('rejects writes whose output root is outside the allow-list', async () => {

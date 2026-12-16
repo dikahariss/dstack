@@ -68,5 +68,5 @@ consumption. If Codex later needs a transform, implement the existing
 - [ADR-0002](0002-single-host-v0.md) — superseded single-host assumption.
 - [ADR-0014](0014-metadata-namespace.md) — portable spec frontmatter.
 - [ADR-0017](0017-bundled-resources.md) — portable bundled resources.
-- [v2 D12](../plans/v2/DEFERRED.md#d12--multi-host-renderer-adapters-gemini-cli-codex-cursor-goose)
+- [DEFERRED D12](../DEFERRED.md)
   — renderer trigger retained by this decision.

@@ -58,7 +58,7 @@ renderer's output frontmatter contains only:
   `metadata`.
 - The experimental spec field `allowed-tools` when set, as a
   space-separated string (see ADR-0014's sibling
-  [ROADMAP M23](../plans/v2/ROADMAP.md#m23-fix-allowed-tools-to-space-separated-string)).
+  v2 milestone M23).
 
 All dstack-only metadata sits under `metadata.dstack`:
 

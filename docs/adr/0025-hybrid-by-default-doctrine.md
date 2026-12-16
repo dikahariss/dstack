@@ -98,5 +98,4 @@ it harmlessly under metadata.dstack.
 
 - [ADR-0015](0015-type-taxonomy-adoption.md) — the type axis this sits beside.
 - [docs/skill-quality-playbook.md](../skill-quality-playbook.md) §1.15.
-- [docs/plans/v4/RESEARCH.md](../plans/v4/RESEARCH.md) — band analysis.
-- [docs/plans/v4/skill-hybrid-by-default-plan.md](../plans/v4/skill-hybrid-by-default-plan.md) — rollout.
+- `docs/plans/v4/` — band analysis and rollout, in tag `v0.2.0`.

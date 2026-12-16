@@ -1,6 +1,6 @@
 # ADR-0017 — Bundled resources support (`scripts/`, `references/`, `assets/`)
 
-- **Status:** Accepted
+- **Status:** Accepted. Script paths follow [ADR-0032](0032-calibration-for-the-5-5-models.md) rule 9: `<skill_dir>`, not relative to the skill root (noted 2026-12-16).
 - **Date:** 2026-05-17
 - **Reversibility:** Moderate. Removing bundled support means dropping
   the installer's recursive walk plus the path-policy check. Skills
@@ -149,7 +149,7 @@ transforms.
 
 Do not bundle compiled binaries automatically. Scripts written in
 Python (PEP 723 inline deps), Node (via `npx`), or shell are
-sufficient for v2. See [v2 DEFERRED D15](../plans/v2/DEFERRED.md) for
+sufficient for v2. See [DEFERRED D15](../DEFERRED.md) for
 when compiled binaries become relevant.
 
 ## Reversibility
@@ -182,7 +182,6 @@ many skills depend on bundled resources.
 - [ADR-0005](0005-bun-runtime.md) — the "no bash orchestrator"
   decision. Bundled scripts are author-supplied (Python/shell/JS);
   dstack itself does not orchestrate them.
-- [v2 ROADMAP M25, M26, M29](../plans/v2/ROADMAP.md) — the milestones
-  that implement this ADR.
-- [v2 DEFERRED D15](../plans/v2/DEFERRED.md) — the bundled-binary
+- v2 milestones M25, M26 and M29 implemented this ADR.
+- [DEFERRED D15](../DEFERRED.md) — the bundled-binary
   pattern that this ADR explicitly does not cover.

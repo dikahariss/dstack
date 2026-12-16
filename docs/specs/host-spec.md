@@ -20,7 +20,7 @@ This spec is one of four. The others are:
 | Direct source consumer | A compatible runtime, such as Codex, that discovers portable source directories without entering this pipeline. |
 | Host adapter | The TypeScript code that produces output for one specific host. Located under `src/adapters/<host-name>/`. |
 | Tool | A capability the host provides to the LLM. Examples: `Bash`, `Edit`, `Read`. |
-| Tool registry | The list of tool names the host recognizes. Skills are validated against this list. |
+| Tool registry | The list of tool names the host recognizes. A skill that names another tool gets a build warning. |
 | Frontmatter | A YAML block at the top of a Markdown file, between `---` fences. |
 | Output root | The directory under which the host expects rendered skills to live. Example: `~/.claude/skills/` for Claude Code. |
 | Renderer | A component that implements the `HostRenderer` port for one specific host. See [render-spec.md](render-spec.md). |
@@ -35,7 +35,6 @@ containing at least these files:
 | `<HostName>Renderer.ts` | Implements the `HostRenderer` port. Produces a `RenderResult` for one skill. See [render-spec.md](render-spec.md). |
 | `tools.ts` | Exports the tool registry: the list of tool names this host recognizes. |
 | `tokens.ts` (optional) | Token counting for this host's models. If absent, the adapter falls back to a default counter. |
-| `README.md` | Explains what the adapter knows and what it does not know. |
 
 Each new host also requires registration in `src/adapters/cli/main.ts`
 so that the CLI can select it.
@@ -66,9 +65,10 @@ Each host adapter exports a constant `<HOST_NAME>_TOOLS` of type
 `readonly string[]`. The list is the authoritative set of tool names
 this host's harness recognizes.
 
-When a skill declares `allowed-tools` in `SKILL.md`, the renderer
-checks every entry against this list. An entry that is not in the list
-causes `UnknownToolError`. See [skill-spec.md](skill-spec.md) and
+When a skill declares `allowed-tools` in `SKILL.md`, `BuildSkill`
+checks every entry against this list. An entry that is not in it raises
+an `unknown-tool` warning. `Tool(pattern)` is checked by its tool name,
+and `mcp__*` is always accepted. See [skill-spec.md](skill-spec.md) and
 [render-spec.md](render-spec.md).
 
 ### Why an explicit list (not a regex)
@@ -76,7 +76,7 @@ causes `UnknownToolError`. See [skill-spec.md](skill-spec.md) and
 The list is explicit, not pattern-based. The reasons:
 
 1. Typos in tool names are a real failure mode. An explicit list
-   catches `Bsh` (typo for `Bash`) immediately.
+   shows `Bsh` (typo for `Bash`) at build time.
 2. The set of tools is small and changes rarely.
 3. An explicit list is a useful reference for skill authors.
 
@@ -128,7 +128,6 @@ For Claude Code, the standard locations are:
 | Global (per-user) | `~/.claude/skills/dstack/` |
 
 The CLI chooses between local and global based on the `--global` flag.
-See `src/adapters/cli/README.md`.
 
 The renderer emits paths relative to the output root. The installer
 joins them and writes the files. See
@@ -160,7 +159,7 @@ the portable source directories. Codex receives the `SKILL.md` and bundled
 resources unchanged. This proves format discovery only; Claude-specific
 tool names or paths inside the body are not translated. See
 [ADR-0029](../adr/0029-portable-source-consumption.md) and
-[Installing skills into Codex](../../README.md#installing-skills-into-codex).
+[Codex and Gemini CLI](../../README.md#codex-and-gemini-cli).
 
 ### Claude Code tool registry
 
@@ -169,7 +168,7 @@ The authoritative list is `CLAUDE_CODE_TOOLS` in
 2026-06-14 (`Agent`, `Bash`, `Read`, `Write`, `Edit`, `Grep`, `Glob`,
 `Skill`, `Workflow`, the `Task*` family, `Web*`, and the
 plan/worktree/cron/monitor tools). MCP tools (`mcp__<server>__<tool>`)
-are excluded: they are user/server-specific, not first-party host tools.
+are accepted without being listed, because they differ per machine.
 
 That file is the single source of truth — this spec does not duplicate
 the list. When Anthropic adds, renames, or removes a first-party tool,
@@ -177,15 +176,13 @@ update `tools.ts`.
 
 ## How to add a new host renderer
 
-Do this only when ADR-0029's trigger fires: a real workflow requires a
-host-specific representation that portable source consumption cannot
+Do this when a real workflow requires a host-specific representation that portable source consumption cannot
 express. Do not add a renderer merely to select another install directory.
 
 ### Step 1. Create the adapter folder
 
 ```
 src/adapters/<host-name>/
-├── README.md
 ├── <HostName>Renderer.ts
 └── tools.ts
 ```
@@ -221,13 +218,8 @@ Update `src/adapters/cli/main.ts` to:
 ### Step 5. Write contract tests
 
 Add a file `test/contract/<HostName>Renderer.contract.test.ts` that
-runs the shared `HostRenderer` contract suite (planned milestone M8).
+runs the shared suite in `test/contract/HostRenderer.contract.ts`.
 The new adapter and the Claude Code adapter must pass the same suite.
-
-### Step 6. Document the adapter
-
-The adapter's `README.md` lists what the adapter knows and what it
-does not know. Reference this document for the format.
 
 ## Why we have not added other renderer adapters yet
 
@@ -263,8 +255,6 @@ The following are adapter-local. The domain layer never sees them.
   port-bound entity.
 - [ADR-0029](../adr/0029-portable-source-consumption.md) — why compatible
   direct consumers do not require a host adapter.
-- [ADR-0002](../adr/0002-single-host-v0.md) — why only Claude Code
-  ships at v0.
 - [ADR-0008](../adr/0008-sandbox-detection-at-adapter.md) — example of
   a platform quirk that lives in the adapter.
 - [skill-taxonomy.md](../skill-taxonomy.md) — design framework that may

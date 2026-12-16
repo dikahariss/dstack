@@ -1,6 +1,6 @@
 # ADR-0009 — Each skill ships a contract (inputs / outputs / tools)
 
-- **Status:** Accepted
+- **Status:** Accepted in part. The format is now set by ADRs 0012, 0014 and 0016; `inputs` and `outputs` are not parsed; an unknown tool warns ([ADR-0033](0033-decisions-that-can-move.md), noted 2026-12-16).
 - **Date:** 2026-05-13
 - **Reversibility:** Cheap. The contract is a YAML schema. Loosening it
   is backwards-compatible. Tightening it requires data migration.

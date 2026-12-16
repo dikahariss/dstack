@@ -432,14 +432,7 @@ export class FileSkillRepository implements SkillRepository {
     lineOffset: number,
   ): readonly string[] {
     const candidate = raw['allowed-tools'];
-    if (candidate === undefined) {
-      throw new SkillSpecError(
-        errId,
-        'allowed-tools',
-        'must be a space-separated string or array of tool names',
-        this.locateField('allowed-tools', sourcePath, contents, lineCounter, lineOffset),
-      );
-    }
+    if (candidate === undefined) return [];
     if (typeof candidate === 'string') {
       const parts = candidate.split(/\s+/).filter((s) => s.length > 0);
       if (parts.length === 0) {

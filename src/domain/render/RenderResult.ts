@@ -22,6 +22,8 @@ export type WarningKind =
   | 'overlapping-trigger'
   | 'include-cycle-broken'
   | 'token-near-budget'
+  | 'token-over-budget'
+  | 'unknown-tool'
   | 'comprehensive-skill'
   | 'type-structure-mismatch'
   | 'missing-spine'

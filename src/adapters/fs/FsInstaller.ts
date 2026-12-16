@@ -11,6 +11,7 @@ import {
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { Installer, InstallReport, RenderedSkill } from '@domain/host/ports';
+import { installedDstackVersion } from './installed';
 import { assertAllowed } from './paths';
 
 /**
@@ -24,9 +25,9 @@ import { assertAllowed } from './paths';
  * Counters:
  *   - "written" counts every newly-written or modified file (SKILL.md plus bundled).
  *   - "skipped" counts files whose on-disk content already matches.
- *   - "removed" counts top-level skill directories that no longer correspond
- *     to any item; cleaned up after writes succeed so a transient build does
- *     not delete state.
+ *   - "removed" counts top-level directories dstack rendered earlier that no
+ *     longer correspond to any item; cleaned up after writes succeed so a
+ *     transient build does not delete state. Other people's skills stay.
  *
  * Path policy enforced via `assertAllowed`. Bundled relative paths were
  * already screened by the repository's path policy (ADR-0017).
@@ -100,7 +101,7 @@ export class FsInstaller implements Installer {
       if (entry.startsWith('.')) continue;
       const dir = join(root, entry);
       if (!statSync(dir).isDirectory()) continue;
-      if (!expectedDirs.has(entry)) {
+      if (!expectedDirs.has(entry) && installedDstackVersion(dir) !== undefined) {
         rmSync(dir, { recursive: true, force: true });
         removed++;
       }

@@ -19,6 +19,7 @@ import { Host } from '@domain/host/Host';
 import { BuildCatalog } from '@app/BuildCatalog';
 import { InstallSkills } from '@app/InstallSkills';
 import { FileSkillRepository } from '@adapters/fs/FileSkillRepository';
+import { diagnose } from '@adapters/cli/doctor';
 import { FsInstaller } from '@adapters/fs/FsInstaller';
 import { ClaudeCodeRenderer } from '@adapters/claude-code/ClaudeCodeRenderer';
 import { CLAUDE_CODE_TOOLS } from '@adapters/claude-code/tools';
@@ -82,6 +83,27 @@ describe('integration: build and install', () => {
     expect(existsSync(join(outputRoot, 'beta/SKILL.md'))).toBe(true);
     expect(readFileSync(join(outputRoot, 'alpha/SKILL.md'), 'utf-8')).toContain('name: alpha');
     expect(readFileSync(join(outputRoot, 'beta/SKILL.md'), 'utf-8')).toContain('beta prompt body');
+  });
+
+  test('doctor reports an outdated install and ignores skills dstack did not render', async () => {
+    writeFixtureSkill(skillsRoot, 'alpha', 'alpha prompt body');
+    const repo = new FileSkillRepository(skillsRoot);
+    const renderer = new ClaudeCodeRenderer();
+    const telemetry = new NoopTelemetry();
+    const host = new Host('claude-code', outputRoot, { knownTools: CLAUDE_CODE_TOOLS });
+    const results = await new BuildCatalog(repo, renderer, telemetry).execute({ host, now: new Date(0) });
+    await new InstallSkills(new FsInstaller(), telemetry).execute({ outputRoot, results });
+    mkdirSync(join(outputRoot, 'foreign'));
+    writeFileSync(join(outputRoot, 'foreign/SKILL.md'), '---\nname: foreign\ndescription: x\n---\nbody');
+
+    const check = () => diagnose({ repo, renderer, telemetry, host, installRoot: outputRoot });
+    expect((await check()).rows).toEqual([{ id: 'alpha', status: 'OK', issues: [] }]);
+
+    const installed = join(outputRoot, 'alpha/SKILL.md');
+    writeFileSync(installed, readFileSync(installed, 'utf-8').replace('version: 0.1.0', 'version: 0.0.1'));
+    const report = await check();
+    expect(report.exitCode).toBe(1);
+    expect(report.rows[0]!.issues[0]).toContain('source 0.1.0, installed 0.0.1');
   });
 
   test('renders and installs 100 minimal skills under 1 second', async () => {

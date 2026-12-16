@@ -1,6 +1,6 @@
 # ADR-0003 — Skills are YAML + Markdown, not templates
 
-- **Status:** Accepted
+- **Status:** Accepted. The two-file layout was replaced by [ADR-0013](0013-single-file-skill-md.md) (noted 2026-12-16).
 - **Date:** 2026-05-13
 - **Reversibility:** Moderate. Skills can be migrated to a template
   format with a script. The harder part is updating any code that

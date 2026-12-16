@@ -94,7 +94,7 @@ declarations are the inputs to the dangerous-combination check.
 
 ### Validation rules tied to the new fields
 
-The validator (M27 + M29 in [v2 ROADMAP](../plans/v2/ROADMAP.md))
+The validator (v2 milestones M27 and M29)
 runs these checks:
 
 | Rule | Severity | Trigger |
@@ -171,5 +171,4 @@ under `metadata.dstack.*` and other tools ignore them.
   comprehensive-skill warning threshold.
 - [ADR-0014](0014-metadata-namespace.md) — namespace these fields
   live under.
-- [v2 ROADMAP M27, M28, M29](../plans/v2/ROADMAP.md) — the milestones
-  that implement this ADR.
+- v2 milestones M27, M28 and M29 implemented this ADR.

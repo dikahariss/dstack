@@ -1,7 +1,8 @@
 /**
  * Telemetry is the port through which domain and application code emit
  * structured events. The default implementation discards them; opt-in
- * implementations persist locally. See ADR-0006.
+ * implementations persist locally. See ADR-0006. Events carry ids and counts,
+ * never prompts, file contents, or secrets.
  *
  * The event union is closed by design — adding a new event type requires
  * a code change, which surfaces in code review. This is more friction than
@@ -11,8 +12,7 @@
 export type TelemetryEvent =
   | SkillRenderedEvent
   | CatalogBuiltEvent
-  | SkillsInstalledEvent
-  | BuildFailedEvent;
+  | SkillsInstalledEvent;
 
 export interface SkillRenderedEvent {
   readonly kind: 'skill_rendered';
@@ -34,12 +34,6 @@ export interface SkillsInstalledEvent {
   readonly written: number;
   readonly skipped: number;
   readonly removed: number;
-}
-
-export interface BuildFailedEvent {
-  readonly kind: 'build_failed';
-  readonly errorName: string;
-  readonly skillId?: string;
 }
 
 export interface Telemetry {

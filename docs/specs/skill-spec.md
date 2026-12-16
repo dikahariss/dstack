@@ -62,11 +62,12 @@ name: string
 description: string
   # One paragraph. Used in skill listings. Up to 1024 characters.
 
+# OPTIONAL (top-level)
+
 allowed-tools: string | [string]
   # Either a space-separated string ("Read Bash Edit") or a YAML list.
-  # Each name must be in the host's tool registry — see host-spec.md.
-
-# OPTIONAL (top-level)
+  # `Tool(pattern)` and `mcp__*` are accepted; use a YAML list when a
+  # pattern contains a space. An unknown name is a build warning.
 
 license: string
   # License name or pointer (e.g. "MIT", "Apache-2.0").
@@ -82,14 +83,15 @@ metadata:
   dstack:
     version: string
       # Semantic version: "1.0.0", "0.2.1", "2.0.0".
-      # Bumped on every behavior change. See "Versioning rule" below.
-
-    context_budget_tokens: integer
-      # Body-only token ceiling. Default if omitted: 4000.
-      # Hard ceiling: 5000 (per ADR-0016). Bundled resources are not
-      # counted; they load on demand.
+      # See "Versioning rule" below.
 
     # OPTIONAL (under metadata.dstack)
+
+    context_budget_tokens: integer
+      # Target size of the body. Default 4000, at most 5000 (ADR-0016).
+      # Going over it is a build warning. Put critical text first: Claude
+      # Code brings back only the first 5000 tokens after a compaction.
+      # Bundled resources are not counted; they load on demand.
 
     type: deterministic | semantic | hybrid | schema-semantic
       # The computation type. If omitted, the parser infers from
@@ -102,12 +104,12 @@ metadata:
       # How autonomously the skill acts. Defaults to `reactive`.
 
     calibration: deterministic-dominant | workflow | judgment-dominant | schema-meta
-      # Freedom-calibration band (ADR-0025 bands, ADR-0030 governance).
+      # Freedom-calibration band (ADR-0030).
       # Defaults to `workflow`. Independent of `type`. Rendered into output
       # frontmatter so the consuming model sees the band — except for
       # `type: deterministic`, where the type already conveys the ~100% end
-      # and the band is omitted. Moving off `workflow` in EITHER direction
-      # costs one ablation run plus owner approval; see ADR-0030 §5-6.
+      # and the band is omitted. Changing it is an edit with its reason in
+      # the skill's changelog (ADR-0033).
 
     triggers: [string]
       # Natural-language phrases the host may use for routing.
@@ -134,11 +136,12 @@ substitution, no Handlebars.
 If a skill needs to reference a bundled script, do it in plain prose:
 
 ```markdown
-Run `scripts/get_diff.sh` via the Bash tool to fetch the diff.
+Run `bash "<skill_dir>/scripts/get_diff.sh"` to fetch the diff.
 ```
 
-The Installer copies the script verbatim under the skill folder, so the
-relative path the body mentions matches the path Claude sees at runtime.
+The Installer copies the script verbatim under the skill folder. Name its
+interpreter and use `<skill_dir>`, because the working directory at run time
+is the user's project (ADR-0032).
 
 ## Bundled resources
 
@@ -161,7 +164,7 @@ If `metadata.dstack.type` is omitted, the parser infers a type from
 structure ([ADR-0015](../adr/0015-type-taxonomy-adoption.md)):
 
 1. `output_schema` declared → `schema-semantic`.
-2. `scripts/` folder present and body ≤ 500 tokens → `deterministic`.
+2. `scripts/` folder present and body < 500 tokens → `deterministic`.
 3. `scripts/` folder present → `hybrid`.
 4. Otherwise → `semantic` (the ecosystem default).
 
@@ -174,7 +177,7 @@ The combination `type: semantic` + `side_effects: external` +
 an unconstrained LLM with external write access and no reactive gate.
 
 `calibration` is a separate axis from `type`; it is never inferred from
-`type` and never changes it (ADR-0025).
+`type` and never changes it (ADR-0030).
 
 ## Includes
 
@@ -199,9 +202,9 @@ must be referenced by name in the skill that uses it. See
 | `name` matches the directory name | Error | Parse fails. |
 | `name` is unique across all skills | Error | Build fails. |
 | `metadata.dstack.version` is a non-empty string | Error | Parse fails. |
-| Every entry in `allowed-tools` is in the host's tool registry | Error | Build fails. |
+| Every entry in `allowed-tools` is a known host tool | Warning | `unknown-tool`. |
 | `metadata.dstack.context_budget_tokens` is in (0, 5000] | Error | Parse fails. |
-| Rendered body token count ≤ `context_budget_tokens` | Error | Build fails. |
+| Rendered body token count ≤ `context_budget_tokens` | Warning | `token-over-budget`. |
 | SKILL.md body is non-empty | Error | Parse fails. |
 | Each path in `includes` resolves to a real file | Error | Parse fails. |
 | `type: schema-semantic` requires `output_schema` | Error | Build fails (`MissingOutputSchemaError`). |
@@ -211,7 +214,11 @@ must be referenced by name in the skill that uses it. See
 | `calibration: workflow` or `deterministic-dominant` (non-`deterministic` type) AND body has no list/table/checklist | Warning | `missing-spine` (band-aware; `judgment-dominant` and `schema-meta` exempt). |
 | Body tokens > 90% of budget | Warning | Build continues. |
 | Skill ships ≥ 4 module folders (SkillsBench threshold) | Warning | Build continues. |
-| Legacy `skill.yaml + prompt.md` layout detected | Warning | Build continues; suggest `migrate-v2`. |
+| Description over 120 words | Warning | `long-description`. |
+| A list of 3+ items that does not say whether it is closed | Warning | `closed-enumeration`. |
+| Version history in the body | Warning | `history-in-body`. |
+| Two skills share a trigger phrase | Warning | `overlapping-trigger`. |
+| Legacy `skill.yaml + prompt.md` layout detected | Error | Parse fails; suggests `migrate-v2`. |
 
 ## Example: a real Hybrid skill
 
@@ -219,7 +226,7 @@ must be referenced by name in the skill that uses it. See
 
 ```yaml
 ---
-name: code-review
+name: responding-to-review
 description: Receive code-review feedback with technical rigor...
 allowed-tools: Read Bash Grep Glob Edit
 metadata:
@@ -239,7 +246,7 @@ metadata:
 
 ## Fetch the diff first
 
-Run `scripts/get_diff.sh` via the Bash tool to get the diff that needs
+Run `bash "<skill_dir>/scripts/get_diff.sh"` to get the diff that needs
 review.
 ```
 
@@ -254,8 +261,9 @@ Bump `metadata.dstack.version` when:
 - `context_budget_tokens` increases.
 - A bundled script's interface changes.
 
-Do not bump the version for typo fixes that do not change meaning, or
-for whitespace-only edits.
+Bump once per merged change, not per commit, and add one line to
+`skills/<id>/CHANGELOG.md`. A typo needs neither. `dstack doctor` compares
+versions, so a change without a bump is invisible to it.
 
 dstack uses semantic versioning:
 
@@ -276,7 +284,7 @@ dstack uses semantic versioning:
 
 ## How to add a new field
 
-1. Write an ADR explaining the use case.
+1. Have one real use for it.
 2. Update this document.
 3. Update the parser in `src/adapters/fs/FileSkillRepository.ts`.
 4. Update the validation rules table above.
@@ -297,7 +305,7 @@ dstack uses semantic versioning:
 - [ADR-0013](../adr/0013-single-file-skill-md.md) — single-file source format.
 - [ADR-0014](../adr/0014-metadata-namespace.md) — `metadata.dstack.*` namespace.
 - [ADR-0015](../adr/0015-type-taxonomy-adoption.md) — type / side_effects / agency.
-- [ADR-0025](../adr/0025-hybrid-by-default-doctrine.md) — the `calibration` axis (bands).
-- [ADR-0030](../adr/0030-sonnet5-calibrated-skill-shape.md) — Sonnet-5 skill shape; replaces ADR-0025's governance.
+- [ADR-0030](../adr/0030-sonnet5-calibrated-skill-shape.md) — skill shape and the `calibration` bands.
+- [ADR-0033](../adr/0033-decisions-that-can-move.md) — which limits warn, and how a band changes.
 - [ADR-0016](../adr/0016-per-tier-token-budget.md) — body-only token budget.
 - [ADR-0017](../adr/0017-bundled-resources.md) — bundled-resource contract.

@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Raise individual performance via AI skills + evidence-based content. Skill catalog renderer for Claude Code; see docs/ARCHITECTURE.md.",
+  "description": "Skill catalog renderer for Claude Code.",
   "license": "Apache-2.0",
   "bin": {
     "dstack": "./src/adapters/cli/main.ts"
@@ -15,7 +15,6 @@
     "list": "bun run src/adapters/cli/main.ts list",
     "validate": "bun run src/adapters/cli/main.ts validate",
     "doctor": "bun run src/adapters/cli/main.ts doctor",
-    "install:local": "bun run src/adapters/cli/main.ts install --local",
     "typecheck": "tsc --noEmit",
     "test": "bun test"
   },

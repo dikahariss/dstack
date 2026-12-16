@@ -45,11 +45,9 @@ describe('scaffoldSkill', () => {
     expect(md).toContain('When to use this skill');
   });
 
-  test('hybrid scaffold creates a scripts/ folder with a placeholder', () => {
-    const result = scaffoldSkill(tmpRoot, 'hybrid-demo', 'hybrid');
-    expect(result.filesWritten.length).toBe(2);
+  test('hybrid scaffold creates a scripts/ folder', () => {
+    scaffoldSkill(tmpRoot, 'hybrid-demo', 'hybrid');
     expect(existsSync(join(tmpRoot, 'hybrid-demo', 'scripts'))).toBe(true);
-    expect(existsSync(join(tmpRoot, 'hybrid-demo', 'scripts', 'README.md'))).toBe(true);
   });
 
   test('rejects invalid skill id (uppercase)', () => {

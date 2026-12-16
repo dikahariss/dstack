@@ -39,6 +39,8 @@ The arrow shows what each layer is allowed to depend on.
 |    src/application/BuildCatalog.ts                           |
 |    src/application/BuildSkill.ts                             |
 |    src/application/InstallSkills.ts                          |
+|    src/application/ListCatalog.ts                            |
+|    src/application/ValidateCatalog.ts                        |
 |                                                              |
 |  Each use case is one class. The class receives ports        |
 |  through its constructor. The class has no file system       |
@@ -56,7 +58,8 @@ The arrow shows what each layer is allowed to depend on.
 |    src/domain/render/RenderResult.ts                         |
 |                                                              |
 |  Ports defined here:                                         |
-|    SkillRepository, HostRenderer, Installer, Telemetry       |
+|    SkillRepository, HostRenderer, Installer                  |
+|    (Telemetry lives in src/observability/)                   |
 |                                                              |
 |  No imports outside this layer except standard types         |
 |  (string, Date, URL, Map, etc.). No fs, no fetch.            |
@@ -69,6 +72,7 @@ The arrow shows what each layer is allowed to depend on.
 |    src/adapters/fs/FsInstaller.ts                            |
 |    src/adapters/claude-code/ClaudeCodeRenderer.ts            |
 |    src/observability/FileTelemetry.ts                        |
+|    src/observability/ConsoleTelemetry.ts                     |
 |    src/observability/NoopTelemetry.ts                        |
 +--------------------------------------------------------------+
 ```
@@ -77,23 +81,6 @@ The rule is: **arrows point inward, toward the domain.** The domain layer
 does not know that adapters exist. The application layer only knows
 ports (interfaces). Concrete adapter classes are created at one point
 in the code, called `main.ts` (the wiring point).
-
-## Bounded contexts
-
-A "bounded context" is a group of types that belong together and share a
-vocabulary. dstack has two bounded contexts.
-
-| Context | Where the code lives | How it communicates with dstack core |
-|---|---|---|
-| dstack core (skill catalog) | `src/` | Direct file system writes |
-| browse (browser automation) | `packages/browse/` (planned, not yet implemented) | Child process or HTTP request |
-
-Reason for the split: the browse package will depend on the Playwright
-library and will download a Chromium browser (about 600 megabytes). If
-browse were inside `src/`, every install of dstack would pull in Playwright
-and Chromium, even when the user does not run browser automation. The
-split keeps these dependencies isolated. See
-[ADR-0007](adr/0007-browse-separate-process.md).
 
 ## Domain types in detail
 
@@ -143,13 +130,10 @@ implement them. Each port has one clear job.
 | `SkillRepository` | `src/domain/skill/ports.ts` | `FileSkillRepository` |
 | `HostRenderer` | `src/domain/host/ports.ts` | `ClaudeCodeRenderer` |
 | `Installer` | `src/domain/host/ports.ts` | `FsInstaller` |
-| `Telemetry` | `src/observability/Telemetry.ts` | `NoopTelemetry`, `FileTelemetry` |
+| `Telemetry` | `src/observability/Telemetry.ts` | `NoopTelemetry`, `FileTelemetry`, `ConsoleTelemetry` |
 
-**Rule for creating new ports**: do not add a port until either two
-concrete implementations exist, or one implementation plus one test fake
-exists. A port with one implementation and no test fake is unnecessary
-complexity. Inline the call. Extract a port only when you actually need
-to replace the concrete code. See [ADR-0001](adr/0001-hexagonal-layered.md).
+Add a port when a second implementation or a test needs it. Until then,
+inline the call. See [ADR-0001](adr/0001-hexagonal-layered.md).
 
 ## Use cases (application layer)
 
@@ -165,12 +149,12 @@ class BuildSkill {
   ) {}
 
   async execute(input: { skillId: SkillId; host: Host; now: Date }):
-      Promise<RenderResult> {
+      Promise<RenderedSkill> {
     // Load the skill from the repository.
-    // Check that all tools the skill declares are known to the host.
+    // Reject unsafe type combinations.
     // Call the renderer.
-    // Check that the result fits the token budget.
-    // Return the result.
+    // Warn about unknown tools.
+    // Return the result with the bundled files.
   }
 }
 ```
@@ -180,8 +164,8 @@ This pattern keeps two things explicit:
 1. Which ports each use case needs (the constructor lists them).
 2. What information the operation takes as input (the method parameter).
 
-Tests of use cases create fake ports and pass them into the constructor.
-No real file system, no real Claude Code installation needed for the test.
+Tests run use cases with the real adapters on fixture folders. No Claude
+Code installation is needed.
 
 ## Specifications
 
@@ -222,16 +206,9 @@ read [skill-taxonomy.md](skill-taxonomy.md). That document describes:
   coordination, statefulness, agency level, side-effect profile.
 
 The taxonomy is a reference for design thinking. Its computation type is
-represented by `metadata.dstack.type`; the other axes remain design guidance.
-Changing their schema representation would require a new ADR. The four specs
-listed above describe the current adoption points:
+represented by `metadata.dstack.type`, side effects and agency by their own
+fields; the other axes remain design guidance.
 
-- `skill-spec.md` Section "Computation type" — the schema field that
-  would carry the taxonomy choice.
-- `render-spec.md` Section "Computation type and the renderer" — how
-  rendering would change per type.
-- `host-spec.md` — how host capabilities (such as tool use for
-  schema-constrained output) relate to taxonomy types.
 
 ## Cross-cutting concerns
 
@@ -251,65 +228,32 @@ appends events to `~/.dstack/telemetry/events.jsonl`. See
 ### Security
 
 Adapters that touch the file system check paths against an allowed list.
-The domain never sees absolute paths. See `src/adapters/fs/paths.ts` and
+See `src/adapters/fs/paths.ts` and
 the function `assertAllowed`.
 
 ### Versioning
 
 Each `SKILL.md` carries `metadata.dstack.version`. The renderer copies this
-into the output frontmatter. A future cache or rollback feature can use the
-version to detect changes.
+into the output frontmatter, and `dstack doctor` compares the two. The catalog
+as a whole is versioned by `VERSION` and a git tag.
 
 ### LLM integration
 
 The body of `SKILL.md` is plain Markdown. The renderer does not substitute
 variables, call an LLM at render time, or inject hidden instructions. The
-output file is the body, prefixed with host-specific frontmatter.
+output file is the body with host-specific frontmatter, plus included snippets
+and an output-schema table when the skill declares them.
 
 ## ADR index
 
-Every non-obvious design choice has an Architecture Decision Record (ADR).
-Read in number order if you want the full reasoning.
-
-| Number | Title | Status |
-|---|---|---|
-| [0001](adr/0001-hexagonal-layered.md) | Hexagonal/layered architecture | Accepted |
-| [0002](adr/0002-single-host-v0.md) | Single host (Claude Code) at v0 | Superseded by [0029](adr/0029-portable-source-consumption.md) |
-| [0003](adr/0003-skill-as-data.md) | Skills are YAML+Markdown, not templates | Accepted |
-| [0004](adr/0004-no-template-engine-v0.md) | No template engine, no resolvers at v0 | Accepted |
-| [0005](adr/0005-bun-runtime.md) | Bun + TypeScript everywhere; no bash orchestrator | Accepted |
-| [0006](adr/0006-telemetry-opt-in.md) | Telemetry opt-in, local-only | Accepted |
-| [0007](adr/0007-browse-separate-process.md) | browse lives in its own process boundary | Accepted |
-| [0008](adr/0008-sandbox-detection-at-adapter.md) | Sandbox detection in adapter, not domain | Accepted |
-| [0009](adr/0009-spec-driven-skills.md) | Each skill ships a contract (inputs/outputs/tools) | Accepted |
-| [0010](adr/0010-context-budget.md) | Hard token budget per rendered skill | Superseded by [0016](adr/0016-per-tier-token-budget.md) |
-| [0011](adr/0011-import-path-aliases.md) | Import path aliases for cross-layer references | Accepted |
-| [0012](adr/0012-frontmatter-align-official.md) | Frontmatter alignment with official Agent Skills schema | Accepted |
-| [0013](adr/0013-single-file-skill-md.md) | Single-file `SKILL.md` source format | Accepted |
-| [0014](adr/0014-metadata-namespace.md) | `metadata.dstack.*` namespace for non-standard fields | Accepted |
-| [0015](adr/0015-type-taxonomy-adoption.md) | Adopt four-type computation taxonomy in skill schema | Accepted |
-| [0016](adr/0016-per-tier-token-budget.md) | Per-tier token budget (body ≤ 5000, bundled unlimited) | Accepted |
-| [0017](adr/0017-bundled-resources.md) | Bundled resources support (scripts/, references/, assets/) | Accepted |
-| [0024](adr/0024-catalog-breadth-over-yagni.md) | Catalog breadth over strict YAGNI for proven reference skills | Accepted |
-| [0025](adr/0025-hybrid-by-default-doctrine.md) | Hybrid by default: spine + judgment + calibration flag | Superseded by [0030](adr/0030-sonnet5-calibrated-skill-shape.md) |
-| [0026](adr/0026-broaden-project-purpose.md) | Broaden project purpose: skills + non-skill content | Superseded by [0028](adr/0028-renderer-only-scope.md) |
-| [0027](adr/0027-skill-naming-convention.md) | Skill names state the activity; no bare abbreviations or adjectives | Accepted |
-| [0028](adr/0028-renderer-only-scope.md) | Narrow scope back to renderer-only; remove non-skill content | Accepted |
-| [0029](adr/0029-portable-source-consumption.md) | One renderer, portable source consumption | Accepted |
-| [0030](adr/0030-sonnet5-calibrated-skill-shape.md) | Sonnet-5 calibrated skill shape; ablation replaces the ADR-0025 ratchet | Superseded by [0031](adr/0031-multi-model-calibration.md) (model premise; shape rules and bands stand) |
-| [0031](adr/0031-multi-model-calibration.md) | Multi-model calibration: Opus 5 daily, Sonnet 5 light, Fable 5.1 guard; rules 5–7; history in `CHANGELOG.md` | Superseded in part by [0032](adr/0032-calibration-for-the-5-5-models.md) (models; rules 5–7 and history stand) |
-| [0032](adr/0032-calibration-for-the-5-5-models.md) | Calibration for the 5.5 models: Opus 5.5 first, Sonnet 5.5 second; rules 8–9 | Accepted |
-
-"Accepted" means the decision is in force. If we change our minds, we
-write a new ADR that supersedes the old one. We do not edit accepted
-ADRs.
+See [adr/README.md](adr/README.md).
 
 ## Testing strategy (summary)
 
 Three test tiers:
 
-1. **Unit tests.** Cover domain entities and value objects. No file
-   system, no network. All unit tests run in under 50 milliseconds total.
+1. **Unit tests.** Cover domain types and single adapters, fixtures included.
+   No network. 
 2. **Contract tests.** Every adapter that implements a port must pass
    the same shared test suite for that port. This catches differences
    between two implementations of the same port.
@@ -318,4 +262,4 @@ Three test tiers:
    seconds.
 
 LLM-judge evaluations (where a separate LLM scores the output of a skill)
-are not part of v0 testing. See ADR-0009 and `docs/plans/v1/DEFERRED.md`.
+are not part of `bun test`. See [DEFERRED.md](DEFERRED.md) D3.

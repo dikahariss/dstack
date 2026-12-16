@@ -68,7 +68,7 @@ Open **`claude.ai/customize/skills`** (sidebar → Customize → Skills).
 
 ### New skills — batch them
 
-**Add → Upload a skill**, then hand it every zip at once. Batches of 8 are
+**Add skill → Upload skill**, then hand it every zip at once. Batches of 8 are
 verified; the input is `multiple` and was not tested higher. A clean batch ends
 with a `Uploaded N skills` toast.
 
@@ -91,7 +91,7 @@ path — both replace in place, neither duplicates:
 
 | Path | Steps |
 |---|---|
-| From the list | **Add → Upload a skill** → one zip → confirm **Upload and replace** |
+| From the list | **Add skill → Upload skill** → one zip → confirm **Upload and replace** |
 | From the skill | open the skill → **⋮ → Replace** → one zip |
 
 The warning that the replaced version "can't be restored" is acceptable here
@@ -135,7 +135,7 @@ cannot see or dismiss it, and it freezes the browser session.
 - **Synthetic `element.click()` does not switch the settings panes** — the React
   handlers want a real pointer sequence. Use the snapshot-and-click tool, or
   dispatch `pointerdown/mousedown/pointerup/mouseup/click` with coordinates.
-- **`Add → Upload a skill` is safe.** It renders a dropzone modal whose hidden
+- **`Add skill → Upload skill` is safe.** It renders a dropzone modal whose hidden
   input (`accept=".zip,.skill,.md"`) is already in the DOM. Never click the
   dropzone — locate the input and drive it with the file-upload tool.
 - Element refs from `find` / `read_page` go stale after each re-render. Re-find

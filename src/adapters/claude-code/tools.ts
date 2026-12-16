@@ -2,12 +2,11 @@
  * Tool registry for Claude Code's harness.
  *
  * The authoritative list against which a skill's `allowed-tools` field is
- * validated. Names not in this list raise `UnknownToolError`.
+ * checked. A name not in this list is a build warning (ADR-0033).
  *
  * Synced to the live Claude Code harness tool set (2026-06-14). MCP tools
- * (`mcp__<server>__<tool>`) are deliberately excluded: they are
- * user/server-specific, vary per session, and are not first-party host
- * tools. Update when Anthropic ships, renames, or removes a first-party
+ * (`mcp__<server>__<tool>`) are accepted without being listed: they vary per
+ * machine. Update when Anthropic ships, renames, or removes a first-party
  * tool. The list is explicit rather than a regex — typos in tool names are
  * a real failure mode and the explicit list catches them.
  */

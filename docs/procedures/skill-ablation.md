@@ -1,116 +1,55 @@
-# Skill ablation procedure
+# Comparing two versions of a skill
 
-Required by [ADR-0030](../adr/0030-sonnet5-calibrated-skill-shape.md) §5–6.
-A skill may not change calibration band on argument alone — in either
-direction. This is how the evidence gets made.
+Use this when you want to know whether a rule in a skill earns its place. It is
+required in one case: before removing a rail that guards something unrecoverable
+(data, production, secrets, money), or one in a heavily used skill
+([ADR-0033](../adr/0033-decisions-that-can-move.md)). Any other edit needs only a
+reason in the skill's `CHANGELOG.md`.
 
-## Why this exists
+## Current models
 
-ADR-0025 charged a written rationale for rails and empirical evidence for
-freedom. That asymmetry is a one-way ratchet: by 2026-08-14 the catalog held 13
-`deterministic-dominant` skills against 1 `judgment-dominant`, and no procedure
-had ever removed a rail. ADR-0030 charges both directions the same evidence.
-This document is what makes that price payable rather than prohibitive.
+The one place model names live. Edit this table when they change.
 
-## Model under test
+| Role | Model | Effort | Since |
+|---|---|---|---|
+| Daily | Opus 5.5 | `medium` | 2026-09 |
+| Second | Sonnet 5.5 | `low` or `medium` | 2026-09 |
+| Guards | Haiku 5.5, Fable 5.2 | — | 2026-12 |
 
-State the model and effort in the record. **An ablation run on one model does
-not license a change to a skill used on another**, and that holds in both
-directions.
+Run on the daily model at its daily effort. A skill on the light-model list in
+`docs/ablations/2026-09-invocation-census.md` also runs one task on the second
+model: the stronger model checks without being told, the lighter one can skip it.
+A result from an older model is weaker evidence, not void.
 
-The daily driver is **Opus 5.5** (ADR-0032); run at the effort actually used day
-to day, starting from `medium`, not at `max` — a rail that only earns its place
-at `max` is not earning it in practice. A skill on the light-model spot-check
-list (`docs/ablations/2026-09-invocation-census.md`) re-runs one of its three
-tasks on **Sonnet 5.5**. The two diverge on exactly the point this procedure
-measures: the stronger model checks without being told and pays for being told
-again, while the lighter one at low effort can skip the check. A rail that is
-dead weight on one can be load-bearing on the other — record both columns per
-model. When the daily model changes, write the ADR that names the new one.
+## Steps
 
-## The procedure
+1. **Pick about three tasks.** Past uses of the skill are best. Fixtures are fine
+   when they are realistic and their pass condition is written before the run.
+2. **Make the second version.** To test rails, replace the body with its goal, its
+   guardrails and its exit criteria. Do not delete the skill: that tests discovery,
+   not the rails.
+3. **Run both** from an empty directory or a throwaway repository, never from this
+   one, where the model can read the skill source and the expected answers. Record
+   per task what each version got that the other missed, with tool calls and time
+   when the skill spends them. Set a cost cap first and add up the cost after each
+   phase.
+4. **Decide.** Keep a rail that mattered in at least two of three tasks, or in one
+   when the harm is unrecoverable. Move removed text to `references/`, so restoring
+   it is one edit.
+5. **Record** the result in `docs/ablations/YYYY-MM-<skill>.md`, with model, effort
+   and cost, and one line in the skill's changelog.
 
-### 1. Pick three real tasks
+## When not to trust a result
 
-Three past invocations of the skill, taken from the transcript store under
-`~/.claude/projects` — not invented scenarios. Invented tasks flatter whichever
-version the author already prefers, because the author writes them knowing what
-each version does well.
+- The short version was written thin, so the long one wins by default.
+- One version never did anything better in any task, and nobody asked why.
+- The difference comes from the task or the host, not from the text.
 
-If three real invocations do not exist, the skill has not been used enough to
-have earned rails. Say so in the record and stop; that finding is itself the
-result.
+## Settled, do not repeat without a new reason
 
-The transcript store keeps about 30 days (`cleanupPeriodDays`; raised to 90
-on 2026-09-04). Count eligibility the week the run starts; a record from an
-earlier window, with its task prompts and free version preserved, may be
-re-run when the live store no longer clears the bar. The monthly archive
-under `~/.claude/dstack-census/` holds the raw invocation lines.
-
-### 2. Build the free version
-
-Replace the skill body with its **goal, its guardrails, and its exit
-criteria** — nothing else.
-
-Do **not** delete the skill entirely. Deleting tests skill discovery and
-routing, which is a different question with a different answer. The comparison
-here is *railed instructions* versus *stated intent*, holding discovery fixed.
-
-### 3. Run both, record both columns
-
-Per task, fill a two-column table. **Both columns get filled.**
-
-| Task | Railed run got that free missed | Free run reached that railed never did |
-|---|---|---|
-
-A run with an empty second column usually means the free version was
-under-specified — its goal or exit criteria were too thin — not that the rails
-won. Rewrite the free version and run it again before believing that result.
-
-For skills that spend tool calls or subagents, record **tool-call count and
-wall-clock** alongside quality. A rail that improves nothing and costs three
-extra subagent dispatches is a finding.
-
-### 4. Decide
-
-Restore a rail only when it appears in column one for **at least 2 of 3 tasks**.
-One appearance is noise.
-
-Then set the band from what survived:
-
-| What the runs showed | Band |
+| Question | Answer |
 |---|---|
-| Most rails load-bearing; failure is unrecoverable without them | `deterministic-dominant` |
-| Some load-bearing, most not | `workflow` |
-| Rails changed little; the free version matched or beat it | `judgment-dominant` |
-
-A schema or router skill stays `schema-meta` regardless — its determinism is
-the output shape, not a procedure.
-
-### 5. Record it
-
-Write the run to `docs/ablations/YYYY-MM-<skill>.md` and add one line to the
-skill's `CHANGELOG.md` naming the band, the model, and the file. A band change
-with no record did not happen. Owner approval is recorded in the file —
-"Band move approved by owner: <date>" — before the calibration flag changes
-(ADR-0030 §5).
-
-## What this procedure does not do
-
-It does not measure whether the skill's *goal* is right, whether it triggers
-when it should, or whether its description gets it found. Those are separate
-questions — `/writing-skills` covers the last two.
-
-It also does not settle a skill whose two runs disagree for reasons outside
-the skill. When the difference traces to the model, the harness, or the task
-rather than to the rails, say so and run a fourth task.
-
-## Honesty guard
-
-The failure mode this procedure exists to prevent is running the ablation
-having already decided the answer. Two specific tells:
-
-- The free version was written thin, so the railed version wins by default.
-- Column two is empty in every row, and that was not investigated.
-
-If either is true of a record, the record is not evidence.
+| A size gate in `using-dstack`, to skip the chain for small tasks | Failed on all three models (2026-09) |
+| Dropping the code-per-step rule in `writing-plans` | Kept: without it one task of three produced no plan (2026-09) |
+| Old against new workflow text on Opus 5.5 | No measured difference in 18 runs (2026-12) |
+| Did the September drift rules make sessions faster | Unknown: 4 sessions of the 8 needed |

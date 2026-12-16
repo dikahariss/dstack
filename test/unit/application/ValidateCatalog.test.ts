@@ -48,6 +48,23 @@ describe('ValidateCatalog', () => {
     }
   });
 
+  test('warns on an unknown tool and an exceeded budget instead of failing', async () => {
+    const { repo, validate } = makeValidator('warnings-soft-limits');
+    const [r] = await validate.execute({ skillIds: repo.listIds(), host: HOST, now: NOW });
+    expect(r!.ok).toBe(true);
+    const unknown = r!.warnings.filter((w) => w.kind === 'unknown-tool');
+    expect(unknown.length).toBe(1);
+    expect(unknown[0]!.message).toContain('"Raed"');
+    expect(r!.warnings.map((w) => w.kind)).toContain('token-over-budget');
+    expect(r!.warnings.map((w) => w.kind)).not.toContain('token-near-budget');
+  });
+
+  test('a skill without allowed-tools is valid', async () => {
+    const { repo, validate } = makeValidator('no-tools');
+    const [r] = await validate.execute({ skillIds: repo.listIds(), host: HOST, now: NOW });
+    expect(r!.ok).toBe(true);
+  });
+
   test('captures SkillSpecError per-skill instead of throwing', async () => {
     const { repo, validate } = makeValidator('bad-yaml');
     const ids = repo.listIds();
@@ -88,14 +105,14 @@ describe('ValidateCatalog', () => {
   test('continues past a broken skill to validate the rest', async () => {
     const { validate } = makeValidator('bad-yaml');
     const results = await validate.execute({
-      skillIds: ['syntax-error', 'wrong-type', 'missing-tools'],
+      skillIds: ['syntax-error', 'wrong-type', 'missing-description'],
       host: HOST,
       now: NOW,
     });
     expect(results.map((r) => r.skillId)).toEqual([
       'syntax-error',
       'wrong-type',
-      'missing-tools',
+      'missing-description',
     ]);
     for (const r of results) expect(r.ok).toBe(false);
   });
