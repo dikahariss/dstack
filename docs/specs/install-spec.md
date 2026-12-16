@@ -111,7 +111,8 @@ For each `RenderResult` in the input list:
 
 After writing every result, the installer lists every direct child
 directory under `outputRoot`. For each directory whose name is not in
-the set tracked in Step 3:
+the set tracked in Step 3 and whose `SKILL.md` carries
+`metadata.dstack.version`:
 
 1. Delete the directory recursively.
 2. Increment `removed`.
@@ -174,13 +175,14 @@ comparing byte-for-byte. The check is fast: file reads under
 ## Orphan removal
 
 A directory under `outputRoot` is an "orphan" if no `RenderResult` in
-the current input has a `path` starting with that directory's name.
+the current input has a `path` starting with that directory's name and
+its `SKILL.md` carries `metadata.dstack.version`. Anything else in the
+folder belongs to someone else and is never touched.
 
 Why orphans happen:
 
 - A skill that existed yesterday has been deleted.
 - A skill was renamed.
-- The user pointed the install at a directory that has other content.
 
 The installer removes orphan directories so that the output stays in
 sync with the current skill catalog.
