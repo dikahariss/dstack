@@ -9,7 +9,7 @@ description: |
 allowed-tools: Read Write Edit Bash Grep Glob Agent
 metadata:
   dstack:
-    version: 0.8.4
+    version: 0.8.5
     type: semantic
     side_effects: local
     agency: deliberative
@@ -39,14 +39,14 @@ bun run validate           # check schema + token budget
 bun run build --strict     # render; fail on any warning
 ```
 
-**Name it for the activity, in at most three words** (ADR-0027): prefer a
+**Name it for the activity, in three words if possible** (ADR-0027): prefer a
 gerund — `verifying-before-done`, not `verification`. No bare abbreviation
-(`tdd`), adjective (`careful`), or generic noun (`version`). Three
-hyphen-separated words is a hard ceiling: drop articles first
+(`tdd`), adjective (`careful`), or generic noun (`version`). To get down to
+three, drop articles first
 (`finishing-a-development-branch` → `finishing-development-branch`), then the
 least load-bearing noun (`pdf-to-rag-markdown` → `pdf-to-rag` — the output
-format belongs in the description). **Still ambiguous at three words? The skill
-does too much — split it.** When two skills act on the same object, encode the
+format belongs in the description). Still ambiguous at three? Use a fourth, and
+check whether the skill does two jobs. When two skills act on the same object, encode the
 direction (`requesting-` ↔ `responding-to-`). Renaming an existing skill? Keep
 the old id as a trigger keyword so discovery survives.
 
@@ -75,7 +75,7 @@ metadata:
   dstack:
     version: 0.1.0
     type: semantic                # or deterministic | hybrid | schema-semantic
-    context_budget_tokens: 2500   # body-only ceiling, hard max 5000
+    context_budget_tokens: 2500   # target size of the body, at most 5000
     side_effects: readonly        # readonly | local | external
     agency: reactive              # reactive | deliberative | autonomous
     triggers: [ ... ]
@@ -90,15 +90,16 @@ sections as the skill needs:
 - **The pattern / steps** — tables and prose. Reserve a tiny inline
   flowchart for a genuinely non-obvious decision; dstack skills favor
   tables and numbered lists over diagrams.
-- **Spine + named judgment, then pick a band** (ADR-0025 bands, ADR-0030 governance, playbook §1.15)
+- **Spine + named judgment, then pick a band** (ADR-0030, playbook §1.15)
   — the body needs a deterministic spine (steps + a gate + a
   table/checklist; exact commands where applicable) AND one sentence
   naming where the agent's judgment takes over. Then pick a calibration
   band: `workflow` (~30% det, the default — omit the flag),
   `judgment-dominant` (10–20%), `deterministic-dominant` (60–80%+), or
   `schema-meta`. Set `metadata.dstack.calibration` only when NOT
-  `workflow`. Moving off it in **either** direction costs one ablation run
-  + owner approval, recorded in `CHANGELOG.md` (ADR-0030 §5). Exemplar:
+  `workflow`, with the reason in `CHANGELOG.md`. Compare two versions first only
+  before removing a rail that guards data, production, secrets or money, or one
+  in a heavily used skill (ADR-0033). Exemplar:
   `/responding-to-review` (the reference hybrid: deterministic spine + named judgment).
 - **One example per output shape** — complete, runnable, commented with WHY.
   Two or three deliberately varied ones, labelled illustrative, when the
@@ -107,7 +108,8 @@ sections as the skill needs:
 
 ## Shape rules (ADR-0030, ADR-0031, ADR-0032)
 
-The catalog is calibrated for the models named in ADR-0032. The strongest one
+The catalog is calibrated for the models named in
+`docs/procedures/skill-ablation.md`. The strongest one
 checks and delegates without being told, so an instruction to do more of either
 is paid for and buys nothing. The lighter ones, at low effort, can report done
 without a real check, so the one verification sentence has to be concrete.
@@ -174,7 +176,8 @@ own request wording is Indonesian.
 
 ## Stay within budget
 
-The body has a token ceiling (`context_budget_tokens`, hard max 5000).
+The body has a target size (`context_budget_tokens`, at most 5000). Going over it
+is a build warning.
 Bundled files under the skill folder do not count and load on demand.
 After compaction only the first 5,000 tokens of a skill return, and 25,000 across
 all skills, so put what must survive at the top.
@@ -201,7 +204,7 @@ and `/verifying-before-done`:
    that shows it held.
 3. Re-run **with** the skill. It should now comply.
 4. Still fails? Sharpen the rule or its reason first. Add a named
-   counter-excuse only when a positive rule has measurably failed twice, and
+   counter-excuse only after a run where the positive rule failed, and
    record which run showed it. Evidence for the positive form: the
    `verifying-before-done` ablation found no rail load-bearing; the
    hypothesis that an unmeasured excuse table anchors the model toward the

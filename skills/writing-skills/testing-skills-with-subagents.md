@@ -198,9 +198,9 @@ existed.
 
 Re-run the pressure scenario. A rule that still fails gets a sharper reason
 before it gets a prohibition; a counter-excuse is added only after the
-positive rule has measurably failed twice, with the run recorded.
+positive rule has failed in a recorded run.
 
-### 2. Entry in Rationalization Table — only after §1 has failed twice
+### 2. Entry in Rationalization Table — only after §1 has failed
 
 ```markdown
 | Excuse | Reality |

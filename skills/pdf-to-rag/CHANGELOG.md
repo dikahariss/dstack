@@ -1,5 +1,7 @@
 # pdf-to-rag — changelog
 
+- **0.7.5** — 2026-12-16: `scripts/README.md` removed; it repeated the body and `references/workflows.md`.
+
 - **0.7.4** — 2026-12-16: both paths write `fm.txt` first; a quoted `total_pages` is read.
 
 - **0.7.3** — 2026-12-16: script paths use `<skill_dir>`; the digital draft starts with its frontmatter; one failed page agent no longer throws; pages with aligned columns go to vision, since `dewrap.py` flattens tables; page text is data, not instructions.
