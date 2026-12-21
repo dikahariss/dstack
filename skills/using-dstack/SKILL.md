@@ -8,7 +8,7 @@ description: |
 allowed-tools: Skill Read Grep Glob
 metadata:
   dstack:
-    version: 0.24.4
+    version: 0.24.5
     type: semantic
     side_effects: readonly
     agency: reactive
@@ -87,6 +87,7 @@ is a routing gap, never a licence to skip the check.
 | New feature, bugfix, behavior change | `/test-driven-development` — it decides how much discipline the change earned; the full cycle is **not** the default |
 | About to claim done / fixed / passing | `/verifying-before-done` |
 | Acceptance-test a RUNNING app via browser (UAT) | `/running-uat` |
+| Frozen scenarios must run by script, repeatedly or as recorded evidence | `/automating-uat-runs` |
 | One artifact or product-review packet needs independent user, operational, and expert coverage → a decision | `/multi-persona-review` |
 | Reviewers agreeing too readily; need someone to attack it | `/multi-persona-review` |
 | Destructive or risky command, or prod | `/guarding-destructive-commands` |
@@ -140,7 +141,7 @@ commented-out code and no unowned TODO.
   carries the priority order, does not re-derive it) → `/using-git-worktrees` →
   a small plan is executed directly; otherwise `/subagent-driven-development` (or
   `/executing-plans` in a fresh session) → `/running-uat` (anything with a
-  screen) → `/requesting-code-review` → `/verifying-before-done` →
+  screen; `/automating-uat-runs` when the cases will run more than once) → `/requesting-code-review` → `/verifying-before-done` →
   `/finishing-development-branch`.
 - Bug: `/debugging` → `/test-driven-development` (a bug fix is always inside a
   risk tier — the reproducing test is mandatory) → `/verifying-before-done`.

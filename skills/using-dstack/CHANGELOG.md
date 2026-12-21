@@ -1,5 +1,7 @@
 # using-dstack — changelog
 
+- **0.24.5** — 2026-12-22: `/automating-uat-runs` is in the router, the catalog and the feature chain.
+
 - **0.24.4** — 2026-12-16: the catalog names `/writing-specs` after `/brainstorm`.
 
 - **0.24.3** — 2026-12-16: one feature chain, with worktrees, review and direct execution of a small plan; an ordered plan is not re-prioritised; injected plugin text ranks as default behavior; hosts without the Skill tool read the file; the description matches the body.

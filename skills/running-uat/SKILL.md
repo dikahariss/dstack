@@ -11,7 +11,7 @@ description: >
 allowed-tools: Bash Read Write Edit Agent Skill Glob Grep
 metadata:
   dstack:
-    version: 0.5.3
+    version: 0.5.4
     type: semantic
     calibration: deterministic-dominant
     side_effects: local
@@ -111,9 +111,9 @@ verdict blocks the same way.
    the driver's, and a disagreement is reported.
 
 Drive the browser with the **`/claude-in-chrome`** skill (load its tools via
-`ToolSearch` first), or a Playwright run when the repo already has one and you
-want a headless, repeatable pass. Either is fine. **Claiming UAT without actually
-driving a browser is not.**
+`ToolSearch` first). A run that must repeat, or be shown to someone later, is
+`/automating-uat-runs`. **Claiming UAT without actually driving a browser is
+not UAT.**
 
 ## Evidence — what a PASS must cite
 
