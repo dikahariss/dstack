@@ -12,7 +12,7 @@ description: >
 allowed-tools: Read Grep Glob Write Edit Skill
 metadata:
   dstack:
-    version: 0.5.5
+    version: 0.6.0
     type: semantic
     calibration: deterministic-dominant
     side_effects: local
@@ -73,6 +73,7 @@ frozen **before** implementation starts, whichever path follows.
 | The contract per behaviour: inputs, outputs, rules, errors | the spec | each unstated rule becomes an `unstated-rule` gap, never a guess |
 | Existing tests | the repo's test tree | note it; the set may duplicate what exists |
 | State machines and lifecycles | the spec's model section | a lifecycle with no states written down gets a gap row |
+| A source that is not a versioned file: a screenshot, a chat paste, a temp path | whoever supplied it | copy it into the repo beside the set and cite that path; a set whose oracle can vanish cannot be re-checked |
 | Risk information: what is expensive if it breaks | the spec, the goal, the constraints | rank by impact alone and say so |
 
 **Confirmatory mode.** No spec exists *and* the user has declined to write one:
@@ -176,6 +177,11 @@ from one scenario — "499 accepted *and* row 250 named" is one verdict. What mu
 be singular is the decision rule, not the assertion count. State the oracle's
 channel and value: `HTTP 422, body.code = ROW_LIMIT_EXCEEDED`, not "is rejected".
 
+A `human` or `e2e` case also names a **control**: one observation next to the
+action that must stay as it was. A control earns its place only if a named
+wrong implementation would change it; "the page still loads" does not. Publish
+two of three records, and the control is the third, still unpublished.
+
 Sometimes the honest answer is not a case at all: a property better enforced by
 making the wrong state unrepresentable — a type, a constraint, a lint — belongs
 in the spec as a design change. Say so rather than writing a weaker runtime scan.
@@ -221,7 +227,9 @@ To implementation: **one row at a time** — the top-ranked automated-level case
 needing a component that does not exist cannot be the first failing test.
 
 To acceptance: every user-visible `AC-n` of the spec, plus the `human` rows in
-Given/When/Then, is the list `/running-uat` runs.
+Given/When/Then, is the list `/running-uat` runs. When a stakeholder will read
+or sign the list, render it as the sheet in `references/acceptance-sheet.md`.
+A set that will run more than once goes to `/automating-uat-runs`.
 
 `DRAFT` → `AGREED` needs a named human; the agent never grants it. When a
 criterion is amended, every case citing it reopens — amend through the change
@@ -292,3 +300,5 @@ never thinks of are the point.
   derivation, the non-functional and authority forms, and when to stop.
 - `references/case-set.md` — the output template: columns, ID scheme, gap kinds,
   release effect, run record, and the amend rule.
+- `references/acceptance-sheet.md` — the set as a stakeholder reads and signs
+  it: same ids, blank and filled.

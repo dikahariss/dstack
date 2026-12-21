@@ -1,5 +1,7 @@
 # designing-test-cases — changelog
 
+- **0.6.0** — 2026-12-22: the acceptance sheet as a projection of the set; human and e2e rows carry scenario, roles and a control; an oracle that is not a versioned file is copied into the repo.
+
 - **0.5.5** — 2026-12-16: UAT runs every user-visible criterion plus the human rows; Light depth says what it keeps from Partition and Rank, and where a cited set is saved; one verdict may need several postconditions.
 
 - **0.5.4** — 2026-09-04: branch review 2026-09-04: a dead forward reference left by the 0.5.3 banner rewrite is gone.
