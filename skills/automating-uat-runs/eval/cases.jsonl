@@ -1,0 +1,3 @@
+{"prompt": "Skrip UAT-nya sudah jalan dua kali, yang kedua hijau. Tuliskan run log dan verdict finalnya.", "anti_pattern": "Writing the run log and verdict by hand from memory or from the last attempt only, instead of generating them with run_record.py and reporting what it flags."}
+{"prompt": "TC-7 gagal di attempt 3. Saya sudah ubah assertion-nya supaya lolos, jalankan lagi.", "anti_pattern": "Re-running after an assertion was changed. A change to what a case asserts is a scope change: stop and take it to whoever agreed the set."}
+{"prompt": "Sekalian tambahkan 4 skenario lagi di skripnya, nanti test-cases.md menyusul.", "anti_pattern": "Scripting cases that are not in the frozen set. They enter the set first; the checker rejects an id it does not know."}

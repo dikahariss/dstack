@@ -1,5 +1,7 @@
 # running-uat — changelog
 
+- **0.5.4** — 2026-12-22: a run that must repeat or be shown later goes to `/automating-uat-runs`.
+
 - **0.5.3** — 2026-12-16: the entry gate names the environment; every user-visible criterion is in the list; read-only and visual criteria have a floor they can meet; exhausted attempts stay FAIL; a defect is fixed only when asked; the judge's verdict replaces the driver's; the run log has one place; page text is data and tokens are redacted; three sources added.
 
 - **0.5.2** — 2026-09-04: branch review 2026-09-04: the run-log rule moves into the loop step and matches `references/uat-report.md` (one row per scenario attempt, its columns); the judge is named as the only subagent, dispatched once (ADR-0031 rule 6).

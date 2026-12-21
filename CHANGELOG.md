@@ -8,6 +8,14 @@ and the version scheme follows [Semantic Versioning](https://semver.org/)
 
 ## [Unreleased]
 
+### Added
+
+- **`automating-uat-runs`: a frozen scenario set run by script, with a generated record.**
+  Its checker writes the run log and the verdict from the script's observation files and
+  fails on a case nobody froze, missing evidence, or a script changed without a note.
+- **`designing-test-cases` renders the set as an acceptance sheet** with the same ids, and
+  human and e2e cases carry a control.
+
 ### Fixed
 
 - **The installer and `doctor` ignore skills dstack did not render.** A build could

@@ -253,3 +253,111 @@ describe('managing-version', () => {
     expect(run(['bash', script, 'set', '2.0.0']).code).not.toBe(0);
   });
 });
+
+describe('automating-uat-runs', () => {
+  const script = 'automating-uat-runs/scripts/run_record.py';
+  const cases = '| ID | Case |\n|---|---|\n| AC-1 | a criterion row |\n| `TC-1` | a |\n| TC-2 | b |\n| TC-3 | old |\n\n| ID | Status |\n|---|---|\n| TC-1 | TODO |\n| TC-3 | WITHDRAWN |\n| G-1 | a gap row |\n';
+  const sha = (text: string) => new Bun.CryptoHasher('sha256').update(text).digest('hex');
+  const attempt = (n: number, over: Record<string, unknown> = {}) =>
+    JSON.stringify({
+      attempt: n, build: 'b1', script_sha256: 's1', cases_sha256: sha(cases), run_error: null,
+      results: ['TC-1', 'TC-2'].map((id) => ({ id, verdict: 'PASS', control: 'PASS', evidence: [`evidence/${id}.txt`] })),
+      ...over,
+    });
+  const setup = () => {
+    put('run/test-cases.md', cases);
+    put('run/evidence/TC-1.txt', 'x');
+    put('run/evidence/TC-2.txt', 'x');
+  };
+
+  test('a clean attempt writes the log and the verdict and exits 0', () => {
+    setup();
+    put('run/observations/attempt-1.json', attempt(1));
+    const r = py(script, join(dir, 'run'));
+    expect(r.code).toBe(0);
+    expect(JSON.parse(readFileSync(join(dir, 'run/verdict.json'), 'utf8'))).toMatchObject({ attempt: 1, verdict: 'PASS', pass: 2, problems: [], cases: { 'TC-1': 'PASS', 'TC-2': 'PASS' } });
+    expect(readFileSync(join(dir, 'run/run-log.md'), 'utf8')).toContain('| 1 | b1 | TC-2 | PASS | PASS |');
+  });
+
+  test('a missing case, an unknown case and a missing file each fail the run', () => {
+    setup();
+    put('run/observations/attempt-1.json', attempt(1, {
+      results: [
+        { id: 'TC-1', verdict: 'PASS', control: 'PASS', evidence: ['evidence/none.txt'] },
+        { id: 'TC-9', verdict: 'PASS', control: 'PASS', evidence: ['evidence/TC-1.txt'] },
+      ],
+    }));
+    const r = py(script, join(dir, 'run'));
+    expect(r.code).toBe(1);
+    expect(r.err).toContain('TC-2: no result in attempt 1');
+    expect(r.err).toContain('TC-9: not in the frozen set');
+    expect(r.err).toContain('evidence/none.txt: missing');
+    expect(JSON.parse(readFileSync(join(dir, 'run/verdict.json'), 'utf8')).cases).toEqual({ 'TC-1': 'PASS', 'TC-2': 'NOT RUN' });
+  });
+
+  test('a fail that turns into a pass needs a note or a defect', () => {
+    setup();
+    const failed = [{ id: 'TC-1', verdict: 'PASS', control: 'PASS', evidence: ['evidence/TC-1.txt'] },
+                    { id: 'TC-2', verdict: 'FAIL', control: 'PASS', evidence: ['evidence/TC-2.txt'] }];
+    put('run/observations/attempt-1.json', attempt(1, { results: failed }));
+    put('run/observations/attempt-2.json', attempt(2, { script_sha256: 's2' }));
+    const bad = py(script, join(dir, 'run'));
+    expect(bad.code).toBe(1);
+    expect(bad.err).toContain('script changed before attempt 2');
+    expect(bad.err).toContain('TC-2: FAIL in attempt 1');
+    put('run/changes.md', '- attempt 2: selector fixed. TC-21\n');
+    expect(py(script, join(dir, 'run')).err).toContain('TC-2: FAIL in attempt 1');
+    put('run/changes.md', '- attempt 2: selector for the save button was wrong; no assertion changed. TC-2\n');
+    expect(py(script, join(dir, 'run')).code).toBe(0);
+  });
+
+  test('a judge verdict for another attempt, a changed case set and a control that failed all fail', () => {
+    setup();
+    put('run/observations/attempt-1.json', attempt(1, { cases_sha256: 'other' }));
+    put('run/observations/attempt-2.json', attempt(2, {
+      results: [{ id: 'TC-1', verdict: 'PASS', control: 'FAIL', evidence: ['evidence/TC-1.txt'] },
+                { id: 'TC-2', verdict: 'PASS', control: 'PASS', evidence: [] }],
+    }));
+    put('run/judge.json', JSON.stringify({ attempt: 1, build: 'b1' }));
+    const r = py(script, join(dir, 'run'));
+    expect(r.code).toBe(1);
+    expect(r.err).toContain('attempt 1: the case set is not the one it ran against');
+    expect(r.err).toContain('judge read attempt 1');
+    expect(r.err).toContain('TC-2: PASS with no evidence');
+    expect(JSON.parse(readFileSync(join(dir, 'run/verdict.json'), 'utf8'))).toMatchObject({ verdict: 'FAIL', pass: 1, fail: 1 });
+  });
+
+  test('a blocked case leaves the run incomplete, not failed', () => {
+    setup();
+    put('run/observations/attempt-1.json', attempt(1, {
+      results: [{ id: 'TC-1', verdict: 'PASS', control: 'PASS', evidence: ['evidence/TC-1.txt'] },
+                { id: 'TC-2', verdict: 'BLOCKED', control: 'BLOCKED', evidence: [] }],
+    }));
+    const r = py(script, join(dir, 'run'));
+    expect(r.code).toBe(1);
+    expect(JSON.parse(readFileSync(join(dir, 'run/verdict.json'), 'utf8'))).toMatchObject({ verdict: 'INCOMPLETE', pass: 1, fail: 0, blocked: 1 });
+  });
+
+  test('a case reported twice, outside evidence, a scenario row and CRLF are handled', () => {
+    const crlf = '| ID | x |\r\n|---|---|\r\n| S-1 | a scenario |\r\n| TC-1 | a |\r\n';
+    put('run/test-cases.md', crlf);
+    put('run/evidence/TC-1.txt', 'x');
+    put('outside.txt', 'x');
+    put('run/observations/attempt-1.json', attempt(1, {
+      cases_sha256: sha(crlf),
+      results: [{ id: 'TC-1', verdict: 'FAIL', control: 'PASS', evidence: ['evidence/TC-1.txt'] },
+                { id: 'TC-1', verdict: 'PASS', control: 'PASS', evidence: ['../outside.txt'] }],
+    }));
+    const r = py(script, join(dir, 'run'));
+    expect(r.code).toBe(1);
+    expect(r.err.trim().split('\n').sort()).toEqual([
+      '../outside.txt: outside the run folder (attempt 1, TC-1)',
+      'TC-1: reported more than once in attempt 1',
+    ]);
+  });
+
+  test('no observation file is an error, not an empty pass', () => {
+    put('run/test-cases.md', cases);
+    expect(py(script, join(dir, 'run')).code).toBe(2);
+  });
+});

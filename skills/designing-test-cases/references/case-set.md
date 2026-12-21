@@ -108,7 +108,9 @@ with `—` cells visible so every collapse is auditable.
 **Human rows** additionally carry Given / When / Then, in the form
 `/running-uat` consumes — one verdict per row, which may need several
 postconditions — plus the rubric a
-second judge would apply the same way.
+second judge would apply the same way. Human and e2e rows also carry `Scenario`
+(`S-n`: a group of cases one actor sequence walks through, in run order),
+`Roles` in the order they act, and `Control`.
 
 ### 4b. Planning
 

@@ -24,7 +24,7 @@ when" says what to watch for. Numbers are stable: code and ADRs cite them.
 | D19 | A skill dependency graph | Skills name each other in prose | Broken names become a recurring bug |
 | D22 | A link checker for external URLs | Needs network access in a check | A dead link breaks a skill |
 | D23 | A quality dashboard | `validate`, `list --json` and `doctor` cover it | The same summary is built by hand twice |
-| D24 | Skill folders grouped in buckets | 36 skills in one flat folder still read well, and hosts expect flat | Finding a skill by name gets hard |
+| D24 | Skill folders grouped in buckets | 37 skills in one flat folder still read well, and hosts expect flat | Finding a skill by name gets hard |
 | D25 | Running only the tests a diff touches | The suite takes about two seconds | It takes more than 30 |
 | D26 | Subagent dispatch as a renderer feature | Skills describe it in prose; the host does it | Probably never |
 | D29 | Failing the build on a missing spine | `missing-spine` is a warning | Skills ship unreadable while the warning is ignored |
