@@ -13,8 +13,8 @@ from pathlib import Path
 
 ID = re.compile(r"^\|?\s*`?([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-\d+)`?\s*(?:\||$)")
 RETIRED = ("WITHDRAWN", "QUARANTINED")
-# criteria, risks and gaps sit in the same tables as the cases
-NOT_A_CASE = re.compile(r"(AC|FR|NFR|R|G)-\d+$")
+# criteria, risks, gaps and scenarios sit in the same tables as the cases
+NOT_A_CASE = re.compile(r"(AC|FR|NFR|R|G|S)-\d+$")
 
 
 def main(argv):
@@ -28,7 +28,8 @@ def main(argv):
         print(f"{run}: needs {cases.name} and observations/attempt-<n>.json", file=sys.stderr)
         return 2
 
-    text = cases.read_text(encoding="utf-8")
+    raw = cases.read_bytes()
+    text = raw.decode("utf-8")
     ids, retired = [], set()
     for line in text.splitlines():
         if (m := ID.match(line)) and not NOT_A_CASE.match(m.group(1)):
@@ -39,7 +40,7 @@ def main(argv):
     if not frozen:
         print(f"{cases}: no case id found in the first cell of any table row", file=sys.stderr)
         return 2
-    cases_sha = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    cases_sha = hashlib.sha256(raw).hexdigest()
     notes = "".join((run / n).read_text(encoding="utf-8") for n in ("changes.md", "defects.md") if (run / n).is_file())
     attempts = [json.loads(f.read_text(encoding="utf-8")) for f in files]
     last = attempts[-1]
@@ -52,11 +53,16 @@ def main(argv):
         if i and a.get("script_sha256") != attempts[i - 1].get("script_sha256") \
                 and not re.search(rf"attempt {n}\b", notes):
             problems.append(f"script changed before attempt {n}: no line in changes.md says what and why")
+        seen = [r["id"] for r in a["results"]]
+        for d in sorted({c for c in seen if seen.count(c) > 1}):
+            problems.append(f"{d}: reported more than once in attempt {n}")
         for r in a["results"]:
             if r["id"] not in frozen:
                 problems.append(f"{r['id']}: not in the frozen set (attempt {n})")
             for e in r.get("evidence", []):
-                if not (run / e).is_file():
+                if Path(e).is_absolute() or ".." in Path(e).parts:
+                    problems.append(f"{e}: outside the run folder (attempt {n}, {r['id']})")
+                elif not (run / e).is_file():
                     problems.append(f"{e}: missing (attempt {n}, {r['id']})")
             if r["verdict"] == "PASS" and not r.get("evidence"):
                 problems.append(f"{r['id']}: PASS with no evidence (attempt {n})")

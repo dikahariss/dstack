@@ -338,6 +338,24 @@ describe('automating-uat-runs', () => {
     expect(JSON.parse(readFileSync(join(dir, 'run/verdict.json'), 'utf8'))).toMatchObject({ verdict: 'INCOMPLETE', pass: 1, fail: 0, blocked: 1 });
   });
 
+  test('a case reported twice, outside evidence, a scenario row and CRLF are handled', () => {
+    const crlf = '| ID | x |\r\n|---|---|\r\n| S-1 | a scenario |\r\n| TC-1 | a |\r\n';
+    put('run/test-cases.md', crlf);
+    put('run/evidence/TC-1.txt', 'x');
+    put('outside.txt', 'x');
+    put('run/observations/attempt-1.json', attempt(1, {
+      cases_sha256: sha(crlf),
+      results: [{ id: 'TC-1', verdict: 'FAIL', control: 'PASS', evidence: ['evidence/TC-1.txt'] },
+                { id: 'TC-1', verdict: 'PASS', control: 'PASS', evidence: ['../outside.txt'] }],
+    }));
+    const r = py(script, join(dir, 'run'));
+    expect(r.code).toBe(1);
+    expect(r.err.trim().split('\n').sort()).toEqual([
+      '../outside.txt: outside the run folder (attempt 1, TC-1)',
+      'TC-1: reported more than once in attempt 1',
+    ]);
+  });
+
   test('no observation file is an error, not an empty pass', () => {
     put('run/test-cases.md', cases);
     expect(py(script, join(dir, 'run')).code).toBe(2);

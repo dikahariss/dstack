@@ -17,8 +17,8 @@ else does not exist for the record.
 
 The checker takes a case id from the first cell of a table row in
 `test-cases.md`: capital letters and digits, hyphen-separated, ending in a
-number (`TC-12`, `PAY-S2-03`). Rows whose id is `AC-n`, `FR-n`, `NFR-n`, `R-n`
-or `G-n` are criteria, risks and gaps, not cases. A case whose row says
+number (`TC-12`, `PAY-S2-03`). Rows whose id is `AC-n`, `FR-n`, `NFR-n`, `R-n`,
+`G-n` or `S-n` are criteria, risks, gaps and scenarios, not cases. A case whose row says
 `WITHDRAWN` or `QUARANTINED` in any table is left out. When the case ids
 cannot be read this way, pass `--cases <file>` with one id per line, each
 starting a line.
@@ -48,9 +48,10 @@ starting a line.
 | `run_error` | `null`, or the message the script stopped on |
 | `results[].verdict` | `PASS`, `FAIL` or `BLOCKED`: what the case observed |
 | `results[].control` | `PASS`, `FAIL` or `BLOCKED`: whether the control stayed as it was |
-| `results[].evidence` | paths relative to the run folder; a `PASS` needs at least one |
+| `results[].evidence` | paths relative to the run folder and inside it; a `PASS` needs at least one |
 
-A case passes only when both `verdict` and `control` are `PASS`. The script may
+A case passes only when both `verdict` and `control` are `PASS`, and it is
+reported once per attempt: a retry is a new attempt. The script may
 add keys of its own (console errors, video chapters); the checker ignores them.
 
 ## `changes.md`

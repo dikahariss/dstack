@@ -11,7 +11,7 @@ description: >
 allowed-tools: Bash Read Write Edit Glob Grep Agent Skill
 metadata:
   dstack:
-    version: 0.1.0
+    version: 0.1.1
     type: hybrid
     calibration: deterministic-dominant
     side_effects: local
