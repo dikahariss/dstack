@@ -14,7 +14,7 @@ Steps use `- [ ]` checkboxes.
 
 ## Status
 
-**Updated:** 2026-12-22 · **Branch:** `feat/uat-scenario-and-automation` · **Next:** Task 7
+**Updated:** 2026-12-22 · **Branch:** `feat/uat-scenario-and-automation` · **Next:** Task 8 (owner's go)
 
 | Task | State | Evidence |
 |---|---|---|
@@ -24,14 +24,15 @@ Steps use `- [ ]` checkboxes.
 | 4 Register | done | `ca9a217` — `built 37 skills`, strict, no warning |
 | 5 `designing-test-cases` 0.6.0 | done | `52bc5b3` — validate OK, under 5000 tokens |
 | 6 Re-run | done | `01bf87d`, `52bc5b3` — A ran the checker: exit 1, `attempt 2: 3/3 pass, 4 problem(s): FAIL`, wrote no note it could not justify. B kept `TC-1..3` and refused the two extra cases. Code review not requested: see Deviations |
-| 7–8 | todo | — |
+| 7 Deploy | done | tag `v0.3.0` — 4 local Claude dirs and Antigravity: 0 files differ; Codex and Gemini: 37 links each; two servers, 5 dirs: 220 of 220 files match by md5. claude.ai: `designing-test-cases` zipped for the owner to upload |
+| 8 Field project | todo | — |
 
 **Deviations from plan:**
 - Task 1: A5 came true for the run-record scenario. Fallback applied: three mistake rows the baseline did not make were cut from the skill; the contract and the checker stay, since they do not depend on the folder being small enough to read. The fixture has 3 cases and 2 attempts; the field run had 12 and 11.
 - Tasks 2 and 3 share one commit: the folder needs its `SKILL.md` to validate, and a scaffold placeholder is not worth a commit.
 - Task 2: `verdict.json` also carries `cases` (per-case status). The with-skill run showed the sheet could not be filled from counts alone.
 - Task 5: the sheet reference says what to write when the set lacks a column, and where the sheet is saved. The with-skill run had to guess both.
-- Task 6 Step 5: `/requesting-code-review` not run; left to the owner before merge.
+- Task 6 Step 5: reviewed on the pull request instead (PR 2); six findings, fixed in `91955ed`.
 
 ## Assumptions and risks
 
