@@ -8,6 +8,8 @@ and the version scheme follows [Semantic Versioning](https://semver.org/)
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-22
+
 ### Added
 
 - **`automating-uat-runs`: a frozen scenario set run by script, with a generated record.**
