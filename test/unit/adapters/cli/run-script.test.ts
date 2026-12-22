@@ -1,5 +1,7 @@
-import { describe, expect, test } from 'bun:test';
-import { resolve } from 'node:path';
+import { afterAll, describe, expect, test } from 'bun:test';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { interpreterFor, listScripts, runScript } from '@adapters/cli/run-script';
 
 const SKILLS = resolve(import.meta.dir, '../../../../skills');
@@ -36,9 +38,35 @@ describe('listScripts', () => {
 });
 
 describe('runScript', () => {
-  test('a name that leaves the scripts folder is refused before any file is touched', () => {
-    for (const bad of [['..', 'x.py'], ['a', '../x.py'], ['a/b', 'x.py'], ['a', '.x.py'], ['a', 'b\\x.py'], ['a']]) {
-      expect(runScript(SKILLS, bad)).toBe(2);
+  const root = mkdtempSync(join(tmpdir(), 'dstack-run-'));
+  afterAll(() => rmSync(root, { recursive: true, force: true }));
+  const skills = join(root, 'skills');
+  mkdirSync(join(skills, 'a', 'scripts'), { recursive: true });
+  // Real files at each escaped location: without the name check they would run.
+  const marker = join(root, 'ran');
+  const evil = `echo ran > "${marker.replace(/\\/g, '/')}"\n`;
+  writeFileSync(join(skills, 'evil.sh'), evil);
+  writeFileSync(join(skills, 'a', 'evil.sh'), evil);
+  writeFileSync(join(skills, 'a', 'scripts', 'ok.sh'), 'exit 7\n');
+  writeFileSync(join(skills, 'a', 'scripts', 'notes.txt'), 'x\n');
+
+  test('a name that leaves the scripts folder is refused, and nothing runs', () => {
+    for (const bad of [['a', '../../evil.sh'], ['a', '../evil.sh'], ['a/..', 'evil.sh'], ['..', 'evil.sh'], ['a', '..\\evil.sh'], ['a']]) {
+      expect(runScript(skills, bad)).toBe(126);
     }
+    expect(existsSync(marker)).toBe(false);
+  });
+
+  test('a file that is not a script is refused', () => {
+    expect(runScript(skills, ['a', 'notes.txt'])).toBe(126);
+  });
+
+  test('no interpreter on PATH is 127, not a script exit code', () => {
+    writeFileSync(join(skills, 'a', 'scripts', 'ok.py'), 'raise SystemExit(7)\n');
+    expect(runScript(skills, ['a', 'ok.py'], () => null)).toBe(127);
+  });
+
+  test('the exit code of the script comes back', () => {
+    expect(runScript(skills, ['a', 'ok.sh'])).toBe(7);
   });
 });

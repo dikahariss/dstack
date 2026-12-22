@@ -48,8 +48,12 @@ export function listScripts(skillsRoot: string): string[] {
   return out;
 }
 
-/** Arguments, streams, working directory and exit code pass through unchanged. */
-export function runScript(skillsRoot: string, args: readonly string[]): number {
+/**
+ * Arguments, streams, working directory and exit code pass through unchanged.
+ * Its own failures use 126 and 127, which no bundled script returns: a script's
+ * exit 2 has a meaning the caller acts on.
+ */
+export function runScript(skillsRoot: string, args: readonly string[], which: Which = Bun.which): number {
   const [skill, script, ...rest] = args;
   if (!skill || skill === '--help' || skill === '-h') {
     console.log('usage: dstack run <skill> <script> [args...]');
@@ -57,16 +61,16 @@ export function runScript(skillsRoot: string, args: readonly string[]): number {
     for (const line of listScripts(skillsRoot)) console.log(`  ${line}`);
     return 0;
   }
-  if (!script || !NAME.test(skill) || !NAME.test(script)) {
-    console.error('usage: dstack run <skill> <script> [args...]');
-    return 2;
+  if (!script || !NAME.test(skill) || !NAME.test(script) || !/\.(py|sh)$/.test(script)) {
+    console.error('usage: dstack run <skill> <script.py|script.sh> [args...]');
+    return 126;
   }
   const path = join(skillsRoot, skill, 'scripts', script);
   if (!existsSync(path)) {
     console.error(`dstack run: no script ${skill}/scripts/${script} (dstack run lists them)`);
-    return 2;
+    return 126;
   }
-  const interpreter = interpreterFor(script, process.platform, Bun.which);
+  const interpreter = interpreterFor(script, process.platform, which);
   if (!interpreter) {
     console.error(`dstack run: nothing on PATH runs ${script}: install Python 3 for .py, Git for Windows for .sh`);
     return 127;

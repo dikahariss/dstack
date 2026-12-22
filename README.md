@@ -175,8 +175,8 @@ example `Bash(dstack run learning-from-sessions:*)`. A rule for all of
 `dstack run` also allows the scripts that bill, such as `brave_search.py`.
 
 Exit codes of dstack's own commands: 0 success, 1 a run-time error or a failed
-check, 2 wrong usage. `dstack run` returns the script's exit code, and 127 when
-no interpreter for it is on `PATH`.
+check, 2 wrong usage. `dstack run` returns the script's exit code; its own
+failures are 126 (no such script) and 127 (no interpreter for it on `PATH`).
 
 ## Installing the skills
 

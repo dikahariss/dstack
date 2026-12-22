@@ -49,7 +49,7 @@ describe('dstack run', () => {
 
   test('an unknown script is a usage error that names it', () => {
     const r = dstack('run', 'managing-version', 'nope.sh');
-    expect(r.code).toBe(2);
+    expect(r.code).toBe(126);
     expect(r.err).toContain('nope.sh');
   });
 
