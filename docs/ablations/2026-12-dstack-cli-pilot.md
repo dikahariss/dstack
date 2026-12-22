@@ -24,10 +24,10 @@ Corpus: 598 main and 4,423 subagent transcripts, 151,602 requests, first seen
 
 | Measure | Before | After Task 5 | After Task 7 | After four weeks |
 |---|---|---|---|---|
-| Rendered `researching-facts`, characters | 9,119 | 9,065 | 9,158 | |
+| Rendered `researching-facts`, characters | 9,119 | 9,065 | 9,176 | |
 | Rendered `managing-version`, characters | 1,621 | 1,354 | 1,435 | |
-| Rendered `learning-from-sessions`, characters | 7,735 | 7,448 | 7,545 | |
-| Total of the three | 18,475 | 17,867 (−3.3%) | 18,138 (−1.8%) | |
+| Rendered `learning-from-sessions`, characters | 7,735 | 7,448 | 7,546 | |
+| Total of the three | 18,475 | 17,867 (−3.3%) | 18,157 (−1.7%) | |
 | `brave_search.py`: calls | 202 | | | |
 | `brave_search.py`: mean / max output per call | 8,507 / 28,461 | | | |
 | Bash calls naming `brave_search.py`: mean / median | 8,232 / 8,655 (265 calls) | | | |
@@ -77,8 +77,8 @@ and names the file after `saved to:`. All three report lines can be computed.
 - Moving arguments to `--help` (Task 5) cut 608 characters, 3.3%. The plan's bar
   was 5%. `researching-facts` gave back most of its cut to the two lines that
   explain the new result limit.
-- Naming `dstack run` with a fallback line (Task 7) added 271 characters back.
-  `researching-facts` is now 39 characters longer than before the plan.
-- Net: 337 characters, 1.8%, about 85 tokens across three skills. By this measure
+- Naming `dstack run` with a fallback line (Task 7) added 290 characters back.
+  `researching-facts` is now 57 characters longer than before the plan.
+- Net: 318 characters, 1.7%, about 80 tokens across three skills. By this measure
   alone the change is not worth making. What remains to be judged is the output
   per `brave_search.py` call and the end-to-end runs.

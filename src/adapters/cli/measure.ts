@@ -1,6 +1,7 @@
 /**
  * `dstack measure`: counts from Claude Code transcript stores.
- * Emits no prompt or response text: counts, sizes, model ids, skill ids only.
+ * Emits no prompt or response text. The report holds counts and sizes; the
+ * `--rows` file also names each session's project folder, branch and id.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -51,7 +52,7 @@ export function classify(command: string): { cls: string; segments: number } {
     const word = (words[0] ?? '').split('/').pop() ?? '';
     if (!word || BUILTINS.has(word)) continue;
     let cls = CLASSES.find(([, set]) => set.has(word))?.[0] ?? 'other';
-    if ((word === 'sed' && words.includes('-i')) || (word === 'cat' && segment.includes('>'))) cls = 'mutate';
+    if ((word === 'sed' && words.includes('-i')) || (word === 'cat' && /(^|[^0-9&])>/.test(segment))) cls = 'mutate';
     else if (INTERPRETERS.has(word) && (words.includes('-c') || words.includes('-e') || words[1] === '-' || segment.includes('HEREDOC'))) cls = 'inline';
     votes.set(cls, (votes.get(cls) ?? 0) + 1);
   }
@@ -384,11 +385,12 @@ function rowsSummary(rows: readonly Row[], catalog: ReadonlySet<string>): string
   const buckets: ReadonlyArray<readonly [string, (n: number) => boolean]> = [
     ['0-1', (n) => n <= 1], ['2', (n) => n === 2], ['3+', (n) => n >= 3],
   ];
-  const out: string[] = [];
+  const starts = rows.map((r) => String(r['start']).slice(0, 10)).sort();
+  const out: string[] = ['', `rows: ${rows.length} sessions (${starts[0] ?? 'n/a'} → ${starts[starts.length - 1] ?? 'n/a'})`];
   out.push('', '## Sessions per config and model (a session counts once per model it used)');
   const pairs: Record<string, number> = {};
   for (const r of rows) for (const m of Object.keys(r['models'] as Record<string, number>)) bump(pairs, `${String(r['config'])}\t${m}`);
-  for (const [k, v] of top(pairs, 12)) out.push(`${v}\t${k}`);
+  for (const [k, v] of top(pairs, Infinity)) out.push(`${v}\t${k}`);
 
   const dev = rows.filter((r) => r['dev_session']);
   out.push('', `## Dev sessions (edits + test runs + turn data): n=${dev.length}`);
@@ -438,7 +440,8 @@ export function measure(args: readonly string[], skillsRoot: string): number {
     console.log('  Reads <config-dir>/projects/**/*.jsonl; default: every ~/.claude* directory that has one.');
     console.log('  --match=<text>  output size of the Bash calls whose command contains the text');
     console.log('  --scripts       calls and output size per skill script, instead of the report');
-    console.log('  --rows=<file>   also write one JSON row per session, and print its summary');
+    console.log('  --rows=<file>   also write one JSON row per session, and print its summary;');
+    console.log('                  a row names the project folder, git branch and session id: keep the file private');
     return 0;
   }
   const flags = args.filter((a) => a.startsWith('--'));

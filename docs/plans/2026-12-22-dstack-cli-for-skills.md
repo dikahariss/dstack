@@ -3,7 +3,7 @@
 **Goal:** Every bundled skill script is reachable through `dstack run` on Ubuntu, macOS and Windows; three pilot skills call it, their scripts explain themselves through `--help` and print short output by default; and `dstack measure` shows whether any of it helped.
 **Architecture:** Help text and output limits go into the scripts, so every host gets them. `dstack run <skill> <script> [args…]` finds the interpreter for the current system and forwards arguments, streams and exit code unchanged; there is no table of command names. `dstack measure` is `scripts/session-metrics.ts` moved under `src/adapters/cli/` and extended. Skill bodies change in two commits, first to the shorter direct call and then to `dstack run`, so the effect of each can be read separately.
 **Stack:** TypeScript on Bun (`src/adapters/cli/`), Python 3 stdlib and bash scripts in skill folders, `bun test`, GitHub Actions on three systems.
-**Implements:** none: the owner's brief of 2026-12-22 and [ADR-0034](../adr/0034-cli-fronts-bundled-scripts.md) (Proposed). The evidence is the owner's private audit of local Claude Code history; only aggregate figures are quoted here.
+**Implements:** none: the owner's brief of 2026-12-22 and [ADR-0034](../adr/0034-cli-fronts-bundled-scripts.md) (accepted for the pilot). The evidence is the owner's private audit of local Claude Code history; only aggregate figures are quoted here.
 **Visible slice:** backend-only: a CLI and a skill catalog have no screen.
 
 Implement task by task. `/test-driven-development` decides each task's risk
@@ -24,7 +24,7 @@ Steps use `- [ ]` checkboxes. Nothing is committed until the owner asks.
 | 4 Help and limits in the scripts | done | `ce775ff` — 8 new tests green; `--help` exits 0 on both scripts |
 | 5 Shorter bodies, direct call | done | `81c295c` — 18,475 → 17,867 characters (−3.3%, under the 5% bar) |
 | 6 `dstack run` | done | `95d82d3` — 185 tests green; `dstack run` lists 27 scripts |
-| 7 Bodies name `dstack run` | done | `70e7442` — 18,138 characters (−1.8% from the start); `build --strict` clean |
+| 7 Bodies name `dstack run` | done | `70e7442` — 18,157 characters after review fixes (−1.7% from the start); `build --strict` clean |
 | 8 Install on three systems | in progress | CI job and README committed; the job has not run yet |
 | 9–11 | todo | — |
 
@@ -33,6 +33,9 @@ Steps use `- [ ]` checkboxes. Nothing is committed until the owner asks.
 - Tasks 5 and 7: each skill is bumped once for the whole change, with one CHANGELOG line, not once per task.
 - Task 5: the cut is 3.3%, not the 5–8% forecast. The two lines that explain the new result limit took back most of `researching-facts`' saving.
 - Task 8: CI runs on pull requests and on `main` only, so the three-system job first runs when the pull request opens.
+- Task 6, after review: `dstack run`'s own failures exit 126 (no such script, bad name) and 127 (no interpreter), not 2, because a script's exit 2 has a meaning the skill acts on. A file that is not `.py` or `.sh` is refused.
+- Task 4, after review: `--json` prints every result as before; `--top` applies to the list only. An `--out` path that cannot be written warns and still prints.
+- Task 8, after review: `.gitattributes` keeps `.sh` files on LF, which a Windows checkout would otherwise convert and break.
 - A7 checked: 8,507 against the audit's 8,696. A8 checked: both scripts pass 10 calls, though most are development runs. A11 checked: 82 seconds.
 
 ## Why change
