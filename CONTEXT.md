@@ -3,6 +3,8 @@
 dstack is a skill catalog renderer for Claude Code: it reads skill
 definitions from `skills/<id>/`, validates them, and writes
 Claude-Code-compatible `SKILL.md` files to `.claude/skills/<id>/`.
+It also runs the scripts those skills bundle
+([ADR-0034](docs/adr/0034-cli-fronts-bundled-scripts.md)).
 Single user, single renderer target. Compatible hosts may consume the
 portable source directories directly; see
 [ADR-0029](docs/adr/0029-portable-source-consumption.md).

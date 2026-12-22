@@ -64,6 +64,15 @@ case "${1:-}" in
   show) show ;;
   bump) shift; bump "${1:-}" ;;
   set)  shift; set_explicit "${1:-}" ;;
+  -h|--help)
+    cat <<USAGE
+usage: version.sh show
+       version.sh bump (major | minor | patch)
+       version.sh set X.Y.Z
+Reads and writes \${VERSION_FILE:-VERSION} in the current directory.
+Exit codes: 0 success, 1 invalid argument, 2 no VERSION file.
+USAGE
+    ;;
   *)
     cat >&2 <<USAGE
 usage: version.sh show

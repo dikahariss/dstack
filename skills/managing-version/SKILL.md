@@ -5,7 +5,7 @@ allowed-tools: Bash Read
 metadata:
   dstack:
     type: deterministic
-    version: 0.2.3
+    version: 0.2.4
     context_budget_tokens: 1000
     side_effects: local
     agency: reactive
@@ -23,16 +23,12 @@ through the user's intent.
 
 ## Decide which script invocation fits
 
-Run `bash "<skill_dir>/scripts/version.sh" <subcommand>` from the project root.
+Run `dstack run managing-version version.sh <subcommand>` from the project root.
+No `dstack` on this host: `bash "<skill_dir>/scripts/version.sh" <subcommand>`.
 Do not invent a different procedure.
 
-| User intent                         | Subcommand   |
-|-------------------------------------|--------------|
-| Show the current version            | `show`       |
-| Bump the patch (e.g. 1.2.3 -> 1.2.4)| `bump patch` |
-| Bump the minor                      | `bump minor` |
-| Bump the major                      | `bump major` |
-| Set an explicit version             | `set X.Y.Z`  |
+Subcommands: `show`, `bump patch`, `bump minor`, `bump major`, `set X.Y.Z`.
+`--help` prints them with the exit codes.
 
 Exit 2 means there is no `VERSION` file: say so, report the version in the
 project's manifest (`package.json`, `pyproject.toml`, a `.csproj`), and do not

@@ -1,7 +1,8 @@
 # ADR-0032 — Calibration for the 5.5 models
 
 - **Status:** Accepted. Model names now live in the [ablation procedure](../procedures/skill-ablation.md), and older
-  evidence is weaker, not void ([ADR-0033](0033-decisions-that-can-move.md)).
+  evidence is weaker, not void ([ADR-0033](0033-decisions-that-can-move.md)). Rule 9's call form gains
+  `dstack run` as a first form ([ADR-0034](0034-cli-fronts-bundled-scripts.md)).
 - **Date:** 2026-12-16
 - **Supersedes:** ADR-0031 §1 (targets and guard) and §4 (ablation model), and
   adds a clause to its §2 rule 7. Everything else in ADR-0030 and ADR-0031 stands.

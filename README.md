@@ -4,7 +4,8 @@ dstack is a skill catalog renderer for Claude Code. It reads skill
 definitions from disk, validates them, and writes the result in the
 format Claude Code expects. The source skills follow the Agent Skills
 format, so hosts like Codex and Gemini CLI load them directly without a
-second renderer.
+second renderer. It also runs the scripts those skills bundle
+([ADR-0034](docs/adr/0034-cli-fronts-bundled-scripts.md)).
 
 This project is a rewrite of [gstack](https://github.com/garrytan/gstack) for a single user and a
 single render target (Claude Code). The goal is to keep today's solution
@@ -129,35 +130,54 @@ bun run typecheck
 bun test
 ```
 
-### Optional: install `dstack` as a global command
+### Install the `dstack` command
 
-`package.json` declares `dstack` as a binary, so you can use it
-anywhere instead of running scripts from the repo root.
+The command is this checkout, linked onto `PATH`. It works the same on Ubuntu,
+macOS and Windows; CI runs it on all three.
+
+| System | Needs first |
+|---|---|
+| Ubuntu | Bun: `curl -fsSL https://bun.sh/install \| bash`. `python3` and `bash` are already there. |
+| macOS | Bun, same line. `python3` comes with the Xcode command line tools: `xcode-select --install`. |
+| Windows | Bun: `powershell -c "irm bun.sh/install.ps1 \| iex"`. Python 3 from python.org. Git for Windows, for the three `.sh` scripts. |
 
 ```bash
-# One-time setup from the dstack repo root
-bun link
+git clone https://github.com/dikahariss/dstack.git && cd dstack
+bun install && bun link      # dstack is now on PATH; bun unlink removes it
+```
 
-# Now usable from anywhere
-dstack build
-dstack render debugging
-dstack new my-new-skill
-dstack list
-dstack validate
-dstack doctor
+`git pull` updates the command; nothing is copied.
+
+```bash
+dstack build                         # render every skill into ./.claude/skills/
+dstack list                          # every skill with version, tokens, tools
+dstack run                           # every script a skill bundles
+dstack run <skill> <script> --help   # the arguments of one of them
+dstack run managing-version version.sh show
+dstack measure --help                # counts from local Claude Code transcripts
 dstack --help
 ```
 
 `dstack build` writes to `.claude/skills/` in the current directory. It replaces
 and removes only skills dstack rendered; your own stay.
 
-Exit codes: 0 success, 1 a run-time error or a failed check, 2 wrong usage.
+`dstack run` finds the interpreter for the script: `python3` or `python` for
+`.py`, and `bash` for `.sh` (on Windows, the one from Git for Windows). It passes
+arguments, output and exit code through unchanged, and runs the script from this
+checkout in the directory you are in.
 
-To remove: run `bun unlink` from the repo root.
+`dstack measure` reads `projects/` under every `~/.claude*` directory, or under
+the config directories you name. It prints counts and sizes, never prompt or
+response text, and sends nothing anywhere. A `--rows` file names each session's
+project folder and branch: keep it out of a repository.
 
-The CLI entry point is `src/adapters/cli/main.ts`. It carries a
-`#!/usr/bin/env bun` shebang and the executable bit, so it can also
-be invoked directly: `./src/adapters/cli/main.ts <command>`.
+To let Claude Code run scripts without asking, allow one skill at a time, for
+example `Bash(dstack run learning-from-sessions:*)`. A rule for all of
+`dstack run` also allows the scripts that bill, such as `brave_search.py`.
+
+Exit codes of dstack's own commands: 0 success, 1 a run-time error or a failed
+check, 2 wrong usage. `dstack run` returns the script's exit code; its own
+failures are 126 (no such script) and 127 (no interpreter for it on `PATH`).
 
 ## Installing the skills
 
