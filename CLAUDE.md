@@ -5,7 +5,8 @@ definitions, validates them, and writes Claude-Code-compatible `SKILL.md`
 files. Other hosts read the source skills directly (ADR-0029). One owner.
 TypeScript on Bun, hexagonal layers, YAGNI.
 
-The scope is the renderer and its catalog. Extend it when the owner asks or a
+The scope is the renderer, its catalog, and running the scripts those skills
+bundle (ADR-0034). Extend it when the owner asks or a
 real workflow needs it, with the smallest change that works.
 
 Rules here come in two kinds. **Strict rules** guard against harm that is hard

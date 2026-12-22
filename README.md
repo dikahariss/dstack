@@ -4,7 +4,8 @@ dstack is a skill catalog renderer for Claude Code. It reads skill
 definitions from disk, validates them, and writes the result in the
 format Claude Code expects. The source skills follow the Agent Skills
 format, so hosts like Codex and Gemini CLI load them directly without a
-second renderer.
+second renderer. It also runs the scripts those skills bundle
+([ADR-0034](docs/adr/0034-cli-fronts-bundled-scripts.md)).
 
 This project is a rewrite of [gstack](https://github.com/garrytan/gstack) for a single user and a
 single render target (Claude Code). The goal is to keep today's solution

@@ -86,6 +86,7 @@ Each ADR has six sections. Short is better.
 | [0031](0031-multi-model-calibration.md) | Multi-model calibration: Opus 5 daily, Sonnet 5 light, Fable 5.1 guard; rules 5–7; history in `CHANGELOG.md` | Superseded in part by [0032](0032-calibration-for-the-5-5-models.md) (models; rules 5–7 and history stand) | Cheap |
 | [0032](0032-calibration-for-the-5-5-models.md) | Calibration for the 5.5 models: Opus 5.5 first, Sonnet 5.5 second; rules 8–9 | Accepted, amended by [0033](0033-decisions-that-can-move.md) | Cheap |
 | [0033](0033-decisions-that-can-move.md) | Decisions that can move: limits warn, bands and models are edits, ADRs are amended in place | Accepted | Cheap |
+| [0034](0034-cli-fronts-bundled-scripts.md) | The CLI fronts bundled scripts: `dstack run`, `dstack measure`, three systems | Accepted for the pilot | Cheap |
 
 *Numbers 0018–0023 were reserved for plans that were never built. They are not
 reused.*

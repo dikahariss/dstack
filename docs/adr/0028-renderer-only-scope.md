@@ -1,6 +1,6 @@
 # ADR-0028 — Narrow the project scope back to the renderer; remove non-skill content
 
-- **Status:** Accepted. DEFERRED items open on the owner's request since [ADR-0033](0033-decisions-that-can-move.md).
+- **Status:** Accepted. DEFERRED items open on the owner's request since [ADR-0033](0033-decisions-that-can-move.md). [ADR-0034](0034-cli-fronts-bundled-scripts.md) adds `dstack run` and `dstack measure` to the scope.
 - **Date:** 2026-07-21
 - **Reversibility:** Moderate. The removed content lives in a separate
   private location; re-merging it is possible but reverses the public
