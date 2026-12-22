@@ -16,7 +16,7 @@ allowed-tools: WebSearch WebFetch Bash Read Write
 metadata:
   dstack:
     type: hybrid
-    version: 0.1.7
+    version: 0.1.8
     context_budget_tokens: 4500
     side_effects: external
     agency: deliberative
@@ -75,6 +75,8 @@ repository in front of you.
    ```
 
    No `dstack` on this host: `python3 "<skill_dir>/scripts/brave_search.py"`, same arguments.
+   Choose the form with `command -v dstack`, never with `||`: a failed first
+   call would run the second, and both are billed.
 
    It prints the 12 best results. The rest are in the `--out` file: read that
    before searching again, a rerun is billed.
