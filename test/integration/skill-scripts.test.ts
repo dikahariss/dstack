@@ -361,3 +361,69 @@ describe('automating-uat-runs', () => {
     expect(py(script, join(dir, 'run')).code).toBe(2);
   });
 });
+
+describe('managing-version help', () => {
+  const script = join(SKILLS, 'managing-version/scripts/version.sh');
+  test('--help prints the forms and exit codes on stdout and exits 0', () => {
+    const r = run(['bash', script, '--help']);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain('bump (major | minor | patch)');
+    expect(r.out).toContain('Exit codes');
+  });
+  test('an unknown subcommand is still an error on stderr', () => {
+    const r = run(['bash', script, 'nonsense']);
+    expect(r.code).toBe(1);
+    expect(r.out).toBe('');
+    expect(r.err).toContain('usage:');
+  });
+});
+
+describe('researching-facts', () => {
+  const script = 'researching-facts/scripts/brave_search.py';
+  /** Calls the printing half of the script directly: it needs no network. */
+  const emit = (setup = '') =>
+    run(['python3', '-c', `
+import sys, argparse
+sys.path.insert(0, ${JSON.stringify(join(SKILLS, 'researching-facts/scripts'))})
+import brave_search as b
+rs = [{"title": f"t{i}", "url": f"https://e.example/{i}", "snippet": "s", "age": ""} for i in range(30)]
+a = argparse.Namespace(raw=False, json=False, top=12, out="", news=False)
+${setup}
+b.emit(a, ["q"], [("q", rs)], [], "usage")
+`]);
+
+  test('--help names every flag, the exit codes and where the key goes', () => {
+    const r = py(script, '--help');
+    expect(r.code).toBe(0);
+    for (const word of ['--top', '--out', '--freshness', '--site', '--news', '--json', '--raw', 'Exit codes', 'BRAVE_SEARCH_API_KEY']) {
+      expect(r.out).toContain(word);
+    }
+  });
+  test('no key exits 3 and prints nothing', () => {
+    const r = run(['python3', join(SKILLS, script), 'q'], { HOME: dir, BRAVE_SEARCH_API_KEY: '' });
+    expect(r.code).toBe(3);
+    expect(r.out).toBe('');
+  });
+  test('prints the top 12 and says how many more', () => {
+    const r = emit();
+    expect(r.out).toContain('12. [t11]');
+    expect(r.out).not.toContain('13. [');
+    expect(r.out).toContain('30 after dedup');
+    expect(r.out).toContain('18 more: pass --out FILE');
+  });
+  test('--out keeps every result and the footer names the file', () => {
+    const r = emit('a.out = "all.json"');
+    expect(JSON.parse(readFileSync(join(dir, 'all.json'), 'utf8')).results).toHaveLength(30);
+    expect(r.out).toContain('18 more: in all.json');
+  });
+  test('a --top above the result count prints all and no footer about more', () => {
+    const r = emit('a.top = 40');
+    expect(r.out).toContain('30. [t29]');
+    expect(r.out).not.toContain('more:');
+  });
+  test('--raw ignores --top', () => {
+    const r = emit('a.raw = True');
+    expect(r.out).toContain('[t29]');
+    expect(r.out).not.toContain('more:');
+  });
+});
