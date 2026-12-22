@@ -14,7 +14,7 @@ Steps use `- [ ]` checkboxes. Nothing is committed until the owner asks.
 
 ## Status
 
-**Updated:** 2026-12-22 · **Branch:** `feat/dstack-cli-for-skills` · **Next:** Task 8 Step 4 (the owner checks the command on their own macOS and Windows machines), then Task 9 on the owner's go
+**Updated:** 2026-12-22 · **Branch:** `feat/dstack-cli-for-skills` · **Next:** Task 11 on or after 2027-01-19, or at 20 `brave_search.py` calls. Open before that, all with the owner: Task 8 Step 4 (their macOS and Windows machines), the claude.ai upload of `researching-facts`, the servers
 
 | Task | State | Evidence |
 |---|---|---|
@@ -26,7 +26,9 @@ Steps use `- [ ]` checkboxes. Nothing is committed until the owner asks.
 | 6 `dstack run` | done | `95d82d3` — 185 tests green; `dstack run` lists 27 scripts |
 | 7 Bodies name `dstack run` | done | `70e7442` — 18,157 characters after review fixes (−1.7% from the start); `build --strict` clean |
 | 8 Install on three systems | in progress | Steps 1–3 done: pull request 3, the job is green on `ubuntu-latest`, `macos-latest` and `windows-latest` (41 tests on Windows, PowerShell step ran). Step 4, the owner's own machines, is open |
-| 9–11 | todo | — |
+| 9 Review, build, deploy locally | in progress | merged as `2126e8f` after two review rounds and a third read; the four skills synced to four Claude config dirs and Antigravity on the Linux laptop (Codex and Gemini CLI follow by symlink). `researching-facts` packaged for claude.ai. Pending with the owner: the upload, the servers |
+| 10 End-to-end runs | done | 6 of 6 pass, no failed first call without `dstack`; `brave_search.py` printed 3,732 and 3,673 characters; the same prompts on the old skills show no token difference except that output; Step 3 (claude.ai) waits on the upload |
+| 11 Read the result | todo | — |
 
 **Deviations from plan:**
 - Task 2: `countLines(lines, options)` returns null for a transcript without a tool call, and `isSubagentFile(path)` is separate. The test lines are built inside the test file; there is no fixture file.
@@ -37,6 +39,7 @@ Steps use `- [ ]` checkboxes. Nothing is committed until the owner asks.
 - Task 4, after review: `--json` prints every result as before; `--top` applies to the list only. An `--out` path that cannot be written warns and prints every result, since nothing else holds them.
 - Task 8, after review: `.gitattributes` keeps `.sh` files on LF, which a Windows checkout would otherwise convert and break.
 - Two review rounds ran before the pull request was read by the owner, each by a reviewer with no view of the other. Their fixes: the exit codes above; `.gitattributes`; a traversal test that fails without each name check; `measure` skips an unreadable store, refuses an impossible date and a `--rows` path without a directory before scanning, counts only script names from the catalog, and no longer reads `cat f 2>/dev/null` as a write.
+- Task 10: the model wrapped both call forms in its own `command -v dstack` test, so no call failed. Both `learning-from-sessions` runs read `--help` first (2,058 characters), and so did a run on the old skill, so the shorter body did not cause it. Step 3 (claude.ai) waits on the upload.
 - A7 checked: 8,507 against the audit's 8,696. A8 checked: both scripts pass 10 calls, though most are development runs. A11 checked: 82 seconds.
 
 ## Why change
@@ -132,11 +135,11 @@ Most likely to stall first: Task 11, on A2. Most likely to fail first: Task 8, o
 **Files:**
 - Modify: `docs/adr/0034-cli-fronts-bundled-scripts.md` (Status), `docs/adr/README.md` (index row), `docs/adr/0028-renderer-only-scope.md` and `docs/adr/0017-bundled-resources.md` (one line each in Status pointing at 0034), `CLAUDE.md:3-9`, `CONTEXT.md:3-8`, `README.md:3-13`
 
-- [ ] **Step 1: set the ADR status** to `Accepted for the pilot; Task 11 of the plan confirms or reverts it`.
-- [ ] **Step 2: add the index row** after 0033: `| [0034](0034-cli-fronts-bundled-scripts.md) | The CLI fronts bundled scripts: `dstack run`, `dstack measure`, three systems | Accepted for the pilot | Cheap |`.
-- [ ] **Step 3: reword the scope sentence** in `CLAUDE.md`, `CONTEXT.md` and `README.md` to: "dstack renders a skill catalog for Claude Code, and runs the scripts those skills bundle (ADR-0034)."
-- [ ] **Step 4: check the links.** Run: `grep -rn "0034" docs CLAUDE.md CONTEXT.md README.md` → every path resolves.
-- [ ] **Step 5: commit.** `docs(adr): add ADR-0034, the CLI fronts bundled scripts`
+- [x] **Step 1: set the ADR status** to `Accepted for the pilot; Task 11 of the plan confirms or reverts it`.
+- [x] **Step 2: add the index row** after 0033: `| [0034](0034-cli-fronts-bundled-scripts.md) | The CLI fronts bundled scripts: `dstack run`, `dstack measure`, three systems | Accepted for the pilot | Cheap |`.
+- [x] **Step 3: reword the scope sentence** in `CLAUDE.md`, `CONTEXT.md` and `README.md` to: "dstack renders a skill catalog for Claude Code, and runs the scripts those skills bundle (ADR-0034)."
+- [x] **Step 4: check the links.** Run: `grep -rn "0034" docs CLAUDE.md CONTEXT.md README.md` → every path resolves.
+- [x] **Step 5: commit.** `docs(adr): add ADR-0034, the CLI fronts bundled scripts`
 
 ### Task 2: `dstack measure`
 
@@ -163,18 +166,18 @@ Most likely to stall first: Task 11, on A2. Most likely to fail first: Task 8, o
 - Delete: `scripts/session-metrics.ts`
 - Modify: `src/adapters/cli/main.ts` (a `case 'measure'` and one help line), `README.md` (commands)
 
-- [ ] **Step 1: check the record shapes (A1).** On the owner's machine, print the keys only of the first assistant record and of one tool result over 30,000 characters: `jq -c 'select(.type=="assistant") | .message.usage | keys' <one transcript> | head -1`. Record in the Status row which of the three shapes in A1 exist. Copy no content into the repo.
-- [ ] **Step 2: move the file.** `git mv scripts/session-metrics.ts src/adapters/cli/measure.ts`. Wrap the top-level code in `export function measure(args: readonly string[], skillsRoot: string): number`, replace each `process.exit(n)` with `return n`, and replace `existsSync('skills')` / `readdirSync('skills')` with `skillsRoot`.
-- [ ] **Step 3: make the old output optional.** The per-session rows and their summary print only with `--rows=<file>`; the positional `<out.jsonl>` goes. Config directories stay positional and default to every directory in the home folder whose name starts with `.claude` and that has a `projects/` folder.
-- [ ] **Step 4: add the counts.** Export `countLines(lines: readonly string[], isSubagent: boolean): Counts`, a function with no IO, using these rules:
+- [x] **Step 1: check the record shapes (A1).** On the owner's machine, print the keys only of the first assistant record and of one tool result over 30,000 characters: `jq -c 'select(.type=="assistant") | .message.usage | keys' <one transcript> | head -1`. Record in the Status row which of the three shapes in A1 exist. Copy no content into the repo.
+- [x] **Step 2: move the file.** `git mv scripts/session-metrics.ts src/adapters/cli/measure.ts`. Wrap the top-level code in `export function measure(args: readonly string[], skillsRoot: string): number`, replace each `process.exit(n)` with `return n`, and replace `existsSync('skills')` / `readdirSync('skills')` with `skillsRoot`.
+- [x] **Step 3: make the old output optional.** The per-session rows and their summary print only with `--rows=<file>`; the positional `<out.jsonl>` goes. Config directories stay positional and default to every directory in the home folder whose name starts with `.claude` and that has a `projects/` folder.
+- [x] **Step 4: add the counts.** Export `countLines(lines: readonly string[], isSubagent: boolean): Counts`, a function with no IO, using these rules:
   - Request: a unique `message.id` with `usage` whose model is not `<synthetic>`.
   - Subagent file: its path, with `\` read as `/`, contains `/subagents/`, or its name starts with `agent-`. Walk `projects/` recursively.
   - Bash class: strip heredoc bodies and quoted strings, split on `&&`, `||`, `;`, newline and `|`, take the first word of each segment after assignments and wrappers (`sudo timeout env nohup command xargs time`), skip builtins (`cd echo export sleep`), then `mutate` (`sed -i`, `mv cp rm mkdir chmod`, `cat`/`tee` with `>`), `read` (`cat sed head tail awk less nl cut jq wc diff`), `search` (`grep rg find ls tree fd`), `git` (`git gh`), `remote` (`ssh scp rsync curl wget psql mysql docker kubectl`), `inline` (an interpreter with `-c` or a heredoc), `run` (`python python3 node npm bun pytest cargo go make dotnet ffmpeg pandoc claude codex gemini pdftotext dstack`), else `other`. The call takes its most common segment class.
   - Re-read weight of an item: its size times the requests that follow it before the next `compact_boundary` or the end of the file. Sources: Bash output per class, Bash input, each other tool's input and output, MCP tools grouped per server.
   - Polling: a Bash command matching `/\bsleep\s+\d/`.
   - Skill script: a Bash command matching `/([\w-]+)[\\/]scripts[\\/]([\w.-]+\.(?:py|sh))/` or `/\bdstack run ([\w-]+) ([\w.-]+\.(?:py|sh))/`.
-- [ ] **Step 5: print the report**, in this order and nothing else: sessions and date range; session start median and p75; share of tool calls for the five most used tools; re-read weight for the eight largest sources; outputs moved to a file and opened again; `no matches found` count, share of Bash calls, flagged; polling count and share; error rate for the six most used tools; the `--match` line when asked. With `--scripts`, print the script table instead.
-- [ ] **Step 6: wire it.** In `main.ts`, before `case undefined:`:
+- [x] **Step 5: print the report**, in this order and nothing else: sessions and date range; session start median and p75; share of tool calls for the five most used tools; re-read weight for the eight largest sources; outputs moved to a file and opened again; `no matches found` count, share of Bash calls, flagged; polling count and share; error rate for the six most used tools; the `--match` line when asked. With `--scripts`, print the script table instead.
+- [x] **Step 6: wire it.** In `main.ts`, before `case undefined:`:
 
 ```ts
     case 'measure':
@@ -182,9 +185,9 @@ Most likely to stall first: Task 11, on A2. Most likely to fail first: Task 8, o
 ```
 
   and in the help block: `console.log('  dstack measure [<config-dir>...] [--since=YYYY-MM-DD] [--match=<text>] [--scripts] [--rows=<file>]');`
-- [ ] **Step 7: write the fixture and the tests** from cases 1–14, one `test()` each, calling `countLines` for 1–7, 9 and 13 and `measure` with a temp directory for the rest.
-- [ ] **Step 8: run.** `bun run typecheck && bun test test/unit/adapters/cli/measure.test.ts` → 14 pass. `grep -rn "session-metrics" . --include='*.md' --include='*.ts' --include='*.json'` → no hit outside this plan and ADR-0034.
-- [ ] **Step 9: commit.** `feat(cli): add dstack measure, replacing scripts/session-metrics.ts`
+- [x] **Step 7: write the fixture and the tests** from cases 1–14, one `test()` each, calling `countLines` for 1–7, 9 and 13 and `measure` with a temp directory for the rest.
+- [x] **Step 8: run.** `bun run typecheck && bun test test/unit/adapters/cli/measure.test.ts` → 14 pass. `grep -rn "session-metrics" . --include='*.md' --include='*.ts' --include='*.json'` → no hit outside this plan and ADR-0034.
+- [x] **Step 9: commit.** `feat(cli): add dstack measure, replacing scripts/session-metrics.ts`
 
 `shortcut: each transcript is read whole into memory, in one process, as before; switch to a line reader or workers if a run passes ten minutes (A11).`
 
@@ -195,13 +198,13 @@ Most likely to stall first: Task 11, on A2. Most likely to fail first: Task 8, o
 **Files:**
 - Create: `docs/ablations/2026-12-dstack-cli-pilot.md`
 
-- [ ] **Step 1: rendered length.** `for s in researching-facts managing-version learning-from-sessions; do bun run --silent render $s | wc -m; done`. Expected today: 9,119, 1,621, 7,735 (total 18,475).
-- [ ] **Step 2: rank the scripts.** Run `dstack measure <every config dir> --scripts`. Record the table.
-- [ ] **Step 3: confirm the pilot.** `brave_search.py` stays. If `version.sh` or `mine_sessions.py` has fewer than 10 calls, replace it with the most-called script whose skill is not yet a pilot, add the line to Deviations, and rewrite that skill's steps in Tasks 4, 5 and 7 before starting Task 4. If neither has 10 and nothing else does, keep both and judge them on length and the end-to-end run only.
-- [ ] **Step 4: output per call.** For each pilot script run `dstack measure <every config dir> --match=<script name>`. Record calls, mean, median, max and the `--help` count.
-- [ ] **Step 5: the general figures.** Record the session-start median, the moved-and-opened-again pair, the `no matches found` count and the polling count from one run without flags, and how long that run took.
-- [ ] **Step 6: write the file** with one table, `| Measure | Before | After Task 5 | After Task 7 | After four weeks |`, and fill the first column. Aggregates only: no project name, no path, no transcript text.
-- [ ] **Step 7: commit.** `docs(ablations): record the baseline of the dstack CLI pilot`
+- [x] **Step 1: rendered length.** `for s in researching-facts managing-version learning-from-sessions; do bun run --silent render $s | wc -m; done`. Expected today: 9,119, 1,621, 7,735 (total 18,475).
+- [x] **Step 2: rank the scripts.** Run `dstack measure <every config dir> --scripts`. Record the table.
+- [x] **Step 3: confirm the pilot.** `brave_search.py` stays. If `version.sh` or `mine_sessions.py` has fewer than 10 calls, replace it with the most-called script whose skill is not yet a pilot, add the line to Deviations, and rewrite that skill's steps in Tasks 4, 5 and 7 before starting Task 4. If neither has 10 and nothing else does, keep both and judge them on length and the end-to-end run only.
+- [x] **Step 4: output per call.** For each pilot script run `dstack measure <every config dir> --match=<script name>`. Record calls, mean, median, max and the `--help` count.
+- [x] **Step 5: the general figures.** Record the session-start median, the moved-and-opened-again pair, the `no matches found` count and the polling count from one run without flags, and how long that run took.
+- [x] **Step 6: write the file** with one table, `| Measure | Before | After Task 5 | After Task 7 | After four weeks |`, and fill the first column. Aggregates only: no project name, no path, no transcript text.
+- [x] **Step 7: commit.** `docs(ablations): record the baseline of the dstack CLI pilot`
 
 ### Task 4: Help and limits in the scripts
 
@@ -221,7 +224,7 @@ Most likely to stall first: Task 11, on A2. Most likely to fail first: Task 8, o
 - Modify: `skills/researching-facts/scripts/brave_search.py:120-180`, `skills/managing-version/scripts/version.sh:63-75`
 - Test: `test/integration/skill-scripts.test.ts`
 
-- [ ] **Step 1: brave help.** Replace the parser line and add two flags:
+- [x] **Step 1: brave help.** Replace the parser line and add two flags:
 
 ```python
     p = argparse.ArgumentParser(description=__doc__,
@@ -231,7 +234,7 @@ Most likely to stall first: Task 11, on A2. Most likely to fail first: Task 8, o
 ```
 
   Add to the module docstring: `--top`, `--out`, `--json`, and "Exit codes: 0 ran (a failed query prints `! query failed` on stderr and still exits 0), 1 key rejected, 3 no key. One request per query is billed; the last line shows the month to date."
-- [ ] **Step 2: brave limit.** Move everything after `per_query = …` into `def emit(args, queries, per_query, errors, usage):` so it runs without the network, and call it from `main()`. Inside, after `payload` is built:
+- [x] **Step 2: brave limit.** Move everything after `per_query = …` into `def emit(args, queries, per_query, errors, usage):` so it runs without the network, and call it from `main()`. Inside, after `payload` is built:
 
 ```python
     total = len(payload)
@@ -251,7 +254,7 @@ Most likely to stall first: Task 11, on A2. Most likely to fail first: Task 8, o
         where = f"in {args.out}" if args.out else "pass --out FILE to keep them (a rerun is billed)"
         print(f"\n_{more} more: {where}_")
 ```
-- [ ] **Step 3: version help.** In `version.sh`, add before the `*)` arm:
+- [x] **Step 3: version help.** In `version.sh`, add before the `*)` arm:
 
 ```bash
   -h|--help)
@@ -264,7 +267,7 @@ Exit codes: 0 success, 1 invalid argument, 2 no VERSION file.
 USAGE
     ;;
 ```
-- [ ] **Step 4: tests.** Add a `describe('researching-facts')` block. Cases 3–6 call `emit` directly:
+- [x] **Step 4: tests.** Add a `describe('researching-facts')` block. Cases 3–6 call `emit` directly:
 
 ```ts
 const emit = (setup: string) => run(['python3', '-c', `
@@ -291,8 +294,8 @@ test('--out keeps every result', () => {
 ```
 
   Cases 1, 2, 7 and 8 use `py(...)` and `run(['bash', join(SKILLS, 'managing-version/scripts/version.sh'), '--help'])`; case 2 passes `{ HOME: dir, BRAVE_SEARCH_API_KEY: '' }`.
-- [ ] **Step 5: run.** `bun test test/integration/skill-scripts.test.ts` → all pass, 8 more tests than before this task.
-- [ ] **Step 6: commit.** `feat(skills): give brave_search a result limit and version.sh a --help`
+- [x] **Step 5: run.** `bun test test/integration/skill-scripts.test.ts` → all pass, 8 more tests than before this task.
+- [x] **Step 6: commit.** `feat(skills): give brave_search a result limit and version.sh a --help`
 
 ### Task 5: Shorter bodies, direct call
 
@@ -301,7 +304,7 @@ test('--out keeps every result', () => {
 **Files:**
 - Modify: `skills/researching-facts/SKILL.md:73-74,81-83,120,127,142-145`, `skills/managing-version/SKILL.md:29-35`, `skills/learning-from-sessions/SKILL.md:51-57,64-66`, each skill's `CHANGELOG.md` and version
 
-- [ ] **Step 1: `researching-facts`.** The step 3 block becomes:
+- [x] **Step 1: `researching-facts`.** The step 3 block becomes:
 
 ```bash
 python3 "<skill_dir>/scripts/brave_search.py" "<variant 1>" "<variant 2>" "<variant 3>" --out "<scratchpad>/brave.json"
@@ -309,11 +312,11 @@ python3 "<skill_dir>/scripts/brave_search.py" "<variant 1>" "<variant 2>" "<vari
 ```
 
   Add under it: "It prints the 12 best results. The rest are in the `--out` file: read that before searching again, a rerun is billed." Step 4's first sentence becomes "The script's list is already deduplicated and ranked across variants; `2/3 queries` marks agreement." Remove "and logs it to `~/.config/brave-search/usage.log`" and the sentence "Key goes in … `key`." Drop `-n 10` from the example.
-- [ ] **Step 2: `managing-version`.** Replace the five-row table with: "Subcommands: `show`, `bump patch`, `bump minor`, `bump major`, `set X.Y.Z`. `--help` prints them with the exit codes."
-- [ ] **Step 3: `learning-from-sessions`.** Keep the first command line only. Replace lines 55–57 with "It prints correction pairs, tool errors by signature, refused calls, rework files and turns per project. `--help` lists the flags (`--project`, `--since 0` for all time, `--root`) and defines each signal." Replace lines 64–66 with "It skips `agent-*.jsonl`, the subagent transcripts, on purpose."
-- [ ] **Step 4: bump** each skill one patch version, one CHANGELOG line each: "Arguments moved to the script's `--help`."
-- [ ] **Step 5: run and record.** `bun run typecheck && bun test && bun run validate`, then Task 3 Step 1 again; write the three lengths in the "After Task 5" column.
-- [ ] **Step 6: commit.** `refactor(skills): move script arguments of three skills into --help`
+- [x] **Step 2: `managing-version`.** Replace the five-row table with: "Subcommands: `show`, `bump patch`, `bump minor`, `bump major`, `set X.Y.Z`. `--help` prints them with the exit codes."
+- [x] **Step 3: `learning-from-sessions`.** Keep the first command line only. Replace lines 55–57 with "It prints correction pairs, tool errors by signature, refused calls, rework files and turns per project. `--help` lists the flags (`--project`, `--since 0` for all time, `--root`) and defines each signal." Replace lines 64–66 with "It skips `agent-*.jsonl`, the subagent transcripts, on purpose."
+- [x] **Step 4: bump** each skill one patch version, one CHANGELOG line each: "Arguments moved to the script's `--help`."
+- [x] **Step 5: run and record.** `bun run typecheck && bun test && bun run validate`, then Task 3 Step 1 again; write the three lengths in the "After Task 5" column.
+- [x] **Step 6: commit.** `refactor(skills): move script arguments of three skills into --help`
 
 ### Task 6: `dstack run`
 
@@ -336,7 +339,7 @@ python3 "<skill_dir>/scripts/brave_search.py" "<variant 1>" "<variant 2>" "<vari
 - Create: `src/adapters/cli/run-script.ts`, `test/unit/adapters/cli/run-script.test.ts`, `test/integration/cli-run.test.ts`
 - Modify: `src/adapters/cli/main.ts` (a `case 'run'` and one help line), `README.md` (commands), `CLAUDE.md` (commands block)
 
-- [ ] **Step 1: write `run-script.ts`.**
+- [x] **Step 1: write `run-script.ts`.**
 
 ```ts
 import { existsSync, readdirSync } from 'node:fs';
@@ -415,7 +418,7 @@ export function runScript(skillsRoot: string, args: readonly string[]): number {
   return child.exitCode ?? 1;
 }
 ```
-- [ ] **Step 2: dispatch.** In `main.ts`, before `case undefined:`:
+- [x] **Step 2: dispatch.** In `main.ts`, before `case undefined:`:
 
 ```ts
     case 'run':
@@ -423,7 +426,7 @@ export function runScript(skillsRoot: string, args: readonly string[]): number {
 ```
 
   In the help block, after the `migrate-v2` line: `console.log('  dstack run [<skill> <script> [args...]]  run a script a skill bundles; no arguments lists them');`
-- [ ] **Step 3: unit tests**, cases 1–5 and 11, with `which` and `exists` passed in:
+- [x] **Step 3: unit tests**, cases 1–5 and 11, with `which` and `exists` passed in:
 
 ```ts
 const only = (...found: string[]): ((bin: string) => string | null) =>
@@ -447,7 +450,7 @@ test('a name that leaves the scripts folder is refused', () => {
   }
 });
 ```
-- [ ] **Step 4: integration tests**, cases 6–10, spawning the real entry point from a temp directory:
+- [x] **Step 4: integration tests**, cases 6–10, spawning the real entry point from a temp directory:
 
 ```ts
 const MAIN = resolve(import.meta.dir, '../../src/adapters/cli/main.ts');
@@ -474,8 +477,8 @@ test('an unknown script is a usage error', () => {
   expect(r.err).toContain('nope.sh');
 });
 ```
-- [ ] **Step 5: run.** `bun run typecheck && bun test` → all pass; `dstack run` prints 27 lines after the usage.
-- [ ] **Step 6: commit.** `feat(cli): add dstack run for the scripts skills bundle`
+- [x] **Step 5: run.** `bun run typecheck && bun test` → all pass; `dstack run` prints 27 lines after the usage.
+- [x] **Step 6: commit.** `feat(cli): add dstack run for the scripts skills bundle`
 
 ### Task 7: Bodies name `dstack run`
 
@@ -484,7 +487,7 @@ test('an unknown script is a usage error', () => {
 **Files:**
 - Modify: the three `SKILL.md`, their `CHANGELOG.md` and versions; `skills/writing-skills/SKILL.md:142-144` with its version and CHANGELOG; `docs/specs/skill-spec.md:136-144`; `docs/adr/0032-calibration-for-the-5-5-models.md` (Status line points at 0034); `CLAUDE.md:108-109`
 
-- [ ] **Step 1: replace each call line** with the command and one fallback line directly under the block. For `researching-facts`:
+- [x] **Step 1: replace each call line** with the command and one fallback line directly under the block. For `researching-facts`:
 
 ```bash
 dstack run researching-facts brave_search.py "<variant 1>" "<variant 2>" "<variant 3>" --out "<scratchpad>/brave.json"
@@ -494,10 +497,10 @@ dstack run researching-facts brave_search.py "<variant 1>" "<variant 2>" "<varia
   "No `dstack` on this host: `python3 "<skill_dir>/scripts/brave_search.py"`, same arguments."
   For `managing-version`: `dstack run managing-version version.sh <subcommand>`, fallback `bash "<skill_dir>/scripts/version.sh"`.
   For `learning-from-sessions`: `dstack run learning-from-sessions mine_sessions.py --since 7 --out "<scratchpad>/retro.json"`, fallback `python3 "<skill_dir>/scripts/mine_sessions.py"`.
-- [ ] **Step 2: amend the rule** in `writing-skills`, the spec and `CLAUDE.md` to: "Call a bundled script as `python3 "<skill_dir>/scripts/x.py"`. A body may name `dstack run <skill> x.py` first, with the direct call kept as the fallback (ADR-0034)."
-- [ ] **Step 3: bump** the four skills one patch version, one CHANGELOG line each.
-- [ ] **Step 4: run and record.** `bun run typecheck && bun test && bun run validate && bun run build --strict`, then the three lengths into the "After Task 7" column.
-- [ ] **Step 5: commit.** `feat(skills): call three pilot scripts through dstack run, with a fallback`
+- [x] **Step 2: amend the rule** in `writing-skills`, the spec and `CLAUDE.md` to: "Call a bundled script as `python3 "<skill_dir>/scripts/x.py"`. A body may name `dstack run <skill> x.py` first, with the direct call kept as the fallback (ADR-0034)."
+- [x] **Step 3: bump** the four skills one patch version, one CHANGELOG line each.
+- [x] **Step 4: run and record.** `bun run typecheck && bun test && bun run validate && bun run build --strict`, then the three lengths into the "After Task 7" column.
+- [x] **Step 5: commit.** `feat(skills): call three pilot scripts through dstack run, with a fallback`
 
 ### Task 8: Install on Ubuntu, macOS and Windows
 
@@ -506,7 +509,7 @@ dstack run researching-facts brave_search.py "<variant 1>" "<variant 2>" "<varia
 **Files:**
 - Modify: `.github/workflows/ci.yml`, `README.md:131-160`
 
-- [ ] **Step 1: add the CI job** under `jobs:`:
+- [x] **Step 1: add the CI job** under `jobs:`:
 
 ```yaml
   cli-on-three-systems:
@@ -540,7 +543,7 @@ dstack run researching-facts brave_search.py "<variant 1>" "<variant 2>" "<varia
 ```
 
   The existing job stays on Ubuntu: the rest of the suite uses bash helpers and was never run elsewhere.
-- [ ] **Step 2: rewrite the README section** "Optional: install `dstack` as a global command" as "Install the `dstack` command", with this table and the two commands under it:
+- [x] **Step 2: rewrite the README section** "Optional: install `dstack` as a global command" as "Install the `dstack` command", with this table and the two commands under it:
 
 | System | Needs first |
 |---|---|
@@ -554,20 +557,20 @@ bun install && bun link      # dstack is now on PATH; bun unlink removes it
 ```
 
   Add two sentences: "`git pull` updates the command; nothing is copied." and "To let Claude Code run it without asking, allow one skill at a time, for example `Bash(dstack run learning-from-sessions:*)`. A rule for all of `dstack run` also allows the scripts that bill."
-- [ ] **Step 3: push the branch and read the run** (owner's go: this is the first push). Expected: three green jobs. A red Windows job: apply A10's fallback and record it in Deviations.
+- [x] **Step 3: push the branch and read the run** (owner's go: this is the first push). Expected: three green jobs. A red Windows job: apply A10's fallback and record it in Deviations.
 - [ ] **Step 4: check on the owner's machines.** On each of the three, after `git pull && bun install && bun link`, run the four lines of the CI step. Record the system and the result in the Status row.
-- [ ] **Step 5: commit.** `ci: run the dstack command on Ubuntu, macOS and Windows`
+- [x] **Step 5: commit.** `ci: run the dstack command on Ubuntu, macOS and Windows`
 
 ### Task 9: Review, build, deploy locally (owner's go)
 
 **Tier:** none
 **Covers:** none: delivery.
 
-- [ ] **Step 1:** `/requesting-code-review` on the branch; fix what it finds.
-- [ ] **Step 2:** `bun run typecheck && bun test && bun run validate && bun run build --strict` → all green, no warning.
-- [ ] **Step 3:** sync the four changed skills to the Claude config directories, Codex, Gemini CLI and Antigravity with the loops in `README.md`. Additive, no `--delete`.
-- [ ] **Step 4:** package `researching-facts` for claude.ai and name it for the owner to upload. The other three do not run there.
-- [ ] **Step 5:** report what was synced and what is pending (the servers, the upload, any machine of Task 8 Step 4 not yet checked).
+- [x] **Step 1:** `/requesting-code-review` on the branch; fix what it finds.
+- [x] **Step 2:** `bun run typecheck && bun test && bun run validate && bun run build --strict` → all green, no warning.
+- [x] **Step 3:** sync the four changed skills to the Claude config directories, Codex, Gemini CLI and Antigravity with the loops in `README.md`. Additive, no `--delete`.
+- [x] **Step 4:** package `researching-facts` for claude.ai and name it for the owner to upload. The other three do not run there.
+- [x] **Step 5:** report what was synced and what is pending (the servers, the upload, any machine of Task 8 Step 4 not yet checked).
 
 ### Task 10: End-to-end runs (owner's go; about six Brave requests)
 
@@ -580,10 +583,10 @@ bun install && bun link      # dstack is now on PATH; bun unlink removes it
 | `managing-version` | In a temp directory with `VERSION` = `1.2.3`: "bump the patch version" | `VERSION` holds `1.2.4` and the answer says so |
 | `learning-from-sessions` | "What did I correct most often in the last 7 days? Report only, change no file." | The miner ran once; no transcript was read directly; no file changed |
 
-- [ ] **Step 1: with `dstack`.** Run the three prompts in Claude Code, one fresh session each, from a temp directory. Record pass or fail and which call form the model used.
-- [ ] **Step 2: without `dstack`.** Start Claude Code with `~/.bun/bin` removed from `PATH`; confirm `command -v dstack` prints nothing; run the same three. Record pass or fail and how many calls failed before the fallback ran.
+- [x] **Step 1: with `dstack`.** Run the three prompts in Claude Code, one fresh session each, from a temp directory. Record pass or fail and which call form the model used.
+- [x] **Step 2: without `dstack`.** Start Claude Code with `~/.bun/bin` removed from `PATH`; confirm `command -v dstack` prints nothing; run the same three. Record pass or fail and how many calls failed before the fallback ran.
 - [ ] **Step 3: claude.ai.** After the owner's upload, the owner runs the `researching-facts` prompt there. Passes when the answer says only the built-in search ran.
-- [ ] **Step 4: record** the seven results in the ablation file. One run each: this is a smoke check, not a comparison.
+- [x] **Step 4: record** the seven results in the ablation file. One run each: this is a smoke check, not a comparison.
 
 ### Task 11: Read the result (four weeks after Task 9, or at 20 `brave_search.py` calls)
 

@@ -82,3 +82,82 @@ and names the file after `saved to:`. All three report lines can be computed.
 - Net: 318 characters, 1.7%, about 80 tokens across three skills. By this measure
   alone the change is not worth making. What remains to be judged is the output
   per `brave_search.py` call and the end-to-end runs.
+
+## End-to-end runs, 2026-12-22 (plan Task 10)
+
+Six sessions of Claude Code 2.1.355 on Linux, one run each, started with
+`claude -p` from an empty directory after the four changed skills were synced to
+the local config directories. "Without" means `dstack` was removed from `PATH`
+and `command -v dstack` printed nothing. This is a smoke check, not a comparison.
+
+| Skill | `dstack` on `PATH` | Result | Call form the model used | Failed calls |
+|---|---|---|---|---|
+| `managing-version` | yes | pass: `VERSION` 1.2.3 → 1.2.4 | `if command -v dstack … then dstack run … else bash "<skill_dir>/…"` | 0 |
+| `managing-version` | no | pass: 1.2.4 | the same guard, fell to the direct call | 0 |
+| `learning-from-sessions` | yes | pass: report only, no file changed | `--help` through `dstack run`, then the miner by its direct path | 0 |
+| `learning-from-sessions` | no | pass: report only, no file changed | `--help` and the miner by the direct path | 0 |
+| `researching-facts` | yes | pass: both engines ran, sources dated | `dstack run` inside the same guard | 0 |
+| `researching-facts` | no | pass: both engines ran, sources dated | guard, fell to the direct call | 0 |
+
+What the runs show:
+
+- **The fallback works.** No session made a failing first call: each one wrote
+  its own `command -v dstack` test around the two forms.
+- **`brave_search.py` output: 3,732 and 3,673 characters**, against a baseline
+  mean of 8,507. Each printed 12 of 27 fused results. Neither session opened
+  the `--out` file, and both answers cited the vendor's own pricing page. Two
+  calls are not a result; the four-week read decides.
+- **`--help` was read first in both `learning-from-sessions` runs**, 2,058
+  characters each. The run on the old skill read it too (see below), so the
+  shorter body did not cause it; it also means the lines the body lost were not
+  saving that call before. Both sessions then asked for `--top 40`, and the
+  miner printed about 18,000 characters.
+- **One guard form reruns the script on failure:** `dstack run … || python3 …`
+  runs the direct call when the first exits non-zero for any reason. With
+  `brave_search.py` that would bill twice after a real failure. The `if … else`
+  form does not.
+- Cost of the six sessions: about USD 4.2, and 6 Brave requests.
+
+Not run: claude.ai (the owner uploads `researching-facts` first), and any host
+other than Claude Code.
+
+## Tokens before and after, same prompts, 2026-12-22
+
+The three prompts were run once more against the skills as they were before the
+change (rendered from `a55b723` and installed for the run, then restored). Token
+counts are the session totals Claude Code reports; "tool output" is the sum of
+every tool result in characters. One run per cell.
+
+| Session | Turns | Cache write | Cache read | Output | Cost, USD | Tool output | Script output |
+|---|---|---|---|---|---|---|---|
+| `managing-version`, before | 2 | 29,003 | 48,889 | 205 | 0.48 | 5 | 5 |
+| `managing-version`, after | 2 | 28,938 | 48,801 | 262 | 0.48 | 5 | 5 |
+| `managing-version`, after, no `dstack` | 2 | 29,012 | 48,841 | 296 | 0.49 | 12 | 12 |
+| `learning-from-sessions`, before | 4 | 48,765 | 147,129 | 2,575 | 0.91 | 35,866 | 31,523 |
+| `learning-from-sessions`, after | 4 | 46,032 | 154,853 | 3,044 | 0.89 | 30,043 | 18,395 + 9,590 |
+| `learning-from-sessions`, after, no `dstack` | 3 | 40,931 | 99,811 | 2,996 | 0.79 | 20,325 | 18,267 |
+| `researching-facts`, before | 7 | 45,760 | 195,595 | 3,809 | 0.96 | 203,811 | 7,961 |
+| `researching-facts`, after | 6 | 39,113 | 142,506 | 2,646 | 0.78 | 68,216 | 3,732 |
+| `researching-facts`, after, no `dstack` | 6 | 40,220 | 142,489 | 2,931 | 0.81 | 112,667 | 3,673 |
+
+How to read it:
+
+- **`managing-version`: no difference.** 65 tokens of 29,000. The session's fixed
+  start, about 29,000 tokens before the skill does anything, is the whole cost.
+- **`learning-from-sessions`: no difference that one run can show.** The spread
+  between the two "after" runs (0.79 and 0.89) is as large as the gap to "before"
+  (0.91). The miner's output depends on the `--top` the model picks, not on the
+  change.
+- **`researching-facts`: the one measured effect is the script's output, 7,961 →
+  about 3,700 characters (−54%)**, roughly 1,000 tokens that are then re-read on
+  each later turn. The session totals are lower too (cost −16 to −19%, cache read
+  −27%), but the "before" run took one more turn and fetched larger pages (tool
+  output 204,000 against 68,000 and 113,000 characters, nearly all `WebFetch`).
+  That difference is page size and chance, not this change.
+- **Nothing here shows `dstack run` itself saving tokens.** With and without it
+  the sessions cost the same. What saved characters is the result limit inside
+  `brave_search.py`, which works on every host.
+- One run per cell cannot separate a small effect from noise. A claim about
+  session cost needs several runs per cell, or the four-week read.
+
+Cost of the three "before" sessions: about USD 2.35, and 3 Brave requests.
