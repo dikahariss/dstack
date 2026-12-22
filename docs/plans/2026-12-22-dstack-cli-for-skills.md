@@ -14,14 +14,26 @@ Steps use `- [ ]` checkboxes. Nothing is committed until the owner asks.
 
 ## Status
 
-**Updated:** 2026-12-22 · **Branch:** `feat/dstack-cli-for-skills` (not created) · **Next:** Task 1, on the owner's go
+**Updated:** 2026-12-22 · **Branch:** `feat/dstack-cli-for-skills` · **Next:** Task 8 Step 3 (read the CI run on the pull request)
 
 | Task | State | Evidence |
 |---|---|---|
-| 1–11 | todo | — |
+| 1 Accept the scope | done | `d5c11eb` — ADR-0034 indexed; scope sentence in three docs |
+| 2 `dstack measure` | done | `6415f43` — 24 tests green; A1: all three record shapes exist; whole history read in 82 s |
+| 3 Baseline, confirm the pilot | done | `472494e` — `brave_search.py` 202 calls, mean 8,507; `version.sh` 14 and `mine_sessions.py` 13 calls, so both stay |
+| 4 Help and limits in the scripts | done | `ce775ff` — 8 new tests green; `--help` exits 0 on both scripts |
+| 5 Shorter bodies, direct call | done | `81c295c` — 18,475 → 17,867 characters (−3.3%, under the 5% bar) |
+| 6 `dstack run` | done | `95d82d3` — 185 tests green; `dstack run` lists 27 scripts |
+| 7 Bodies name `dstack run` | done | `70e7442` — 18,138 characters (−1.8% from the start); `build --strict` clean |
+| 8 Install on three systems | in progress | CI job and README committed; the job has not run yet |
+| 9–11 | todo | — |
 
 **Deviations from plan:**
-- none
+- Task 2: `countLines(lines, options)` returns null for a transcript without a tool call, and `isSubagentFile(path)` is separate. The test lines are built inside the test file; there is no fixture file.
+- Tasks 5 and 7: each skill is bumped once for the whole change, with one CHANGELOG line, not once per task.
+- Task 5: the cut is 3.3%, not the 5–8% forecast. The two lines that explain the new result limit took back most of `researching-facts`' saving.
+- Task 8: CI runs on pull requests and on `main` only, so the three-system job first runs when the pull request opens.
+- A7 checked: 8,507 against the audit's 8,696. A8 checked: both scripts pass 10 calls, though most are development runs. A11 checked: 82 seconds.
 
 ## Why change
 
