@@ -36,6 +36,7 @@ import { formatValidationResults } from './validate-formatter';
 import { formatRowsTable, formatRowsJson } from './list-formatter';
 import { diagnose, formatDoctorReport } from './doctor';
 import { migrateLegacySkills, formatMigrationReport } from './migrate';
+import { measure } from './measure';
 import { isSkillType, SkillType } from '@domain/skill/SkillType';
 
 const PROJECT_ROOT = resolve(import.meta.dir, '../../..');
@@ -212,6 +213,9 @@ async function main(argv: readonly string[]): Promise<number> {
       return anyFailed ? 1 : 0;
     }
 
+    case 'measure':
+      return measure(rest, SKILLS_ROOT);
+
     case undefined:
     case '--help':
     case '-h': {
@@ -226,6 +230,8 @@ async function main(argv: readonly string[]): Promise<number> {
       console.log('  dstack validate           check every skill; exit 1 if any fails');
       console.log('  dstack doctor             diagnose source/install consistency');
       console.log('  dstack migrate-v2         convert legacy skill.yaml + prompt.md to SKILL.md');
+      console.log('  dstack measure [<config-dir>...]  context and tool counts from local transcripts;');
+      console.log('                            dstack measure --help lists its flags');
       console.log('');
       console.log('Env:');
       console.log('  DSTACK_LOG=debug          print structured events to stderr');
