@@ -55,7 +55,7 @@ No `dstack` on this host: `python3 "<skill_dir>/scripts/mine_sessions.py"`, same
 
 It prints correction pairs (a claim next to the pushback it drew), tool errors
 by signature, refused calls, rework files and turns per project. `--help` lists
-the flags (`--project`, `--since 0` for all time, `--root`) and defines each signal.
+the flags (`--project`, `--since 0` for all time, `--root`) and explains the signals.
 
 It reads one store: run it once per Claude config dir, with
 `--root <config dir>/projects`. The JSON may hold secrets someone typed: keep it in

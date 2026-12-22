@@ -21,7 +21,7 @@ Usage:
   --news       search /news instead of /web (recency-ordered, adds a date)
   --freshness  pd | pw | pm | py | YYYY-MM-DDtoYYYY-MM-DD
   --site       restrict every query to one domain (appends `site:`)
-  --json       print JSON instead of the list (--top applies)
+  --json       print every result as JSON instead of the list (--top ignored)
   --raw        one section per query instead of a fused list (--top ignored)
 
 A result marked `2/3 queries` was returned by two of three query variants.
@@ -145,18 +145,23 @@ def emit(args, queries, per_query, errors, usage):
         payload = sorted(fused.values(), key=lambda h: -h["score"])
 
     total = len(payload) if not args.raw else sum(len(s["results"]) for s in payload)
+    saved = False
     if args.out:
-        with open(args.out, "w", encoding="utf-8") as f:
-            json.dump({"results": payload, "errors": errors, "queries": queries, "usage": usage},
-                      f, ensure_ascii=False, indent=1)
+        try:  # the requests are already billed: a bad path must not cost the results
+            with open(args.out, "w", encoding="utf-8") as f:
+                json.dump({"results": payload, "errors": errors, "queries": queries, "usage": usage},
+                          f, ensure_ascii=False, indent=1)
+            saved = True
+        except OSError as e:
+            print(f"! could not write {args.out} — {e}", file=sys.stderr)
+
+    if args.json:
+        print(json.dumps({"results": payload, "errors": errors, "queries": queries, "usage": usage},
+                         ensure_ascii=False, indent=1))
+        return
     if not args.raw:
         payload = payload[:max(1, args.top)]
     more = 0 if args.raw else total - len(payload)
-
-    if args.json:
-        print(json.dumps({"results": payload, "more": more, "errors": errors, "queries": queries,
-                          "usage": usage}, ensure_ascii=False, indent=1))
-        return
 
     print(f"# Brave — {len(queries)} quer{'y' if len(queries) == 1 else 'ies'}, "
           f"{sum(len(rs) for _, rs in per_query)} hits, {total} after dedup\n")
@@ -172,7 +177,7 @@ def emit(args, queries, per_query, errors, usage):
             print(f"{i}. [{r['title']}]({r['url']})"
                   f"{' — ' + r['age'] if r['age'] else ''}{agree}\n   {r['snippet'][:240]}")
     if more > 0:
-        where = f"in {args.out}" if args.out else "pass --out FILE to keep them (a rerun is billed)"
+        where = f"in {args.out}" if saved else "pass --out FILE to keep them (a rerun is billed)"
         print(f"\n_{more} more: {where}_")
     print(f"\n_{usage}_")
     for e in errors:

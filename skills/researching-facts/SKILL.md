@@ -71,7 +71,7 @@ repository in front of you.
 
    ```bash
    dstack run researching-facts brave_search.py "<variant 1>" "<variant 2>" "<variant 3>" --out "<scratchpad>/brave.json"
-   # --help: flags (freshness, site, news), exit codes, where the key goes
+   # <scratchpad>: this session's scratch dir. --help: flags, exit codes, where the key goes
    ```
 
    No `dstack` on this host: `python3 "<skill_dir>/scripts/brave_search.py"`, same arguments.

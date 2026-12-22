@@ -427,3 +427,28 @@ b.emit(a, ["q"], [("q", rs)], [], "usage")
     expect(r.out).not.toContain('more:');
   });
 });
+
+describe('researching-facts: results that were billed are not lost', () => {
+  const emit = (setup: string) =>
+    run(['python3', '-c', `
+import sys, argparse
+sys.path.insert(0, ${JSON.stringify(join(SKILLS, 'researching-facts/scripts'))})
+import brave_search as b
+rs = [{"title": f"t{i}", "url": f"https://e.example/{i}", "snippet": "s", "age": ""} for i in range(30)]
+a = argparse.Namespace(raw=False, json=False, top=12, out="", news=False)
+${setup}
+b.emit(a, ["q"], [("q", rs)], [], "usage")
+`]);
+
+  test('an --out path that cannot be written still prints the results', () => {
+    const r = emit('a.out = "no-such-dir/all.json"');
+    expect(r.code).toBe(0);
+    expect(r.out).toContain('12. [t11]');
+    expect(r.out).toContain('18 more: pass --out FILE');
+    expect(r.err).toContain('could not write no-such-dir/all.json');
+  });
+  test('--json prints every result, as before the limit existed', () => {
+    const r = emit('a.json = True');
+    expect(JSON.parse(r.out).results).toHaveLength(30);
+  });
+});
