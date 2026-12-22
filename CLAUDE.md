@@ -40,6 +40,8 @@ bun run validate             # check every skill; exit 1 on any failure
 bun run doctor               # compare source and installed versions
 bun run typecheck            # tsc --noEmit, strict mode
 bun test                     # all tests
+dstack run <skill> <script>  # run a script a skill bundles; `dstack run` lists them
+dstack measure               # context and tool counts from local transcripts
 ```
 
 ### A build is not finished at `bun run build`
