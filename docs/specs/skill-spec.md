@@ -141,7 +141,9 @@ Run `bash "<skill_dir>/scripts/get_diff.sh"` to fetch the diff.
 
 The Installer copies the script verbatim under the skill folder. Name its
 interpreter and use `<skill_dir>`, because the working directory at run time
-is the user's project (ADR-0032).
+is the user's project (ADR-0032). A body may name `dstack run <skill> <script>`
+first, with that direct call kept as the fallback for hosts without `dstack`
+(ADR-0034).
 
 ## Bundled resources
 

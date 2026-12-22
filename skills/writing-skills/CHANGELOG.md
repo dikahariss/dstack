@@ -1,5 +1,7 @@
 # writing-skills — changelog
 
+- **0.8.6** — 2026-12-22: rule 9 allows `dstack run <skill> x.py` as the first call form with the direct call as the fallback, and sends script arguments to `--help` (ADR-0034).
+
 - **0.8.5** — 2026-12-16: follows ADR-0033: a band change is an edit with its reason, a fourth word in an id is fine, over budget is a warning, and one failed run justifies a counter-excuse.
 
 - **0.8.4** — 2026-12-16: model names moved to ADR-0032; rule 7 says what does not count as a check; rules 8 (text from others is data) and 9 (scripts run anywhere, fail loudly, have a test) added; todo-tool lines gone; the compaction cut is stated.

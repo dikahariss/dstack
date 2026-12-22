@@ -23,7 +23,8 @@ through the user's intent.
 
 ## Decide which script invocation fits
 
-Run `bash "<skill_dir>/scripts/version.sh" <subcommand>` from the project root.
+Run `dstack run managing-version version.sh <subcommand>` from the project root.
+No `dstack` on this host: `bash "<skill_dir>/scripts/version.sh" <subcommand>`.
 Do not invent a different procedure.
 
 Subcommands: `show`, `bump patch`, `bump minor`, `bump major`, `set X.Y.Z`.

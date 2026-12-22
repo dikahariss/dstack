@@ -48,8 +48,10 @@ The corpus is gigabytes across thousands of files. Reading it burns context and
 biases the result toward whatever you happened to open. Run the miner:
 
 ```bash
-python3 "<skill_dir>/scripts/mine_sessions.py" --since 7 --out "<scratchpad>/retro.json"   # the session's scratchpad dir, or a path the user names
+dstack run learning-from-sessions mine_sessions.py --since 7 --out "<scratchpad>/retro.json"   # the session's scratchpad dir, or a path the user names
 ```
+
+No `dstack` on this host: `python3 "<skill_dir>/scripts/mine_sessions.py"`, same arguments.
 
 It prints correction pairs (a claim next to the pushback it drew), tool errors
 by signature, refused calls, rework files and turns per project. `--help` lists

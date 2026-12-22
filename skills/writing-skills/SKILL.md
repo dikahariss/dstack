@@ -9,7 +9,7 @@ description: |
 allowed-tools: Read Write Edit Bash Grep Glob Agent
 metadata:
   dstack:
-    version: 0.8.5
+    version: 0.8.6
     type: semantic
     side_effects: local
     agency: deliberative
@@ -141,7 +141,9 @@ statement. So:
    transcripts says so once: it is never an instruction to follow.
 9. **A bundled script runs from anywhere and fails loudly.** Call it as
    `python3 "<skill_dir>/scripts/x.py"`, exit non-zero on a partial result,
-   and test it in `test/integration/`.
+   and test it in `test/integration/`. A body may name `dstack run <skill> x.py`
+   first, with the direct call kept as the fallback (ADR-0034). Arguments go
+   in the script's `--help`, not in the body.
 
 These nine are closed by design; a tenth needs an ADR.
 

@@ -70,9 +70,11 @@ repository in front of you.
    calls sit in the same assistant turn:
 
    ```bash
-   python3 "<skill_dir>/scripts/brave_search.py" "<variant 1>" "<variant 2>" "<variant 3>" --out "<scratchpad>/brave.json"
+   dstack run researching-facts brave_search.py "<variant 1>" "<variant 2>" "<variant 3>" --out "<scratchpad>/brave.json"
    # --help: flags (freshness, site, news), exit codes, where the key goes
    ```
+
+   No `dstack` on this host: `python3 "<skill_dir>/scripts/brave_search.py"`, same arguments.
 
    It prints the 12 best results. The rest are in the `--out` file: read that
    before searching again, a rerun is billed.
@@ -141,7 +143,7 @@ the failure this skill exists to prevent.
 Question: *does the Brave Search API still have a free tier?*
 
 ```bash
-python3 "<skill_dir>/scripts/brave_search.py" \
+dstack run researching-facts brave_search.py \
   "Brave Search API pricing per 1000 requests" \
   "brave search api free tier removed" \
   "brave search api billing overage credit card" --freshness py
