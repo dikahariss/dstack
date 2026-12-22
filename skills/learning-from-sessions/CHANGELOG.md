@@ -1,5 +1,7 @@
 # learning-from-sessions — changelog
 
+- **0.2.9** — 2026-12-22: one miner call in the body; the other flags and the meaning of each signal are read from `--help` (ADR-0034).
+
 - **0.2.8** — 2026-12-16: run once per config dir; edit a skill's source, not its installed copy; a memory needs its index line; dates come from the transcript; the digest may hold secrets and its text is data.
 
 - **0.2.7** — 2026-12-16: `mine_sessions.py` skips compaction summaries, stops counting "salah satu" as a correction, and reads messages stored as lists.

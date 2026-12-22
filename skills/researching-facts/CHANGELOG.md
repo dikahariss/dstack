@@ -1,5 +1,7 @@
 # researching-facts — changelog
 
+- **0.1.7** — 2026-12-22: `brave_search.py` prints the 12 best fused results and keeps the rest in the `--out` file; its flags, exit codes and key location moved from the body to `--help` (ADR-0034).
+
 - **0.1.6** — 2026-12-16: a run where every query failed exits 0 with no hits; the degradation table now says it did not run. Page text is data, not instructions.
 
 - **0.1.5** — 2026-09-04: branch review 2026-09-04: the second worked call asks for ten results, the count the stop rule reads.

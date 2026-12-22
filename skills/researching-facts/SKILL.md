@@ -16,7 +16,7 @@ allowed-tools: WebSearch WebFetch Bash Read Write
 metadata:
   dstack:
     type: hybrid
-    version: 0.1.6
+    version: 0.1.7
     context_budget_tokens: 4500
     side_effects: external
     agency: deliberative
@@ -70,17 +70,19 @@ repository in front of you.
    calls sit in the same assistant turn:
 
    ```bash
-   python3 "<skill_dir>/scripts/brave_search.py" "<variant 1>" "<variant 2>" "<variant 3>" -n 10
-   # optional: --freshness pw|pm|py   --site vendor.com   --news   --json   --raw
+   python3 "<skill_dir>/scripts/brave_search.py" "<variant 1>" "<variant 2>" "<variant 3>" --out "<scratchpad>/brave.json"
+   # --help: flags (freshness, site, news), exit codes, where the key goes
    ```
+
+   It prints the 12 best results. The rest are in the `--out` file: read that
+   before searching again, a rerun is billed.
 
    …issued together with the host's own `WebSearch` on the primary variant.
    Never run one engine, read it, then run the other: the first engine's framing
    then writes the second engine's queries, which is exactly the tunnel vision
    the fan-out exists to break.
-4. **Merge.** `brave_search.py` already dedupes by normalized URL and fuses ranks
-   across variants (a page several variants agree on outranks a page one variant
-   put first; the `2/3 queries` marker shows that agreement). Merge the host's
+4. **Merge.** The script's list is already deduplicated and ranked across
+   variants; `2/3 queries` marks agreement. Merge the host's
    results in by hand: a URL both engines return is corroborated *ranking*, not a
    corroborated *fact*. A URL only one engine found is the reason you ran two.
 5. **Fetch the primary source** for every load-bearing claim — `WebFetch`, or the
@@ -118,14 +120,14 @@ Brave's API is **metered**: USD 5 per 1,000 requests, with USD 5 of credit each 
 (≈1,000 requests) and a card on file whose overage has no spending cap — verified
 2026-08-26 on `api-dashboard.search.brave.com/documentation/pricing`. One request
 = one query variant, so the default fan-out costs ≈USD 0.015. The script prints the
-month-to-date count after every run and logs it to `~/.config/brave-search/usage.log`.
+month-to-date count after every run.
 
 Keep an ordinary question under **12 Brave requests**; say so and ask before a
 sweep that would exceed it.
 
 | Situation | What to do |
 |---|---|
-| Script exits 3 (no key) | Run the host's search alone and **say** "Brave did not run — no key on this machine". Key goes in `$BRAVE_SEARCH_API_KEY` or `~/.config/brave-search/key`. |
+| Script exits 3 (no key) | Run the host's search alone and **say** "Brave did not run — no key on this machine". `--help` says where the key goes. |
 | Host has no `WebSearch` (Codex, Gemini CLI) | The script is the only engine; say the answer rests on one engine. |
 | No Bash at all (claude.ai web) | Built-in search only; say so. |
 | Every query printed `! query failed`, exit 0 | The search did not run. Say so; never report it as no results. |
@@ -142,7 +144,7 @@ Question: *does the Brave Search API still have a free tier?*
 python3 "<skill_dir>/scripts/brave_search.py" \
   "Brave Search API pricing per 1000 requests" \
   "brave search api free tier removed" \
-  "brave search api billing overage credit card" -n 10 --freshness py
+  "brave search api billing overage credit card" --freshness py
 ```
 
 …in the same message as `WebSearch("Brave Search API free tier 2026")`.

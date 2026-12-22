@@ -1,5 +1,7 @@
 # managing-version — changelog
 
+- **0.2.4** — 2026-12-22: `version.sh` answers `--help`; the subcommand table became one line that points at it (ADR-0034).
+
 - **0.2.3** — 2026-12-16: called through `<skill_dir>` from the project root; `set` no longer creates a second VERSION; zero-padded parts bump correctly; a project without VERSION has a path.
 
 - **0.2.2** — 2026-09-04: `eval/cases.jsonl` added — 2 behavioural cases, each a prompt plus the anti-pattern it must not produce.

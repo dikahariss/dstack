@@ -24,10 +24,10 @@ Corpus: 598 main and 4,423 subagent transcripts, 151,602 requests, first seen
 
 | Measure | Before | After Task 5 | After Task 7 | After four weeks |
 |---|---|---|---|---|
-| Rendered `researching-facts`, characters | 9,119 | | | |
-| Rendered `managing-version`, characters | 1,621 | | | |
-| Rendered `learning-from-sessions`, characters | 7,735 | | | |
-| Total of the three | 18,475 | | | |
+| Rendered `researching-facts`, characters | 9,119 | 9,065 | | |
+| Rendered `managing-version`, characters | 1,621 | 1,354 | | |
+| Rendered `learning-from-sessions`, characters | 7,735 | 7,448 | | |
+| Total of the three | 18,475 | 17,867 (−3.3%) | | |
 | `brave_search.py`: calls | 202 | | | |
 | `brave_search.py`: mean / max output per call | 8,507 / 28,461 | | | |
 | Bash calls naming `brave_search.py`: mean / median | 8,232 / 8,655 (265 calls) | | | |
