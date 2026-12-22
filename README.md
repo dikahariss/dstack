@@ -168,7 +168,8 @@ checkout in the directory you are in.
 
 `dstack measure` reads `projects/` under every `~/.claude*` directory, or under
 the config directories you name. It prints counts and sizes, never prompt or
-response text, and sends nothing anywhere.
+response text, and sends nothing anywhere. A `--rows` file names each session's
+project folder and branch: keep it out of a repository.
 
 To let Claude Code run scripts without asking, allow one skill at a time, for
 example `Bash(dstack run learning-from-sessions:*)`. A rule for all of

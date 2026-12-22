@@ -61,6 +61,7 @@ jobs:
         shell: pwsh
         run: |
           dstack run managing-version version.sh --help
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dstack run learning-from-sessions mine_sessions.py --help
 
       - name: Test the two commands

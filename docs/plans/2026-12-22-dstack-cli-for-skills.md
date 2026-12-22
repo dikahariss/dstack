@@ -14,7 +14,7 @@ Steps use `- [ ]` checkboxes. Nothing is committed until the owner asks.
 
 ## Status
 
-**Updated:** 2026-12-22 · **Branch:** `feat/dstack-cli-for-skills` · **Next:** Task 8 Step 3 (read the CI run on the pull request)
+**Updated:** 2026-12-22 · **Branch:** `feat/dstack-cli-for-skills` · **Next:** Task 8 Step 4 (the owner checks the command on their own macOS and Windows machines), then Task 9 on the owner's go
 
 | Task | State | Evidence |
 |---|---|---|
@@ -25,7 +25,7 @@ Steps use `- [ ]` checkboxes. Nothing is committed until the owner asks.
 | 5 Shorter bodies, direct call | done | `81c295c` — 18,475 → 17,867 characters (−3.3%, under the 5% bar) |
 | 6 `dstack run` | done | `95d82d3` — 185 tests green; `dstack run` lists 27 scripts |
 | 7 Bodies name `dstack run` | done | `70e7442` — 18,157 characters after review fixes (−1.7% from the start); `build --strict` clean |
-| 8 Install on three systems | in progress | CI job and README committed; the job has not run yet |
+| 8 Install on three systems | in progress | Steps 1–3 done: pull request 3, the job is green on `ubuntu-latest`, `macos-latest` and `windows-latest` (41 tests on Windows, PowerShell step ran). Step 4, the owner's own machines, is open |
 | 9–11 | todo | — |
 
 **Deviations from plan:**
@@ -34,8 +34,9 @@ Steps use `- [ ]` checkboxes. Nothing is committed until the owner asks.
 - Task 5: the cut is 3.3%, not the 5–8% forecast. The two lines that explain the new result limit took back most of `researching-facts`' saving.
 - Task 8: CI runs on pull requests and on `main` only, so the three-system job first runs when the pull request opens.
 - Task 6, after review: `dstack run`'s own failures exit 126 (no such script, bad name) and 127 (no interpreter), not 2, because a script's exit 2 has a meaning the skill acts on. A file that is not `.py` or `.sh` is refused.
-- Task 4, after review: `--json` prints every result as before; `--top` applies to the list only. An `--out` path that cannot be written warns and still prints.
+- Task 4, after review: `--json` prints every result as before; `--top` applies to the list only. An `--out` path that cannot be written warns and prints every result, since nothing else holds them.
 - Task 8, after review: `.gitattributes` keeps `.sh` files on LF, which a Windows checkout would otherwise convert and break.
+- Two review rounds ran before the pull request was read by the owner, each by a reviewer with no view of the other. Their fixes: the exit codes above; `.gitattributes`; a traversal test that fails without each name check; `measure` skips an unreadable store, refuses an impossible date and a `--rows` path without a directory before scanning, counts only script names from the catalog, and no longer reads `cat f 2>/dev/null` as a write.
 - A7 checked: 8,507 against the audit's 8,696. A8 checked: both scripts pass 10 calls, though most are development runs. A11 checked: 82 seconds.
 
 ## Why change

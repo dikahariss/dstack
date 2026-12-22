@@ -159,7 +159,7 @@ def emit(args, queries, per_query, errors, usage):
         print(json.dumps({"results": payload, "errors": errors, "queries": queries, "usage": usage},
                          ensure_ascii=False, indent=1))
         return
-    if not args.raw:
+    if not args.raw and (saved or not args.out):  # a failed --out prints everything: nothing else holds it
         payload = payload[:max(1, args.top)]
     more = 0 if args.raw else total - len(payload)
 

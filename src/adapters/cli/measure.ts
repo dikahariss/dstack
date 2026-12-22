@@ -5,7 +5,8 @@
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { basename, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
+import { listScripts } from './run-script';
 
 type Row = Record<string, unknown>;
 
@@ -83,8 +84,8 @@ export interface Counts {
 
 export interface CountOptions {
   readonly match?: string | undefined;
-  /** Skill ids a script must belong to; unset counts any `<x>/scripts/<file>`. */
-  readonly skills?: ReadonlySet<string> | undefined;
+  /** The `<skill> <file>` pairs that count; unset counts any `<x>/scripts/<file>`. */
+  readonly scripts?: ReadonlySet<string> | undefined;
 }
 
 export function emptyCounts(): Counts {
@@ -163,7 +164,8 @@ export function countLines(lines: readonly string[], opts: CountOptions = {}): C
           const hit = SCRIPT.exec(use.command);
           const skill = hit?.[1] ?? hit?.[3];
           const file = hit?.[2] ?? hit?.[4];
-          if (skill && file && (!opts.skills || opts.skills.has(skill))) (c.scripts[`${skill} ${file}`] ??= []).push(text.length);
+          // Only names from the catalog are counted, so no name typed in a command reaches the report.
+          if (skill && file && (!opts.scripts || opts.scripts.has(`${skill} ${file}`))) (c.scripts[`${skill} ${file}`] ??= []).push(text.length);
           if (opts.match && use.command.includes(opts.match)) {
             c.matched.push(text.length);
             if (/(^|\s)--help\b/.test(use.command)) c.matchedHelp++;
@@ -449,7 +451,7 @@ export function measure(args: readonly string[], skillsRoot: string): number {
   const value = (name: string): string | undefined => flags.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
   const since = value('since');
   const until = value('until');
-  const badDate = [since, until].find((v) => v !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(v));
+  const badDate = [since, until].find((v) => v !== undefined && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(v))));
   if (unknown.length > 0 || badDate !== undefined) {
     console.error(unknown.length > 0 ? `unknown flag: ${unknown.join(' ')}` : `dates go as YYYY-MM-DD, got "${badDate}"`);
     console.error(USAGE);
@@ -460,6 +462,11 @@ export function measure(args: readonly string[], skillsRoot: string): number {
   const positional = args.filter((a) => !a.startsWith('--'));
   const dirs = positional.length > 0 ? positional : defaultConfigDirs();
   const catalog = new Set(existsSync(skillsRoot) ? readdirSync(skillsRoot) : []);
+  const scripts = new Set(existsSync(skillsRoot) ? listScripts(skillsRoot) : []);
+  if (rowsFile !== undefined && !existsSync(dirname(rowsFile))) {
+    console.error(`--rows: no directory ${dirname(rowsFile)}`);
+    return 2;
+  }
   const inRange = (day: string): boolean => (!since || day >= since) && (!until || day <= until);
 
   const total = emptyCounts();
@@ -471,12 +478,17 @@ export function measure(args: readonly string[], skillsRoot: string): number {
     const projects = join(dir, 'projects');
     if (!existsSync(projects)) { console.error(`skip ${dir}: no projects/`); continue; }
     readDirs++;
-    for (const rel of readdirSync(projects, { recursive: true, encoding: 'utf8' })) {
+    let files: string[];
+    try { files = readdirSync(projects, { recursive: true, encoding: 'utf8' }); } catch (err) {
+      console.error(`skip ${dir}: ${(err as Error).message}`);
+      continue;
+    }
+    for (const rel of files) {
       if (!rel.endsWith('.jsonl')) continue;
       // shortcut: each transcript is read whole, in one process; use a line reader or workers if a run passes ten minutes.
       let lines: string[];
       try { lines = readFileSync(join(projects, rel), 'utf8').split('\n'); } catch { continue; }
-      const c = countLines(lines, { match, skills: catalog });
+      const c = countLines(lines, { match, scripts });
       if (c && inRange(c.firstDay)) {
         add(total, c);
         days.push(c.firstDay);

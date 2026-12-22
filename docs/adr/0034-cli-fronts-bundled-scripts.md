@@ -11,7 +11,8 @@
 
 ## Context
 
-Sixteen skills bundle 27 scripts, and five more sit in `scripts/`. A skill body
+Sixteen skills bundle 27 scripts. Five more sat in `scripts/`; one of them
+becomes `dstack measure` here. A skill body
 calls each one as `python3 "<skill_dir>/scripts/x.py"` and spends part of its
 text on arguments and examples. Nine of those scripts have no `--help`, more
 have a thin one, and only one can save a long result to a file.

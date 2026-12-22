@@ -100,7 +100,8 @@ describe('countLines', () => {
       bash('t2', 'dstack run a-skill s.py q'), result('t2', 'ab'),
       bash('t3', 'bash other/scripts/deploy.sh'), result('t3', 'zzz'),
     ];
-    expect(countLines(lines, { skills: new Set(['a-skill']) })?.scripts).toEqual({ 'a-skill s.py': [4, 2] });
+    lines.push(bash('t4', 'python3 a-skill/scripts/typed-name.py'), result('t4', 'zz'));
+    expect(countLines(lines, { scripts: new Set(['a-skill s.py']) })?.scripts).toEqual({ 'a-skill s.py': [4, 2] });
   });
 
   test('--match reports the output sizes and how many calls asked for help', () => {
@@ -189,5 +190,7 @@ describe('dstack measure', () => {
     made.push(dir);
     expect(dstack(dir).code).toBe(2);
     expect(dstack(dir, '--nope').code).toBe(2);
+    expect(dstack(dir, '--since=2026-13-99').code).toBe(2);
+    expect(dstack(dir, `--rows=${join(dir, 'missing', 'rows.jsonl')}`).code).toBe(2);
   });
 });

@@ -47,6 +47,10 @@ describe('runScript', () => {
   const evil = `echo ran > "${marker.replace(/\\/g, '/')}"\n`;
   writeFileSync(join(skills, 'evil.sh'), evil);
   writeFileSync(join(skills, 'a', 'evil.sh'), evil);
+  for (const dir of [join(skills, 'scripts'), join(root, 'scripts')]) {
+    mkdirSync(dir);
+    writeFileSync(join(dir, 'evil.sh'), evil);
+  }
   writeFileSync(join(skills, 'a', 'scripts', 'ok.sh'), 'exit 7\n');
   writeFileSync(join(skills, 'a', 'scripts', 'notes.txt'), 'x\n');
 

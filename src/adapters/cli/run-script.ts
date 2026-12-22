@@ -80,5 +80,5 @@ export function runScript(skillsRoot: string, args: readonly string[], which: Wh
     stdout: 'inherit',
     stderr: 'inherit',
   });
-  return child.exitCode ?? 1;
+  return child.exitCode ?? 128; // killed by a signal
 }
